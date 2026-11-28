@@ -71,7 +71,7 @@ start-llm --models fast            # ~3.4 ГБ — смоук-тест
 start-llm                          # образ + контейнер + сервер
 # открыть http://127.0.0.1:8080, выбрать fast, написать «привет»
 start-llm --models                 # базовый набор: coder chat fast reason (~45 ГБ)
-start-llm --opencode               # конфиг + агенты для opencode
+start-llm --opencode --write       # конфиг + агенты для opencode (старый → .bak)
 start-llm --tune coder             # подобрать n-cpu-moe (comfy остановлен!)
 ```
 
@@ -85,7 +85,7 @@ start-llm --tune coder             # подобрать n-cpu-moe (comfy ост�
 | Команда | Что делает |
 |---|---|
 | `start-llm` | быстрый запуск: образ (если нет) → контейнер → сервер → URL |
-| `start-llm --setup [слоты]` | всё с нуля: preflight + образ + модели + запуск + opencode |
+| `start-llm --setup [слоты]` | всё с нуля: preflight + образ + модели + запуск (конфиг opencode не трогает) |
 | `start-llm --models [слоты\|all]` | скачать GGUF, пересобрать presets.ini |
 | `start-llm --list` | таблица слотов: скачано / размер / репозиторий |
 | `start-llm --check` | preflight-диагностика |
@@ -94,7 +94,8 @@ start-llm --tune coder             # подобрать n-cpu-moe (comfy ост�
 | `start-llm --logs [-f]` | логи (`-f` — следить) |
 | `start-llm --bench [слот]` | замер prompt/gen t/s + VRAM |
 | `start-llm --tune [слот]` | автоподбор `n-cpu-moe` под VRAM |
-| `start-llm --opencode` | записать конфиг V2 + сабагенты (старый конфиг → `.bak`) |
+| `start-llm --opencode` | показать конфиг V2 для opencode в stdout (файлы не трогает) |
+| `start-llm --opencode --write` | записать конфиг + сабагентов (старый конфиг → `.bak`) |
 | `start-llm --recreate` | пересоздать контейнер (**пресеты сохраняются**) |
 | `start-llm --update` | обновить образ и пересоздать контейнер |
 | `start-llm --cleanup-old` | удалить ollama/openwebui (comfy/portainer целы) |
@@ -108,12 +109,15 @@ start-llm --tune coder             # подобрать n-cpu-moe (comfy ост�
 | `--ollama` / `--reuse` | взять `llama-server` из локального `ollama/ollama:rocm` (0 ГБ) |
 | `--build` | собрать Vulkan-образ локально из github (ghcr не нужен) |
 | `--hf-mirror` | модели через hf-mirror.com |
-| `--speed N` | порог watchdog в МБ/с (default 2) |
+| `--write` | с `--opencode`: записать конфиг и агентов (без флага — только печать) |
 | `--image REF` | произвольный образ вручную |
+
+Пороги watchdog — только переменными окружения: `PULL_MIN_MB` (МБ/с для образа) и
+`MIN_SPEED` (байт/с для моделей), отдельного флага нет.
 
 Примеры:
 ```bash
-start-llm --models fast --hf-mirror --speed 1
+PULL_MIN_MB=1 start-llm --models fast --hf-mirror
 start-llm --vulkan --setup coder chat
 DEBIAN_BASE=dockerhub.timeweb.cloud/library/debian:trixie-slim start-llm --build
 ```
@@ -133,12 +137,19 @@ DEBIAN_BASE=dockerhub.timeweb.cloud/library/debian:trixie-slim start-llm --build
 | `gemma` | gemma-4-26B-A4B-it UD-Q4_K_XL + mmproj | 18.2 ГБ | daily-alt, ревью, vision | 64k |
 | `coder30` | Qwen3-Coder-30B-A3B-Instruct UD-Q4_K_XL | 17.7 ГБ | быстрый кодер без think | 64k |
 | `reason` | gpt-oss-20b MXFP4 | 12.1 ГБ | быстрый резерв, мало RAM | 32k |
-| `creative` | DavidAU Defiant-Fable-9B MTP Q4_K_M | 7.0 ГБ | тексты/креатив | 32k |
-| `chat` | Qwen3.5-9B Q4_K_M + mmproj | 6.6 ГБ | повседнев, русский, vision | 64k |
-| `fast-unc` | DSv4-Pro-Qwen3.5-4B-heretic + mmproj | 3.2 ГБ | uncensored быстрый | 32k |
-| `fim` | Qwen2.5-Coder-1.5B-Instruct Q8_0 | 1.9 ГБ | автодополнение `/infill` | 8k |
-| `fast` | Qwen3.5-4B Q4_K_M + mmproj | 3.4 ГБ | утилита, ~80 t/s | 32k |
-| `chat-unc` | DSv4-Pro-Qwen3.5-9B-heretic + mmproj | 6.4 ГБ | uncensored чат + vision | 32k |
+| `creative` | DavidAU Defiant-Fable-9B MTP Q4_K_M | 7.0 ГБ | тексты/креатив | 128k |
+| `chat` | Qwen3.5-9B Q4_K_M + mmproj | 6.6 ГБ | повседнев, русский, vision | 128k |
+| `fast-unc` | DSv4-Pro-Qwen3.5-4B-heretic + mmproj | 3.2 ГБ | uncensored быстрый | 128k |
+| `fim` | Qwen2.5-Coder-1.5B-Instruct Q8_0 | 1.9 ГБ | автодополнение `/infill` | 32k |
+| `fast` | Qwen3.5-4B Q4_K_M + mmproj | 3.4 ГБ | утилита, ~80 t/s | 128k |
+| `chat-unc` | DSv4-Pro-Qwen3.5-9B-heretic + mmproj | 6.4 ГБ | uncensored чат + vision | 128k |
+
+Порядок строк = порядок в скрипте (`NAMES`), одна правка на двоих: крупные агентные
+MoE сверху, мелкие и вспомогательные — ниже (хвост `fast-unc`, `fim`, `fast`,
+`chat-unc` — исторический, при желании можно выровнять по размеру). От него зависят
+`--list` и `--models all`. Порядок попадания моделей в `opencode.json` задаёт
+отдельный список `PRIMARY_ORDER` (`coder` → … → `chat`): `fim` и uncensored-слоты
+агентом по умолчанию не становятся.
 
 Базовый набор (`--models` без аргументов) = `coder chat fast reason` ≈ **45 ГБ**.
 Все слоты (`--models all`) ≈ **140 ГБ**.
@@ -193,9 +204,43 @@ start-llm --bench coder
 > ⚠️ **`--models` перегенерирует presets.ini** и сбросит ручной тюнинг.
 > После докачки моделей прогоните `--tune` заново. `--recreate` пресеты НЕ трогает.
 
-### KV-кэш
-`coder`, `coder-std`, `coder30`, `ornith`, `gemma` используют `q8_0` (экономия ~половины VRAM под контекст).
-Если вывод превращается в «кашу» — замените в секции на `f16` и поднимите `n-cpu-moe` на 2–4:
+### Контекст и KV-кэш
+
+Qwen3.5/3.6 **гибридные**: полноценное внимание только каждый 4-й слой
+(`full_attention_interval = 4`), остальные — SSM-слои с состоянием фиксированного
+размера. Поэтому KV дешёвый: у 9B/4B ~33 КиБ на токен (8 слоёв × 512 × 4 KV-головы
+× 2 байта) — 128k это ~4 ГБ в `f16` и ~2 ГБ в `q8_0`. Считается из метаданных GGUF
+(`block_count`, `head_count_kv`, `key_length`, `value_length`,
+`full_attention_interval`); для старых dense-моделей те же 128k стоили бы втрое дороже.
+
+Замеры на этой машине (факт по sysfs при загруженной модели, вместе с рабочим столом
+~1.5 ГБ; оценка самого роутера в `--logs` занижена на 1.5–2 ГБ — mmproj и compute-буферы):
+
+| Слот | ctx | KV | Занято VRAM | Свободно из 12 ГБ |
+|---|---|---|---|---|
+| `chat` (9B) | 128k | `q8_0` | 9.8 ГБ | 2.2 ГБ |
+| `fast` (4B) | 128k | `f16` | 9.1 ГБ | 2.8 ГБ |
+| `fast-unc` (4B) | 128k | `f16` | 8.8 ГБ | 3.2 ГБ |
+| `reason` (20B MXFP4) | 32k | `f16` | 10.0 ГБ | 2.0 ГБ |
+| `ornith` (35B-A3B) | 64k | `q8_0` | 6.9 ГБ | 5.1 ГБ |
+
+`coder`, `coder-std`, `coder30`, `gemma` на момент замера не были скачаны — они
+остались на 64k. Поднимать им контекст только с замером: загрузить слот,
+посмотреть `start-llm --status`, и если свободно больше ~3 ГБ — поднять `ctx-size`
+в секции и `--recreate`.
+
+Почему у агентных MoE 64k, хотя VRAM хватает: prefill 64k+ токенов на экспертах
+в RAM идёт десятки секунд — минуты, автокомпакция всё равно сработает раньше.
+У `reason` 32k по другой причине — его VRAM съедают веса MXFP4, а не контекст:
+64k даёт 10.8 ГБ занятой памяти впритык. Нужен длинный контекст — сначала
+поднимите `n-cpu-moe` (эксперты в RAM), потом `ctx-size`.
+
+### KV-кэш в q8_0
+`q8_0` включён там, где без него 128k не влезает (`chat`, `chat-unc`,
+`creative`) и у агентных MoE (`coder`, `coder-std`, `coder30`, `ornith`,
+`gemma`). `fast`, `fast-unc`, `reason`, `fim` — в `f16`: они и так влезают.
+Если вывод превращается в «кашу» — замените в секции на `f16`, но тогда
+`ctx-size` придётся снизить вдвое (KV удвоится):
 ```ini
 cache-type-k = f16
 cache-type-v = f16
@@ -217,11 +262,19 @@ spec-draft-n-max = 2
 
 Конфиг: `~/.config/opencode/opencode.json` (формат **V2**), агенты: `~/.config/opencode/agents/`.
 
-Что генерит `--opencode`:
+`--opencode` **ничего не пишет** — печатает готовый JSON в stdout, чтобы вставить его
+в свой конфиг руками (там уже могут быть чужие провайдеры) или перенаправить
+в файл: `start-llm --opencode > /tmp/local.json`. Запись — только с `--write`
+(старый конфиг уходит в `.bak.<timestamp>`, плюс создаются агенты).
+
+Что генерит:
 - провайдер `local` → `package: @opencode/ai/providers/openai-compatible`, `baseURL: http://127.0.0.1:8080/v1`
-- модели = только скачанные слоты, с `capabilities.tools`, `limit.context/output`, `reasoningField`
+- модели = только скачанные слоты, ключи `models` — ид слота (схема V2: объект, не массив),
+  внутри `capabilities.tools`, `limit.context/output`, `reasoningField`
 - агенты `build`, `plan`, `general`, `explore`, `title`, `summary`, `compaction` → **все на одной модели**
-- сабагенты `review` (read-only ревью диффа) и `tests` (гоняет тесты/линтеры, чинит)
+- `primary` = первый скачанный из `PRIMARY_ORDER` (`coder` → `coder-std` → `coder30` →
+  `gemma` → `chat` → …), а не первая строка таблицы: `ornith` — эксперимент, `fim` — не агент
+- сабагенты `review` (read-only ревью диффа) и `tests` (гоняет тесты/линтеры, чинит) — только при `--write`
 - запреты: `sudo *`, `rm -rf *`; `git push*` — ask
 - отключены плагины автодискавери ollama/lmstudio/vllm
 
@@ -269,16 +322,16 @@ sudo lvextend -r -L +30G /dev/debian-vg/lv-var        # -r = resize FS онла�
 4. `swr.cn-north-4.myhuaweicloud.com/ddn-k8s/ghcr.io` — Huawei (только синхронизированные теги)
 5. `ghcr.io` — оригинал, последним
 
-**Watchdog скорости**: замер каждые `PROBE=5` с, разогрев `GRACE=15` с, если скорость
-ниже `MIN_SPEED_MB=2` — обрыв и переход к следующему зеркалу (~15–20 с вместо 5 минут).
-Жёсткий лимит на попытку — `PULL_MAX=900` с. В терминале видно живой счётчик МБ/с.
+**Watchdog скорости**: замер каждые `PROBE=5` с, разогрев `GRACE=45` с, если скорость
+ниже `PULL_MIN_MB=2` МБ/с — обрыв и переход к следующему зеркалу (~45 с вместо 5 минут).
+Жёсткий лимит на попытку — `PULL_MAX=1800` с. В терминале видно живой счётчик МБ/с.
 
 Модели качаются тем же watchdog; при медленном HuggingFace автоматически ретраятся через
 `hf-mirror.com`. Обрыв **не теряет прогресс** — повтор продолжает с места обрыва.
 
 Если канал сам по себе медленный:
 ```bash
-start-llm --speed 1 --models chat        # порог 1 МБ/с
+PULL_MIN_MB=1 start-llm --models chat    # порог 1 МБ/с
 PULL_MAX=3600 start-llm --rocm           # дать часу на большой образ
 start-llm --build                        # вообще без ghcr: debian-база + apt + git (~300 МБ)
 ```
@@ -328,7 +381,7 @@ pkill -TERM -f 'docker pull'
 |---|---|
 | `presets.ini: моделей 0` / «нет скачанных моделей» | сначала `start-llm --models fast` |
 | `--ollama: не вышло использовать` | образ `ollama/ollama:rocm` удалён через `--cleanup-old` → `--vulkan` / `--build` / `--rocm` |
-| Образ качается 1 КБ/с | watchdog сам оборвёт; можно `--speed 1`, `--build`, или ночью `--rocm` |
+| Образ качается 1 КБ/с | watchdog сам оборвёт; можно `PULL_MIN_MB=1`, `--build`, или ночью `--rocm` |
 | `нет /dev/kfd` | ROCm не заработает; Vulkan-образ не требует kfd |
 | «Docker не запущен или нет доступа» | группа `docker` + **перелогин** |
 | OOM VRAM при загрузке | поднять `n-cpu-moe` на 2–4, снизить `ctx-size`, остановить comfy |
@@ -338,7 +391,8 @@ pkill -TERM -f 'docker pull'
 | Порт 8080 занят | скрипт сам останавливает openwebui/ollama/llama-moe/llama-ornith; проверьте прочие сервисы |
 | `/var` кончился | `--cleanup-old`, Vulkan-образ, `lvextend` (§8) |
 | В образе нет router-mode | `--build` (свежая сборка из master) |
-| 120k контекст «тормозит» | prefill 120k токенов = минуты; рабочий режим 32–64k + автокомпакция |
+| 128k контекст «тормозит» | prefill 128k токенов — минуты; контекст дан с запасом, чтобы задача доходила до конца, а не чтобы постоянно работать на всю длину |
+| Модель не грузится после смены ctx | замеры в §6: свободно меньше ~2 ГБ → `ctx-size` вдвое ниже или KV в `q8_0` |
 
 ---
 
@@ -365,9 +419,10 @@ df -h /var /home
 | `SOURCE` | `auto` | `auto` \| `ollama` \| `pull` \| `build` |
 | `IMAGE` | canonical ghcr | явный образ |
 | `OLLAMA_IMAGE` | `ollama/ollama:rocm` | донор бинаря для `--ollama` |
-| `MIN_SPEED_MB` | `2` | порог watchdog, МБ/с |
-| `PROBE` / `GRACE` | `5` / `15` | период замера / разогрев, с |
-| `PULL_MAX` | `900` | жёсткий лимит попытки, с |
+| `MIN_SPEED` | `102400` | порог curl для моделей, байт/с |
+| `PULL_MIN_MB` | `2` | порог watchdog образа, МБ/с |
+| `PROBE` / `GRACE` | `5` / `45` | период замера / разогрев, с |
+| `PULL_MAX` | `1800` | жёсткий лимит попытки, с |
 | `VRAM_LIMIT` | `10800` | потолок для `--tune`, MiB |
 | `HF_ENDPOINT` | пусто | напр. `https://hf-mirror.com` |
 | `DEBIAN_BASE` | `debian:trixie-slim` | база для `--build` (можно зеркало) |

@@ -4,7 +4,7 @@
 # ==========================================================
 # Использование:
 #   start-llm              быстрый запуск llama-server (API + WebUI)
-#   start-llm --setup [слоты]  с нуля: проверка + образ + модели + запуск + opencode
+#   start-llm --setup [слоты]  с нуля: проверка + образ + модели + запуск (opencode — отдельно)
 #   start-llm --models [слоты|all]  скачать GGUF (по умолчанию: coder chat fast reason)
 #   start-llm --list       слоты: что скачано, размеры, репозитории
 #   start-llm --status     контейнер, модели, VRAM
@@ -13,7 +13,8 @@
 #   start-llm --check      preflight: GPU, группы, диск, swap, сеть
 #   start-llm --bench [слот]  замер скорости tg/pp
 #   start-llm --tune [слот]   автоподбор n-cpu-moe под VRAM
-#   start-llm --opencode   записать конфиг и агентов opencode
+#   start-llm --opencode   показать конфиг opencode в stdout (файлы не трогает)
+#   start-llm --opencode --write  записать конфиг и агентов opencode (с бэкапом)
 #   start-llm --recreate   пересоздать контейнер (пресеты сохраняются)
 #   start-llm --update     обновить образ
 #   start-llm --vulkan     маленький образ ~0.5 ГБ (по умолчанию)
@@ -61,9 +62,13 @@ MIRRORS=(
     "ghcr.io"
 )
 
-NAMES=(coder coder-std coder30 chat fast reason ornith chat-unc fast-unc gemma creative fim)
+# порядок = порядок таблицы в docs/start-llm.md (§5), не менять по отдельности
+NAMES=(ornith coder coder-std gemma coder30 reason creative chat fast-unc fim fast chat-unc)
+# primary для opencode: первый скачанный из списка (ornith — эксперимент, fim — не агент)
+PRIMARY_ORDER=(coder coder-std coder30 gemma chat creative fast reason ornith chat-unc fast-unc fim)
 DEFAULT_MODELS=(coder chat fast reason)
 GPU_ARGS=(); RUN_ENTRY=(); RUN_ENV=(); LLAMA_HELP=""; IMAGE_READY=0
+WRITE_OC=0                                 # --opencode: печать в stdout; запись только с --write
 SG_LOG=""; CHILD_PGID=""; CARD=""
 
 usage() {
@@ -71,7 +76,7 @@ usage() {
 Использование: start-llm [--setup|--models|--list|--status|--stop|--logs|--check|--bench|--tune|--opencode|--recreate|--update|--vulkan|--rocm|--ollama|--build|--hf-mirror|--cleanup-old]
 
   (без флагов)   быстрый запуск llama-server (http://127.0.0.1:8080)
-  --setup [..]   с нуля: preflight + образ + модели + запуск + opencode
+  --setup [..]   с нуля: preflight + образ + модели + запуск (opencode отдельно)
   --models [..]  скачать GGUF через curl с докачкой (default: coder chat fast reason)
   --list         слоты: скачано/размер/репозиторий
   --status       контейнер + модели + VRAM
@@ -80,7 +85,8 @@ usage() {
   --check        preflight: GPU, группы, диск, swap, параметры сети
   --bench [слот] замер tg/pp
   --tune [слот]  автоподбор n-cpu-moe (только MoE)
-  --opencode     записать конфиг V2 + агентов opencode
+  --opencode     показать конфиг opencode в stdout (файлы не трогает)
+  --write        с --opencode: записать конфиг + агентов (старый → .bak)
   --recreate     пересоздать контейнер (пресеты НЕ сбрасывает)
   --update       обновить образ
   --vulkan       образ ~0.5 ГБ (по умолчанию)
@@ -91,20 +97,22 @@ usage() {
   --cleanup-old  снести ollama/openwebui (comfy/portainer целы)
 
 Модификаторы ставятся в любом месте: start-llm --models fast --hf-mirror
+  start-llm --opencode            → JSON в терминал (можно `> cfg.json`)
+  start-llm --opencode --write    → записать ~/.config/opencode (с бэкапом)
 
 Слоты:
-  coder      Qwen3.6-35B-A3B-MTP   ~23 ГБ  основной агент (thinking+MTP)
-  coder-std  Qwen3.6-35B-A3B       ~22 ГБ  то же без MTP
-  coder30    Qwen3-Coder-30B-A3B   ~18 ГБ  быстрый кодер без think
-  chat       Qwen3.5-9B +vision     ~7 ГБ  повседнев
-  fast       Qwen3.5-4B +vision     ~3 ГБ  утилита, ~80 t/s
-  reason     gpt-oss-20b           ~12 ГБ  быстрый резерв, мало RAM
-  ornith     Ornith-1.5-35B-A3B    ~22 ГБ  экспериментальный coder-alt
-  chat-unc   DSv4-Pro-9B-heretic    ~6 ГБ  uncensored чат +vision
-  fast-unc   DSv4-Pro-4B-heretic    ~3 ГБ  uncensored быстрый +vision
-  gemma      gemma-4-26B-A4B-it    ~18 ГБ  daily-alt, ревью, vision
-  creative   DavidAU Defiant-9B     ~7 ГБ  тексты/креатив
-  fim        Qwen2.5-Coder-1.5B     ~2 ГБ  автодополнение (/infill)
+  ornith     Ornith-1.5-35B-A3B   ~22 ГБ  64k   экспериментальный coder-alt
+  coder      Qwen3.6-35B-A3B-MTP  ~23 ГБ  64k   основной агент (thinking+MTP)
+  coder-std  Qwen3.6-35B-A3B      ~22 ГБ  64k   то же без MTP
+  gemma      gemma-4-26B-A4B-it   ~18 ГБ  64k   daily-alt, ревью, vision
+  coder30    Qwen3-Coder-30B-A3B  ~18 ГБ  64k   быстрый кодер без think
+  reason     gpt-oss-20b          ~12 ГБ  32k   быстрый резерв, мало RAM
+  creative   DavidAU Defiant-9B    ~7 ГБ 128k   тексты/креатив
+  chat       Qwen3.5-9B +vision    ~7 ГБ 128k   повседнев
+  fast-unc   DSv4-Pro-4B-heretic   ~3 ГБ 128k   uncensored быстрый +vision
+  fim        Qwen2.5-Coder-1.5B    ~2 ГБ  32k   автодополнение (/infill)
+  fast       Qwen3.5-4B +vision    ~3 ГБ 128k   утилита, ~80 t/s
+  chat-unc   DSv4-Pro-9B-heretic   ~6 ГБ 128k   uncensored чат +vision
 EOF
 }
 
@@ -449,6 +457,11 @@ batch-size = 1024
 ubatch-size = 512
 cache-ram = 2048
 repeat-penalty = 1.0
+; ctx-size выбран под 12 ГБ VRAM (RX 7700 XT) по факту замера, не «на глаз»:
+; Qwen3.5/3.6 гибридные (SSM + full attention каждые 4 слоя), поэтому KV дешёвый.
+; cache-type-k/v = q8_0 экономит половину VRAM под контекст; если вывод «каша» —
+; замените q8_0 на f16, но тогда ctx-size придётся снизить вдвое.
+; Больше контекста = дольше prefill, поэтому агентные MoE держим на 64k.
 EOF
     for t in "${NAMES[@]}"; do
         present "$t" || continue
@@ -509,7 +522,9 @@ presence-penalty = 0.0
 S
             ;;
             chat) cat <<'S'
-ctx-size = 65536
+ctx-size = 131072
+cache-type-k = q8_0
+cache-type-v = q8_0
 reasoning = on
 temp = 1.0
 top-p = 0.95
@@ -517,15 +532,25 @@ top-k = 20
 S
             ;;
             fast) cat <<'S'
-ctx-size = 32768
+ctx-size = 131072
 temp = 0.7
 top-p = 0.8
 top-k = 20
 presence-penalty = 1.5
 S
             ;;
-            chat-unc|fast-unc) cat <<'S'
-ctx-size = 32768
+            chat-unc) cat <<'S'
+ctx-size = 131072
+cache-type-k = q8_0
+cache-type-v = q8_0
+temp = 0.7
+top-p = 0.8
+top-k = 20
+presence-penalty = 0.0
+S
+            ;;
+            fast-unc) cat <<'S'
+ctx-size = 131072
 temp = 0.7
 top-p = 0.8
 top-k = 20
@@ -552,10 +577,14 @@ temp = 1.0
 top-p = 1.0
 top-k = 0
 chat-template-kwargs = {"reasoning_effort": "medium"}
+; 64k тут не влезает: веса MXFP4 занимают почти всю VRAM. Нужен длинный
+; контекст — поднимите n-cpu-moe (эксперты в RAM) и только потом ctx-size.
 S
             ;;
             creative) cat <<'S'
-ctx-size = 32768
+ctx-size = 131072
+cache-type-k = q8_0
+cache-type-v = q8_0
 spec-type = draft-mtp
 spec-draft-n-max = 2
 temp = 0.7
@@ -564,14 +593,14 @@ top-k = 20
 S
             ;;
             fim) cat <<'S'
-ctx-size = 8192
+ctx-size = 32768
 jinja = false
 temp = 0.2
 top-p = 0.95
+; 32768 — родной максимум Qwen2.5-Coder-1.5B
 S
             ;;
           esac
-          echo "; если вывод «каша» на гибриде — замени q8_0 на f16 в этой секции"
         } >> "$tmp"
         n=$((n+1))
     done
@@ -651,17 +680,24 @@ print("prompt: %.1f t/s | gen: %.1f t/s" % (t.get("prompt_per_second",0), t.get(
         || warn "не удалось снять timings (смотри start-llm --logs)"
     detect_card; echo "VRAM used: $(vram) MiB"; }
 
-write_opencode() { mkdir -p "$OC_DIR/agents"
-    [ -f "$OC_DIR/opencode.json" ] && cp "$OC_DIR/opencode.json" "$OC_DIR/opencode.json.bak.$(date +%s)"
-    local primary="" t entries="" ctx img reason
-    for t in "${NAMES[@]}"; do present "$t" || continue; [ -n "$primary" ] || primary="$t"
-        case "$t" in coder|coder-std|coder30|ornith|gemma|chat) ctx=65536;; fim) ctx=8192;; *) ctx=32768;; esac
+oc_primary() { local p
+    for p in "${PRIMARY_ORDER[@]}"; do present "$p" && { echo "$p"; return 0; }; done
+    return 1; }
+
+# только печать в stdout — ничего не пишет на диск (можно `start-llm --opencode > cfg.json`)
+oc_json() { local primary t entries="" ctx img reason
+    primary=$(oc_primary) || die "нет моделей для opencode (start-llm --models)"
+    for t in "${NAMES[@]}"; do present "$t" || continue
+        case "$t" in
+            coder|coder-std|coder30|ornith|gemma) ctx=65536 ;;
+            chat|chat-unc|creative|fast|fast-unc) ctx=131072 ;;
+            *) ctx=32768 ;;
+        esac
         case "$t" in chat|fast|chat-unc|fast-unc|gemma) img='["text","image"]';; *) img='["text"]';; esac
         case "$t" in coder|coder-std|ornith|chat|gemma|reason|creative) reason=',"compatibility":{"reasoningField":"reasoning_content"}';; *) reason='';; esac
-        entries+="{\"name\":\"$t\",\"capabilities\":{\"tools\":true,\"input\":$img,\"output\":[\"text\"]},\"limit\":{\"context\":$ctx,\"output\":16384}$reason},"
+        entries+="\"$t\":{\"name\":\"$t\",\"capabilities\":{\"tools\":true,\"input\":$img,\"output\":[\"text\"]},\"limit\":{\"context\":$ctx,\"output\":16384}$reason},"
     done
-    [ -n "$primary" ] || die "нет моделей для opencode (start-llm --models)"
-    cat > "$OC_DIR/opencode.json" <<EOF
+    cat <<EOF
 {
   "\$schema": "https://opencode.ai/config.json",
   "model": "local/$primary",
@@ -691,6 +727,11 @@ write_opencode() { mkdir -p "$OC_DIR/agents"
   }
 }
 EOF
+}
+
+write_opencode() { mkdir -p "$OC_DIR/agents"
+    [ -f "$OC_DIR/opencode.json" ] && cp "$OC_DIR/opencode.json" "$OC_DIR/opencode.json.bak.$(date +%s)"
+    oc_json > "$OC_DIR/opencode.json"
     cat > "$OC_DIR/agents/review.md" <<'EOF'
 ---
 description: Ревью изменений — баги, регрессии, безопасность. Только чтение.
@@ -743,10 +784,14 @@ steps: 16
 минимальный фикс, перезапусти. Тесты не отключай и не удаляй. Отчёт: что запускал,
 что падало, что исправил.
 EOF
-    echo "opencode настроен: $OC_DIR (primary=$primary)"; }
+    echo "opencode записан: $OC_DIR (primary=$(oc_primary))"; }
+
+show_opencode() { oc_json
+    echo "(агенты review/tests в stdout не выводятся: start-llm --opencode --write)" >&2; }
 
 list_slots() { local t sz
-    printf "%-10s %-12s %s\n" "СЛОТ" "НА ДИСКЕ" "РЕПОЗИТОРИЙ"
+    # printf "%-10s" с кириллицей считает байты — шапка выровнена вручную
+    printf "СЛОТ       НА ДИСКЕ     РЕПОЗИТОРИЙ\n"
     for t in "${NAMES[@]}"; do
         if present "$t"; then sz=$(du -sh "$MODELS_DIR/$t" 2>/dev/null | cut -f1); else sz="—"; fi
         printf "%-10s %-12s %s\n" "$t" "$sz" "$(dl_spec "$t" | cut -d'|' -f1)"
@@ -784,7 +829,7 @@ setup_all() {
     ensure_server
     if running "$SERVER" && wait_for_llama; then
         echo "llama-server работает."
-        write_opencode
+        echo "opencode: конфиг не трогаю. Показать: start-llm --opencode | записать: start-llm --opencode --write"
         echo
         echo "WebUI: http://127.0.0.1:$PORT   API: $API/v1"
         echo "Дальше: start-llm --bench ${1:-coder}  |  start-llm --tune ${1:-coder}"
@@ -805,6 +850,7 @@ while [ $# -gt 0 ]; do
         --rocm)    FLAVOR=rocm;   IMAGE="ghcr.io/ggml-org/llama.cpp:server-rocm";   SOURCE=pull; shift ;;
         --build)   SOURCE=build; shift ;;
         --hf-mirror) HF_HOSTS=("https://hf-mirror.com" "https://huggingface.co"); shift ;;
+        --write|-w) WRITE_OC=1; shift ;;
         --image)   shift; [ $# -ge 1 ] || die "--image требует ref"; IMAGE="$1"; SOURCE=pull; shift ;;
         *) ARGS+=("$1"); shift ;;
     esac
@@ -822,7 +868,7 @@ case "${1:-}" in
     --logs)        shift; show_logs "${1:-}"; exit 0 ;;
     --bench)       shift; bench "${1:-coder}"; exit 0 ;;
     --tune)        shift; tune "${1:-coder}"; exit 0 ;;
-    --opencode)    write_opencode; exit 0 ;;
+    --opencode)    if (( WRITE_OC )); then write_opencode; else show_opencode; fi; exit 0 ;;
     --recreate)    docker rm -f "$SERVER" >/dev/null 2>&1 || true ;;
     --update)      SOURCE=pull; IMAGE_READY=0; ensure_image; docker rm -f "$SERVER" >/dev/null 2>&1 || true ;;
     --cleanup-old) cleanup_old; exit 0 ;;
