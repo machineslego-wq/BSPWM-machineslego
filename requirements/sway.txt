@@ -2,7 +2,7 @@
 # Устанавливается скриптом scripts/install-sway.sh; конфиги не трогаются.
 #
 # Ставится поверх базовой установки: requirements/apt.txt (шрифты, иконки,
-# Qt-темы, сеть, звук, jq, brightnessctl). Из базового набора сюда не
+# сеть, звук, jq, brightnessctl). Из базового набора сюда не
 # дублируются, но конфиг Sway их вызывает — искать пакеты здесь:
 #   network-manager       — nmcli и nmtui (wifi wofi, алиас net)
 #   nm-connection-editor  — клик по модулю сети в waybar
@@ -10,8 +10,6 @@
 #   bluez                 — bluetoothctl (модуль Bluetooth в waybar, алиас bt)
 #   jq                    — sway-display и sway-record
 #   wireplumber           — wpctl (модуль звука в waybar)
-#   qt6ct                 — QT_QPA_PLATFORMTHEME в sway-session, если Plasma
-#                           не установлена (иначе платформенная тема kde)
 #   papirus-icon-theme    — иконки wofi
 # power-profiles-daemon — из requirements/apt-system.txt (модуль профиля питания)
 

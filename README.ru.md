@@ -50,9 +50,9 @@
 - **Блокировка экрана:** `xss-lock` + `i3lock-fancy` — через 10 минут бездействия, с гашением монитора по DPMS и корректной блокировкой перед сном (`--transfer-sleep-lock`).
 - **Современная оболочка:** Fish + промпт Tide (Fisher). Автодополнения, подсветка синтаксиса, git-статус без фоновых демонов. `eza` для списков файлов, `fastfetch` с отдельными конфигами для X11 и TTY.
 - **Плавность и плоский дизайн:** Picom с анимациями окон, скруглениями и тенями, без blur и без затемнения неактивных окон. Строгие цвета Tokyo Night.
-- **Скругления:** в BSPWM их делает Picom (`corner-radius 15`, тени, анимации); в Sway композитор этого не умеет, поэтому окна тайлятся на всю площадь, а UI (waybar, mako, wofi) скруглён минимально — 5 px. Подробнее — `rice-doc themes`.
+- **Скругления:** в BSPWM их делает Picom (`corner-radius 15`, тени, анимации); в Sway композитор этого не умеет, поэтому окна тайлятся на всю площадь, а UI скруглён минимально: mako и wofi — 5 px, waybar — чёрный бар в стиле GNOME с пилюлями 15 px по наведению. Подробнее — `rice-doc themes`.
 - **Профили питания:** Performance / Balanced / Power Saver через PPD. В `power-saver` Picom автоматически переключается на `picom-eco.conf` — без анимаций и теней.
-- **Единый стиль:** Polybar, Rofi, Dunst, Picom, Alacritty/Foot, Fish, Cava, Btop, GTK3/GTK4, Qt5/Qt6, GIMP 3, CopyQ, Midnight Commander и Telegram оформлены в Tokyo Night.
+- **Единый стиль:** Polybar, Rofi, Dunst, Picom, Alacritty/Foot, Fish, Cava, Btop, GIMP 3, CopyQ, Midnight Commander и Telegram оформлены в Tokyo Night. GTK и Qt не перекрашиваются: ветка `core` — стоковые Adwaita-dark и Qt.
 - **Workflow:** история буфера (CopyQ в BSPWM, cliphist + wofi в Sway), история уведомлений (Rofi), скриншоты сразу в буфер, мгновенные пометки на скриншоте (swappy) и запись экрана по хоткею (wf-recorder), шпаргалки по хоткеям (Rofi в BSPWM, wofi в Sway), Neovim в стиле базового VS Code со своей шпаргалкой.
 - **Запасной Vim:** обычный `vim` из `apt.txt` без плагинов — подсветка синтаксиса почти для всего, гибридная нумерация (абсолютный номер на строке курсора, относительные вокруг) и постоянная история изменений. Конфиг — `~/.vimrc` (`home/vimrc`).
 - **Стабильность:** автозапуск в `bspwmrc` защищён от дублей через `pgrep`/`pkill`, поэтому `Super + Alt + R` и полный рестарт сессии не плодят процессы.
@@ -72,17 +72,15 @@ BSPWM-machineslego/
 │   ├── copyq/                   # тема Tokyo Night + меню команд
 │   ├── dunst/dunstrc            # уведомления: стек 7, история 20
 │   ├── easyeffects/output/      # пресеты эквалайзера/эффектов
-│   ├── environment.d/90-qt.conf # QT_QPA_PLATFORMTHEME=qt6ct для GNOME
 │   ├── fastfetch/               # graphical.jsonc и tty.jsonc
 │   ├── fish/                    # config.fish, fish_plugins, rustup
 │   ├── foot/foot.ini            # терминал Sway (по умолчанию)
 │   ├── GIMP/3.0/themes/         # тема TokyoNight для GIMP 3
-│   ├── gtk-3.0/ gtk-4.0/        # gtk.css: Tokyo Night поверх Adwaita-dark
+│   ├── gtk-3.0/ gtk-4.0/        # только settings.ini: тёмное, шрифт, иконки, курсор
 │   ├── mako/config              # уведомления Sway: стиль dunst
 │   ├── nvim/                    # Lua-конфиг, vim.pack
 │   ├── picom/                   # picom.conf + picom-eco.conf
 │   ├── polybar/                 # config.ini, launch.sh
-│   ├── qt5ct/ qt6ct/            # палитры Qt: tokyo-night.conf
 │   ├── quickshell/shell/        # исходники QML (не подключены)
 │   ├── rofi/config.rasi         # лаунчер/окна/команды
 │   ├── swappy/config            # редактор скриншотов: сохранение в «Изображения»
@@ -129,15 +127,15 @@ BSPWM-machineslego/
 │   ├── sway/config                 # Wayland: старт сессии, рамки, хоткеи, автозапуск
 │   ├── waybar/
 │   │   ├── config.jsonc            # Wayland: панель — модули
-│   │   └── style.css               # Wayland: панель — цвета и островки
+│   │   └── style.css               # Wayland: панель — чёрный бар, пилюли, столы
 │   ├── wofi/
 │   │   ├── config                  # Wayland: лаунчер и меню
 │   │   └── style.css               # Wayland: лаунчер — цвета и размеры
 │   ├── mako/config                 # Wayland: уведомления
 │   ├── foot/foot.ini               # Wayland: терминал по умолчанию
 │   ├── swaylock/config             # Wayland: экран блокировки
-│   ├── gtk-3.0/                    # общие стили GTK3: settings.ini + gtk.css
-│   ├── gtk-4.0/                    # общие стили GTK4/libadwaita: settings.ini + gtk.css
+│   ├── gtk-3.0/                    # settings.ini GTK3: тёмное, шрифт, иконки, курсор
+│   ├── gtk-4.0/                    # settings.ini GTK4: те же четыре ключа
 ├── home/
 │   ├── xinitrc                     # X11: startx → BSPWM, PATH с ~/.local/bin
 │   └── xprofile                    # X11: то же окружение при входе через DM
@@ -182,7 +180,7 @@ chmod +x scripts/*.sh
 - **Node.js / npm:** `./scripts/install-node.sh` (отдельно, см. ниже)
 - **PHP / Composer / Laravel:** `./scripts/install-laravel.sh` (отдельно, см. ниже)
 - **Локальный веб-стек:** `./scripts/install-lamp.sh` (Apache + PHP + MariaDB + phpMyAdmin, см. ниже)
-- **Sway (основная сессия):** `./scripts/install-sway.sh` — ставит пакеты из `requirements/sway.txt` поверх базовой установки: шрифты, иконки, Qt-темы, сеть (`nmcli`/`nmtui` из `network-manager`) и звук (`wpctl` из `wireplumber`) приходят из `apt.txt`. Добавляет пользователя в группу `input` (индикаторы Caps/Num Lock в waybar), конфиги не трогает; `--session` дополнительно добавляет сессию в GDM, которая запускает `sway-session` (обёртка с окружением: под Wayland `xinitrc`/`xprofile` не работают). BSPWM при этом не удаляется: он остаётся запасной X11-сессией. Сам Sway настраивается в `config/sway`: только рамки (pixel 2), без отступов, цвета рамок Tokyo Night, терминал `foot` (`config/foot`; `alacritty` — для BSPWM), waybar вместо Polybar, wofi, мониторы и обои — через `sway-display`, а карту столов генерирует `sway-session` по hostname (на ПК 1–7 привязаны к `DP-2`, 8–10 — к `HDMI-A-4`; ноутбукам и нетбукам достаётся пустая карта, и столы создаются на текущем выходе); конфиг Sway подключает её через include, потому что условий по hostname у Sway нет, а карта должна быть известна до создания первых столов, блокировка — `swaylock` (`config/swaylock`: синее кольцо при вводе, оранжевые символы пароля, те же обои, что на рабочем столе), скриншоты — через `sway-screenshot`, меню Wi-Fi, батареи и питания — через `wifi wofi`, `battery wofi`, `powermenu wofi`, уведомления — `mako` (`config/mako`) в стиле `dunst`
+- **Sway (основная сессия):** `./scripts/install-sway.sh` — ставит пакеты из `requirements/sway.txt` поверх базовой установки: шрифты, иконки, сеть (`nmcli`/`nmtui` из `network-manager`) и звук (`wpctl` из `wireplumber`) приходят из `apt.txt`. Добавляет пользователя в группу `input` (индикаторы Caps/Num Lock в waybar), конфиги не трогает; `--session` дополнительно добавляет сессию в GDM, которая запускает `sway-session` (обёртка с окружением: под Wayland `xinitrc`/`xprofile` не работают). BSPWM при этом не удаляется: он остаётся запасной X11-сессией. Сам Sway настраивается в `config/sway`: только рамки (pixel 2), без отступов, цвета рамок Tokyo Night, терминал `foot` (`config/foot`; `alacritty` — для BSPWM), waybar вместо Polybar, wofi, мониторы и обои — через `sway-display`, а карту столов генерирует `sway-session` по hostname (на ПК 1–7 привязаны к `DP-2`, 8–10 — к `HDMI-A-4`; ноутбукам и нетбукам достаётся пустая карта, и столы создаются на текущем выходе); конфиг Sway подключает её через include, потому что условий по hostname у Sway нет, а карта должна быть известна до создания первых столов, блокировка — `swaylock` (`config/swaylock`: синее кольцо при вводе, оранжевые символы пароля, те же обои, что на рабочем столе), скриншоты — через `sway-screenshot`, меню Wi-Fi, батареи и питания — через `wifi wofi`, `battery wofi`, `powermenu wofi`, уведомления — `mako` (`config/mako`) в стиле `dunst`
 - **Откат:** `./scripts/unlink.sh`
 - **Запуск:** `sway-session` из TTY или сессия в GDM, добавленная `install-sway.sh --session`; `startx` по-прежнему поднимает запасной BSPWM.
 
@@ -203,7 +201,7 @@ chmod +x scripts/*.sh
 - `local/share/mc/skins/*.ini` → `~/.local/share/mc/skins/`
 - выставляет `+x` командам из `local/bin`, скриптам SXHKD и `bspwmrc`
 - выставляет тему курсора GTK в gsettings (`Bibata-Modern-Ice`, 24) — без этого GTK-приложения рисуют стоковый Adwaita, пока Sway и XWayland показывают Bibata
-- при наличии Flatpak выдаёт override'ы: read-only доступ к `xdg-config/gtk-3.0`, `gtk-4.0`, `qt5ct`, `qt6ct`, `xdg-data/themes` и `QT_QPA_PLATFORMTHEME=qt5ct`
+- при наличии Flatpak выдаёт override'ы: read-only доступ к `xdg-config/gtk-3.0` и `gtk-4.0`, чтобы песочница видела `settings.ini`
 
 ## ⚙️ После установки
 
@@ -285,7 +283,7 @@ sudo systemctl kill -s HUP systemd-logind
 Конфиг на Lua, плагины ставит встроенный `vim.pack` (Neovim 0.12), список — в `lua/plugins.lua`, версии фиксирует `nvim-pack-lock.json`. Первый запуск требует сети: `vim.pack` качает плагины, Mason — LSP-серверы в `~/.local/share/nvim/mason/bin`. Обновление плагинов: `:lua vim.pack.update()` и `:restart`; парсеры Treesitter — `:TSUpdate`. Полная шпаргалка — `rice-doc nvim` (файл `docs/nvim.md`).
 
 **Vim.**
-Запасной редактор без плагинов: `home/vimrc` → `~/.vimrc`. Включены подсветка синтаксиса и `filetype plugin indent on`, гибридная нумерация (на строке курсора — абсолютный номер, вокруг — относительные), постоянная история изменений в `~/.vim/undo`, 4 пробела по умолчанию (2 для json/yaml/html/css/scss/js/ts/vue) и типы файлов для конфигов без расширения (`sxhkdrc`, `bspwmrc`, `xinitrc`, `dunstrc`, `picom*.conf`, `qt5ct.conf`, `qt6ct.conf`, `NetworkManager.conf`, `copyq*.conf`, `*.tdesktop-palette`). Цвета берутся из палитры терминала (Tokyo Night в Alacritty), тема не переопределяется. Изменения применяются через `:source ~/.vimrc`.
+Запасной редактор без плагинов: `home/vimrc` → `~/.vimrc`. Включены подсветка синтаксиса и `filetype plugin indent on`, гибридная нумерация (на строке курсора — абсолютный номер, вокруг — относительные), постоянная история изменений в `~/.vim/undo`, 4 пробела по умолчанию (2 для json/yaml/html/css/scss/js/ts/vue) и типы файлов для конфигов без расширения (`sxhkdrc`, `bspwmrc`, `xinitrc`, `dunstrc`, `picom*.conf`, `NetworkManager.conf`, `copyq*.conf`, `*.tdesktop-palette`). Цвета берутся из палитры терминала (Tokyo Night в Alacritty), тема не переопределяется. Изменения применяются через `:source ~/.vimrc`.
 
 **Node.js и npm.**
 `./scripts/install-node.sh` подключает NodeSource и ставит LTS. Переменные: `NODE_CHANNEL=lts|current|<major>` (по умолчанию `lts`), `UPDATE_NPM=1` — ещё и `npm@latest`. Глобальные пакеты ставятся в `~/.npm-global` (`prefix` в `~/.npmrc`), PATH добавляют и Fish, и bash. Если стоит NVM, он подключается в конце `~/.bashrc` и может переопределить `node`/`npm`.
@@ -297,9 +295,9 @@ sudo systemctl kill -s HUP systemd-logind
 `./scripts/install-lamp.sh` ставит Apache, MariaDB, PHP (`mod_php`) и phpMyAdmin по списку `requirements/lamp.txt`: Apache на localhost, MariaDB слушает только `127.0.0.1`, phpMyAdmin — `http://localhost/phpmyadmin`. Создаются две учётки: `devadmin` с полными правами (локальная разработка) и `project` — только на базы с префиксом `project_` (может создавать их по маске). Пароли генерируются случайно и сохраняются в `~/.config/webstack/credentials` (`chmod 600`, в git не попадает), в конце скрипт печатает их. Посмотреть позже: `./scripts/install-lamp.sh --show-passwords`; задать свои: `--password '...'`; перегенерировать: `--reset-passwords`. Скрипт идемпотентен — повторный запуск сохраняет базы и пароли.
 
 **Темы.**
-- **GTK3/GTK4:** каталоги переключаются командой `theme on|off` (`off` — стоковая Adwaita для чистого GNOME, `on` — Tokyo Night; та же команда линкует/разлинковывает Qt-конфиги ниже и включает/выключает Flatpak-override'ы — доступ к GTK/Qt-конфигам и `xdg-data/themes`, плюс `QT_QPA_PLATFORMTHEME=qt5ct`; `on` линкует принудительно поверх существующего, реальные каталоги уходят в `~/.dotfiles-backup-*`); `config/gtk-3.0/gtk.css` — полный CSS поверх `Adwaita-dark`: `@define-color` плюс прямые селекторы (Adwaita жёстко прописывает цвета, их приходится переопределять вручную). `config/gtk-4.0/gtk.css` — переменные libadwaita (`:root` с `--*-color`), слой `@define-color` для совместимости и точечные правила там, где libadwaita считает цвет сам (hover в меню). Применение — перезапуск приложения; Flatpak-приложения подхватывают CSS после `theme on` (или повторного `link.sh`).
-- **Qt5/Qt6:** палитры `config/qt5ct/colors/tokyo-night.conf` и `config/qt6ct/colors/tokyo-night.conf` (21 роль `QPalette`, формат `#AARRGGBB`), `style=Fusion`, иконки Papirus-Dark. В Sway и BSPWM платформенная тема — `kde`: палитру, стиль и иконки она берёт из `kdeglobals`, потому что KF6-приложения (Dolphin, Okular, Ark) палитру qt6ct игнорируют и оставляют серые виджеты Breeze. qt6ct остаётся фолбэком для систем без Plasma. В GNOME `config/environment.d/90-qt.conf` задаёт `QT_QPA_PLATFORMTHEME=qt6ct` (GDM не читает `~/.xprofile`); плагин Qt5 в Debian регистрирует оба ключа (`qt5ct`, `qt6ct`), поэтому Qt5-приложения вроде VLC тоже получают палитру qt5ct. Цена: Qt перестаёт следовать шрифту и теме GNOME. Применение: `qt5ct`/`qt6ct` или перезапуск приложения; переменной в GNOME нужен повторный вход. `theme off` разлинковывает `qt5ct`, `qt6ct` и `environment.d/90-qt.conf` (Qt возвращается к gtk3/Adwaita); `theme on` линкует обратно. Plasma сбрасывает переменную в `/etc/xdg/plasma-workspace/env/10-plasma-clean-env.sh`, его ставит `kde-migrate`.
-- **GNOME Shell:** пользовательской темы нет. Стоковый Shell в GNOME 48 всегда тёмный: Style (`default`/`prefer-dark`) меняет только приложения, а светлый Shell включается лишь `color-scheme=prefer-light` (UI его не выставляет). Полный вариант сохранён в ветке `themes-full`.
+- **GTK3/GTK4:** CSS-оверлея в этой ветке (`core`) нет. `config/gtk-3.0/settings.ini` и `config/gtk-4.0/settings.ini` задают только четыре ключа — стоковая `Adwaita-dark`, `JetBrainsMono Nerd Font 10`, иконки Papirus-Dark и курсор Bibata. Приложения выглядят штатно; команда `theme on|off` удалена вместе с GTK/Qt-оверлеями.
+- **Qt5/Qt6:** не перекрашивается. Палитр и переменной платформенной темы нет: Qt-приложения берут свой стоковый вид, а сессионные скрипты выставляют только `QT_QPA_PLATFORM="wayland;xcb"`, чтобы предпочитался нативный Wayland.
+- **GNOME Shell:** пользовательской темы нет. Стоковый Shell в GNOME 48 всегда тёмный: Style (`default`/`prefer-dark`) меняет только приложения, а светлый Shell включается лишь `color-scheme=prefer-light` (UI его не выставляет).
 - **GIMP 3:** `config/GIMP/3.0/themes/TokyoNight/` подхватывается как пользовательская тема — включи её в GIMP: Preferences → Interface → Theme.
 - **CopyQ:** тема `tokyo-night.ini` + меню команд (закрепить, метки). История и геометрия окна в git не попадают.
 - **Cava:** `config/cava/config` — спектр в терминале. 60 fps для мгновенной реакции, `noise_reduction = 40`: подъём без задержки, спад резкий, но плавный. Один моно-спектр по всей ширине — низкие частоты слева, высокие справа; градиент по высоте столбика — синий → голубой → фиолетовый → коралловый. Запуск — `cava` (в Alacritty), конфиг читается при старте.
@@ -410,6 +408,7 @@ OBS нужно запускать как Wayland-клиент (`QT_QPA_PLATFORM=
 | `Super + Shift + стрелки` или `Shift + H/J/K/L` | Переместить окно |
 | `Super + 1…0` / `Super + Shift + 1…0` | Переключить стол / перенести окно |
 | `Super + [` / `]` / `Tab` | Предыдущий / следующий / прошлый стол |
+| `Super + колесо ↑` / `↓` | Предыдущий / следующий стол (работает над окнами, но не над панелью) |
 
 ### BSPWM: окна и столы
 
@@ -458,7 +457,7 @@ OBS нужно запускать как Wayland-клиент (`QT_QPA_PLATFORM=
 | Dunst | `pkill -x dunst && dunst &` |
 | Vim | `:source ~/.vimrc` |
 | Alacritty | автоматически (`live_config_reload = true`) |
-| GTK3/GTK4, Qt | перезапуск приложения |
+| GTK (`settings.ini`), Qt | перезапуск приложения |
 | Всё сразу | `Super + Alt + Shift + R` |
 
 ## 🐛 Известные проблемы (Picom и UI)

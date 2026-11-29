@@ -1,165 +1,255 @@
 /* ==========================================================
-   Waybar для Sway — тема Tokyo Night
+   Waybar для Sway — «gnome-like»: чёрный бар, пилюли по наведению
    ==========================================================
    Живёт в репозитории: config/waybar/style.css
    Правка подхватывается на лету (reload_style_on_change).
 
    Палитра — в блоке @define-color ниже, в правилах только
-   ссылки @имя. Имена те же, что в config/polybar/config.ini.
-   `:root` и var() GTK-CSS не понимает («Invalid name of
-   pseudo-class», правило молча отбрасывается), а @define-color —
-   родной механизм GTK, на нём waybar и работает.
+   ссылки @имя. `:root` и var() GTK-CSS не понимает («Invalid
+   name of pseudo-class», правило молча отбрасывается), а
+   @define-color — родной механизм GTK, на нём waybar и работает.
 
-   Углы прямые у панели и столов; слева, в центре и справа —
-   «островки»: группы с фоном @bg-alt и скруглением 5 px, как
-   панельки Polybar.
+   Серый наведение считается как белый поверх чёрного (#000000):
+     10% белого -> #1a1a1a   фон блока под курсором
+     16% белого -> #292929   фон элемента под курсором
+     35% белого -> #595959   занятый, но не текущий рабочий стол
+   Пилюля: margin 4px по вертикали при height 32 даёт 24 px,
+   radius 12 — ровно половина, то есть полный полукруг.
    ========================================================== */
 
 /* --- Палитра --- */
-@define-color bg            #1a1b26;
-@define-color bg-mid        #1f2335;
-@define-color bg-alt        #24283b;
-@define-color bg-highlight  #292e42;
-@define-color fg            #c0caf5;
-@define-color disabled      #565f89;
-@define-color primary       #7aa2f7;
-@define-color secondary     #bb9af7;
-@define-color success       #9ece6a;
-@define-color warning       #e0af68;
-@define-color alert         #f7768e;
+@define-color bg           #000000;
+@define-color fg           #ffffff;
+@define-color fg-dim       #b3b3b3;
+@define-color hover-side   #1a1a1a;
+@define-color hover-item   #292929;
+@define-color dot          #595959;
+@define-color dot-empty    #333333;
+@define-color disabled     #7a7a7a;
+@define-color primary      #7aa2f7;
+@define-color secondary    #bb9af7;
+@define-color success      #9ece6a;
+@define-color warning      #e0af68;
+@define-color alert        #f7768e;
 
-/* --- База --- */
+/* --- База ---
+   14 px и вес 600: на чёрном плотное начертание читается как
+   строка панели GNOME, тонкое 400 расплывается. */
 * {
     font-family: "JetBrainsMono Nerd Font";
     font-size: 14px;
-    font-weight: normal;
+    font-weight: 600;
     min-height: 0;
+    text-shadow: none;
 }
 
 window#waybar {
     background-color: @bg;
     color: @fg;
+    border: none;
 }
 
 window#waybar.hidden {
     opacity: 0.2;
 }
 
-/* --- Островки ---
-   GTK-имя группы — без префикса group/: #left, #center, #right. */
-#left,
-#center,
-#right {
-    background-color: @bg-alt;
-    border-radius: 5px;
-    margin: 4px 6px;
-    padding: 0 2px;
-}
-
-/* Модули внутри островков — без своих пилюль: только padding */
-#power-profiles-daemon,
-#network,
-#backlight,
-#battery,
-#wireplumber,
-#keyboard-state,
+/* --- Модули верхнего уровня ---
+   Островков больше нет: фон появляется только под курсором.
+   Бар 32 px, у пилюли 4 px отступа сверху и снизу — 24 px
+   высоты, radius 12 = половина (пилюля-полукруг). */
+#mode,
+#scratchpad,
+#window,
 #clock,
-#language,
 #custom-powermenu,
+#backlight,
 #bluetooth,
-#window {
-    padding: 0 8px;
+#network,
+#wireplumber,
+#power-profiles-daemon,
+#battery,
+#tray {
+    padding: 0 10px;
+    margin: 4px 1px;
+    min-height: 24px;
+    border-radius: 12px;
+    background-color: transparent;
+    color: @fg;
+    transition: background-color 120ms ease-in-out, color 120ms ease-in-out;
+}
+
+/* --- Блоки ---
+   Группа подсвечивается целиком, когда курсор на любом её
+   элементе (фон @hover-side). Элемент под курсором получает
+   более светлую пилюлю (@hover-item) — «выбор» виден отдельно. */
+#kbd,
+#sys,
+#power {
+    margin: 4px 2px;
+    padding: 0;
+    border-radius: 12px;
+    background-color: transparent;
+    transition: background-color 120ms ease-in-out;
+}
+
+#kbd:hover,
+#sys:hover,
+#power:hover {
+    background-color: @hover-side;
+}
+
+#kbd #language,
+#kbd #keyboard-state,
+#sys #backlight,
+#sys #bluetooth,
+#sys #network,
+#sys #wireplumber,
+#power #power-profiles-daemon,
+#power #battery,
+#power #custom-powermenu {
     margin: 0;
-    background-color: transparent;
-    color: @fg;
+    min-height: 24px;
 }
 
-/* --- Рабочие столы --- */
+#language,
+#keyboard-state,
+#tray {
+    padding: 0 8px;
+    border-radius: 12px;
+}
+
+/* --- Элемент под курсором --- */
+#mode:hover,
+#scratchpad:hover,
+#window:hover,
+#clock:hover,
+#language:hover,
+#keyboard-state:hover,
+#tray:hover,
+#backlight:hover,
+#bluetooth:hover,
+#network:hover,
+#wireplumber:hover,
+#power-profiles-daemon:hover,
+#battery:hover,
+#custom-powermenu:hover {
+    background-color: @hover-item;
+}
+
+/* --- Часы ---
+   Единственный модуль в центре: чуть шире поля и вес 600,
+   чтобы центр читался как в GNOME. */
+#clock {
+    padding: 0 16px;
+    font-weight: 600;
+}
+
+/* --- Рабочие столы как в GNOME ---
+   Непустой не-текущий стол — серый кружок 8 px, пустой — приглушённый,
+   текущий — белая пилюля 22×8.
+   Капсулу рисует группа вокруг модуля (group/ws), а не сам модуль:
+   у кнопок столов свой hover, и на кружке предок теряет :hover —
+   `#workspaces:hover` гас ровно под курсором и загорался в
+   промежутках. У группы уровень выше, её hover не сбрасывается. */
+#ws {
+    margin: 4px 6px;
+    padding: 0;
+    border-radius: 12px;
+    background-color: transparent;
+    transition: background-color 120ms ease-in-out;
+}
+
+#ws:hover {
+    background-color: @hover-item;
+}
+
 #workspaces {
-    padding: 0 4px;
-}
-
-#workspaces button {
     padding: 0 6px;
-    margin: 0 1px;
+    margin: 0;
+    border-radius: 12px;
+    background-color: transparent;
+}
+
+/* Рост пилюли анимируется: GTK3 умеет transition по min-width
+   (проверено на живой панели — ширина шла 9→14→20→40 px). */
+#workspaces button {
+    padding: 0;
+    margin: 8px 4px;
+    min-width: 8px;
+    min-height: 0;
     border: none;
-    background-color: transparent;
+    border-radius: 4px;
+    background-image: none;
+    background-color: @dot;
     box-shadow: none;
-    color: @disabled;
-    border-radius: 0;
+    color: transparent;
+    transition: min-width 220ms ease-in-out,
+                margin 220ms ease-in-out,
+                background-color 160ms ease-in-out,
+                opacity 160ms ease-in-out;
 }
 
-#workspaces button.occupied,
-#workspaces button.visible {
-    color: @fg;
+/* Высоту кнопке задаёт label: font-size: 0 убирает текст (в формате
+   стоит пробел нулевой ширины), min-height — размер кружка. Без этого
+   правила GTK считает высоту по строке шрифта, и модуль просит лишние
+   10 px. */
+#workspaces button label {
+    font-size: 0;
+    min-width: 0;
+    min-height: 8px;
+    padding: 0;
+    margin: 0;
 }
 
+/* Пустой стол — такой же кружок 8 px, но приглушённый (20% белого):
+   видно, что стол существует и на него можно перейти. Никаких нулевых
+   margin/min-width — иначе при появлении окна анимировалась бы высота,
+   а нам нужна только ширина. */
+#workspaces button.empty {
+    background-color: @dot-empty;
+}
+
+/* Горизонтальные отступы возвращаем явно: .empty обнуляет боковые,
+   а у пустого текущего стола классы empty+focused — без этого пилюля
+   прилипла бы к соседям. */
 #workspaces button.focused {
-    color: @primary;
-    background-color: transparent;
-    box-shadow: inset 0 -2px @primary;
+    min-width: 22px;
+    margin: 8px 4px;
+    background-color: @fg;
+    opacity: 1;
 }
 
 #workspaces button.urgent {
-    background-color: @warning;
-    color: @bg;
+    margin: 8px 4px;
+    background-color: @alert;
+    opacity: 1;
 }
 
-#workspaces button:hover {
-    background-color: @bg-highlight;
-    color: @fg;
-    box-shadow: none;
-}
+/* Точку под курсором не перекрашиваем: фон модуля уже @hover-item,
+   и кружок стал бы темнее подложки — «пропадал» бы из-под курсора. */
 
-/* Когда окно не выбрано (пустой рабочий стол), убираем все отступы */
+/* Когда окно не выбрано (пустой рабочий стол), убираем отступы */
 #waybar.empty #window {
     padding: 0;
     margin: 0;
     min-width: 0;
 }
 
-/* --- Режим (resize) и scratchpad --- */
+/* --- Режим (resize), scratchpad, текущее окно --- */
 #mode {
-    background-color: transparent;
     color: @warning;
-    font-weight: bold;
-    padding: 0 8px;
+    font-weight: 700;
 }
 
 #scratchpad {
     color: @secondary;
-    padding: 0 8px;
 }
 
-/* --- Часы --- */
-#clock {
-    color: @primary;
-    font-weight: bold;
-}
-
-/* --- Логотип Debian (вне островка) --- */
-#custom-debian {
-    padding: 0 16px;
-    font-size: 17px;
-    font-weight: bold;
-    color: @primary;
-}
-
-/* --- Кнопка питания --- */
-#custom-powermenu {
-    font-size: 14px;
-    color: @primary;
-}
-
-#custom-powermenu:hover {
-    color: @fg;
+#window {
+    color: @fg-dim;
 }
 
 /* --- Трей --- */
-#tray {
-    padding: 0 8px;
-}
-
 #tray > .passive {
     -gtk-icon-effect: dim;
 }
@@ -168,26 +258,27 @@ window#waybar.hidden {
     -gtk-icon-effect: highlight;
 }
 
-/* --- Раскладка и лок-клавиши --- */
+/* --- Раскладка и лок-клавиши (один блок) --- */
 #language {
-    color: @primary;
+    color: @fg;
+    font-weight: 600;
 }
 
-/* Caps Lock / Num Lock / Scroll Lock: у каждого включённого свой цвет,
-   выключенные — приглушённые. */
+/* Caps Lock / Num Lock: выключенные — приглушённые, включённые —
+   акцентом. Отступы не трогаем, только margin: padding задаёт
+   точное положение иконок относительно друг друга. */
 #keyboard-state label {
     color: @disabled;
 }
 
 #keyboard-state label.numlock {
-    padding: 0 6px 0 2px; /* сделал так костыльно, т.к. '󰎠' данный символ по ширине не подходит */
-    margin-left: 3px; /* <-- !!! paddign ни в коем случае не трогаем, только margin !!! */
-    /* border: 2px solid @disabled; */
+    padding: 0 6px 0 2px;
+    margin-left: 3px;
 }
+
 #keyboard-state label.capslock {
-    padding: 0 4px 0 0; /* Здесь по аналогии выше, пришлсь для виду через border смотреть как вписывается и делать*/
-    margin-right: 3px; /* <-- !!! paddign ни в коем случае не трогаем, только margin !!! */
-    /* border: 2px solid @disabled; */
+    padding: 0 4px 0 0;
+    margin-right: 3px;
 }
 
 #keyboard-state label.numlock.locked {
@@ -225,7 +316,7 @@ window#waybar.hidden {
 @keyframes blink {
     to {
         color: @alert;
-        background-color: @bg-mid;
+        background-color: @hover-item;
     }
 }
 
@@ -249,12 +340,24 @@ window#waybar.hidden {
     color: @primary;
 }
 
+/* --- Кнопка питания --- */
+#custom-powermenu {
+    font-size: 15px;
+    color: @fg-dim;
+}
+
+#custom-powermenu:hover {
+    color: @fg;
+}
+
 /* --- Тултипы --- */
 tooltip {
-    background-color: @bg;
-    border: 1px solid @bg-highlight;
+    background-color: @hover-side;
+    border: 1px solid @hover-item;
+    border-radius: 8px;
 }
 
 tooltip label {
     color: @fg;
+    font-weight: 500;
 }

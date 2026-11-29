@@ -296,6 +296,14 @@ bindsym --to-code $mod+bracketleft workspace prev_on_output
 bindsym --to-code $mod+bracketright workspace next_on_output
 bindsym --to-code $mod+Tab workspace back_and_forth
 
+# Super + колесо мыши — соседний стол на текущем выходе.
+# --whole-window нужен потому, что мышь-биндинги по умолчанию ловятся
+# только над заголовком окна, а в режиме pixel заголовков нет.
+# --to-code к кнопкам не применяется: button4/button5 sway переводит
+# в SWAY_SCROLL_UP/DOWN (см. man 5 sway, «bindsym»).
+bindsym --whole-window $mod+button4 workspace prev_on_output
+bindsym --whole-window $mod+button5 workspace next_on_output
+
 ### Клавиши: раскладки, полноэкранный, скретчпад
 #
 # «Тайловый» режим: переключение horizontal/vertical.

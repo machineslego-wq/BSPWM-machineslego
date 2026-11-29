@@ -192,14 +192,15 @@ xdg-desktop-portal выбирает файл по `XDG_CURRENT_DESKTOP`:
 
 | Системный файл | Зачем | Удаляется откатом |
 |---|---|---|
-| `/etc/xdg/plasma-workspace/env/10-plasma-clean-env.sh` | сбрасывает `QT_STYLE_OVERRIDE=qt6ct` из `~/.xprofile` и `QT_QPA_PLATFORMTHEME=qt6ct` из `~/.config/environment.d` только внутри Plasma | да |
+| `/etc/xdg/plasma-workspace/env/10-plasma-clean-env.sh` | сбрасывает `QT_STYLE_OVERRIDE` и `QT_QPA_PLATFORMTHEME` (если они заданы вручную в `~/.xprofile`) только внутри Plasma | да |
 | `/etc/sddm.conf.d/10-theme.conf` | тема входа Breeze | да |
 | `/etc/X11/default-display-manager` | текущий DM | нет (перезаписывается) |
 | symlink `/etc/systemd/system/display-manager.service` | sddm ↔ gdm | нет (переключается) |
 
 `~/.xprofile` и `config/gtk-*` не меняются: GTK-приложения под Plasma
-продолжают работать с твоим `gtk.css` и Adwaita-dark. Поэтому
-`kde-config-gtk-style` намеренно **не** устанавливается.
+продолжают работать с `settings.ini` (Adwaita-dark, шрифт, иконки,
+курсор) — CSS-оверлея в ветке `core` нет. Поэтому `kde-config-gtk-style`
+намеренно **не** устанавливается.
 
 Отдельно: в Plasma 6 `gmenudbusmenuproxy` (пакет `plasma-workspace`) при
 каждом входе перезаписывает `~/.config/gtk-3.0/settings.ini`. Скрипт ставит

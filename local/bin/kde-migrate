@@ -119,7 +119,6 @@ PROTECTED=(
     papirus-icon-theme bibata-cursor-theme
     at-spi2-core
     xdg-desktop-portal-gtk
-    qt5ct qt6ct
 )
 
 # ----------------------------------------------------------
@@ -235,9 +234,6 @@ cmd_status() {
     if [[ -f $REAL_HOME/.xprofile ]] && grep -q QT_STYLE_OVERRIDE "$REAL_HOME/.xprofile"; then
         note "~/.xprofile задаёт QT_STYLE_OVERRIDE (Plasma X11 получит системный сброс)"
     fi
-    if [[ -f $REAL_HOME/.config/environment.d/90-qt.conf ]]; then
-        note "environment.d задаёт QT_QPA_PLATFORMTHEME (Plasma сбрасывает его в 10-plasma-clean-env.sh)"
-    fi
     if [[ -d $REPO/.git ]]; then
         note "репозиторий: $(git -C "$REPO" status --porcelain --untracked-files=no | wc -l) изменений"
     fi
@@ -321,10 +317,10 @@ cmd_install() {
         echo "ВНИМАНИЕ: ~/.config/xdg-desktop-portal не слинкован — запусти scripts/link.sh"
     fi
 
-    # Под SDDM X11-сессия читает ~/.xprofile с QT_STYLE_OVERRIDE=qt6ct.
-    # Плюс environment.d задаёт QT_QPA_PLATFORMTHEME=qt6ct для GNOME.
-    # Сбрасываем оба только внутри Plasma, сами дотфайлы не меняем:
-    # иначе платформенная тема kde не подхватится и KF6 станет серым.
+    # Под SDDM X11-сессия читает ~/.xprofile, где платформенная тема Qt
+    # может быть задана вручную. Сбрасываем переменные только внутри Plasma,
+    # сами дотфайлы не меняем: иначе платформенная тема kde не подхватится
+    # и KF6 станет серым.
     install -d /etc/xdg/plasma-workspace/env
     cat > /etc/xdg/plasma-workspace/env/10-plasma-clean-env.sh <<'EOF'
 # Стоковый вид Plasma: не наследовать темы Sway/BSPWM/GNOME

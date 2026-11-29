@@ -1,12 +1,15 @@
 // -*- mode: jsonc -*-
 // ==========================================================
-// Waybar для Sway — тема Tokyo Night
+// Waybar для Sway — «gnome-like»: чёрный бар, пилюли по наведению
 // ==========================================================
 // Живёт в репозитории: config/waybar -> ~/.config/waybar
 // Запуск: exec waybar в ~/.config/sway/config
 // Перезапуск после правки этого файла: pkill -x waybar; waybar &
 // style.css подхватывается на лету (reload_style_on_change).
 //
+// Бар непрозрачно чёрный, без «островков»: фон появляется только
+// под курсором (пилюля, radius 15 в style.css). Модули собраны в
+// блоки-группы: раскладка + локи, системные индикаторы, питание.
 // Меню — на wofi (rofi остаётся в BSPWM). Профиль питания показывает
 // родной модуль power-profiles-daemon, меню — wifi wofi, battery wofi,
 // powermenu wofi (кнопка питания справа).
@@ -25,52 +28,47 @@
     "margin-left": 0,
     "margin-right": 0,
 
-    // --- Раскладка островков ---
-    "modules-left":   ["custom/debian", "group/left"],
-    "modules-center": ["group/center"],
-    "modules-right":  ["group/right"],
+    // --- Раскладка ---
+    // Слева — рабочие столы (точки, как в GNOME) и текущее окно.
+    // В центре — только часы. Справа — блоки: трей, клавиатура,
+    // системные индикаторы, питание.
+    "modules-left":   ["group/ws", "sway/mode", "sway/scratchpad", "sway/window"],
+    "modules-center": ["clock"],
+    "modules-right":  ["tray", "group/kbd", "group/sys", "group/power"],
 
-    // Слева: рабочие столы, режим, scratchpad
-    "group/left": {
+    // --- Блоки ---
+    // Столы завёрнуты в группу: у GtkButton внутри модуля свой hover,
+    // и он снимает подсветку с контейнера — без группы капсула гаснет,
+    // стоит курсору попасть на кружок.
+    "group/ws": {
         "orientation": "horizontal",
-        "modules": ["sway/workspaces", "sway/mode", "sway/scratchpad", "sway/window"]
+        "modules": ["sway/workspaces"]
     },
 
-    // Центр: яркость, часы, батарея
-    "group/center": {
+    // Язык + Caps/Num — один блок: у него одна пилюля на наведение,
+    // внутри подсвечивается только элемент под курсором.
+    "group/kbd": {
         "orientation": "horizontal",
-        "modules": ["backlight", "clock", "battery"]
+        "modules": ["sway/language", "keyboard-state"]
     },
 
-    // Справа: трей, Caps Lock, раскладка, питание, сеть, звук, выход
-    "group/right": {
+    // Системные индикаторы
+    "group/sys": {
         "orientation": "horizontal",
-        "modules": [
-            "tray",
-            "sway/language",
-            "keyboard-state",
-            "power-profiles-daemon",
-            "wireplumber",
-            "bluetooth",
-            "network",
-            "custom/powermenu"
-        ]
+        "modules": ["backlight", "bluetooth", "network", "wireplumber"]
+    },
+
+    // Питание и выход
+    "group/power": {
+        "orientation": "horizontal",
+        "modules": ["power-profiles-daemon", "battery", "custom/powermenu"]
     },
 
     // --- Кастомные модули ---
-    // Логотип Debian (клик — wofi drun)
-    "custom/debian": {
-        "format": "\uf306",
-        "tooltip": false,
-        // было: "on-click": "rofi -show drun"
-        "on-click": "wofi --show drun"
-    },
-
     // Кнопка питания (powermenu wofi)
     "custom/powermenu": {
         "format": "󰐥",
         "tooltip": false,
-        // было: "on-click": "powermenu rofi"
         "on-click": "powermenu wofi"
     },
 
@@ -85,23 +83,36 @@
         "capslock": true,
         "scrolllock": false,
         "format": {
-            // "numlock": "num",
             "numlock": "󰎠",
-            // "capslock": "caps",
             "capslock": "󰘲",
             "scrolllock": "↕"
         }
     },
 
-    // --- Sway: рабочие столы, режим, scratchpad ---
+    // --- Sway: рабочие столы ---
+    // Текст кнопки не нужен: точки и активную пилюлю рисует CSS
+    // (min-width/min-height + border-radius). Нулевой ширины пробел
+    // оставляет кнопке непустой label, из которого GTK считает размер.
+    // all-outputs: false — на каждом мониторе только столы этого выхода.
     "sway/workspaces": {
         "disable-scroll": true,
+        "all-outputs": false,
         "format": "{icon}",
         "format-icons": {
-            "1": "1",  "2": "2",  "3": "3",  "4": "4",  "5": "5",
-            "6": "6",  "7": "7",  "8": "8",  "9": "9",  "10": "10",
-            "default": "•"
-        }
+            "default": "​"
+        },
+        // Столы, которые видны всегда, даже пустые: sway удаляет пустой
+        // стол, как только с него уходит фокус, и в баре пропадал бы
+        // ориентир. Формат waybar: ключ — имя стола, значение — список
+        // выходов. Карта повторяет ту, что пишет sway-session; на ноутбуках
+        // выходов DP-2/HDMI-A-4 нет, ключи не совпадут — и точки, как и
+        // раньше, появятся только у реально созданных столов.
+        "persistent-workspaces": {
+            "1": ["DP-2"], "2": ["DP-2"], "3": ["DP-2"], "4": ["DP-2"],
+            "5": ["DP-2"], "6": ["DP-2"], "7": ["DP-2"],
+            "8": ["HDMI-A-4"], "9": ["HDMI-A-4"], "10": ["HDMI-A-4"]
+        },
+        "tooltip": false
     },
 
     "sway/mode": {
@@ -155,7 +166,6 @@
         "tooltip-format-ethernet": "{ifname} · {ipaddr}/{cidr}",
         "tooltip-format-disconnected": "Нет подключения",
         "on-click": "nm-connection-editor",
-        // было: "on-click-right": "wifi rofi"
         "on-click-right": "wifi wofi"
     },
 
@@ -172,6 +182,7 @@
     },
 
     // --- Яркость ---
+    // На десктопе модуль молчит: waybar прячет его, если нет подсветки.
     "backlight": {
         "format": "{icon} {percent}%",
         "format-icons": ["󰃞", "󰃟", "󰃠"],
@@ -179,11 +190,8 @@
     },
 
     // --- Батарея ---
-    // Пороги в процентах — здесь: warning 59% красит жёлтым (@warning),
+    // Пороги в процентах: warning 59% красит жёлтым (@warning),
     // critical 14% — красным с миганием (@alert), цвета в style.css.
-    // Десктопных уведомлений waybar не умеет: без внешнего скрипта
-    // notify-send не вызвать, поэтому состояние видно только в панели.
-    // format-charging и format-plugged не заданы: waybar берёт format.
     "battery": {
         "interval": 3,
         "states": { "warning": 59, "critical": 14 },
@@ -193,19 +201,14 @@
             "󰂃", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾",
             "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"
         ],
-        // "format-icons": [
-        //     "", "", "", "", ""
-        // ],
-        // было: "on-click" : "battery rofi"
-        "on-click" : "battery wofi"
+        "on-click": "battery wofi"
     },
 
     // --- Часы ---
     // Только ОДИН плейсхолдер {…} на format (ограничение waybar),
     // дата и время внутри одного спецификатора.
     // locale — как `locale = ru_RU.UTF-8` в Polybar; префикс L сразу
-    // после {`: без него %a/%b печатаются по-английски. Форма %La/%Lb
-    // не работает: fmt отвечает `invalid specifier in chrono-specs`.
+    // после {`: без него %a/%b печатаются по-английски.
     "clock": {
         "locale": "ru_RU.UTF-8",
         "interval": 1,
@@ -216,7 +219,6 @@
 
     // --- Bluetooth ---
     // Стоковый модуль waybar слушает DBus BlueZ.
-    // ЛКМ/ПКМ .
     "bluetooth": {
         "format": "{}",
         "format-disabled": "󰂲 DISABLED",
@@ -232,11 +234,10 @@
     },
 
     // --- Активное окно ---
-    // Стоковый модуль sway/window. Показывает заголовок (title) фокусного окна.
-    // max-length жестко ограничивает длину строки (Waybar сам добавит «…»),
-    // чтобы на экране 1366×768 левый островок не разъезжался и не давил на центр.
-    // separate-outputs: true гарантирует, что на каждом мониторе отображается
-    // окно, активное именно на этом экране, а не глобально для всех.
+    // Стоковый модуль sway/window. max-length жестко ограничивает
+    // длину строки (waybar сам добавит «…»), чтобы на 1366×768 левая
+    // часть не давила на часы. separate-outputs: на каждом мониторе
+    // показывается окно, активное именно на нём.
     "sway/window": {
         "format": "{}",
         "max-length": 30,

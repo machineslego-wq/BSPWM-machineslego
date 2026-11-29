@@ -84,6 +84,8 @@ cat <<EOF | menu
 󰧨 Super + Shift + 1..9, 0          Перенести окно на стол         <span foreground="#1a1b26">[окно, window, стол, workspace]</span>
 󰁔 Super + [                        Предыдущий стол                <span foreground="#1a1b26">[стол, workspace, prev]</span>
 󰁔 Super + ]                        Следующий стол                 <span foreground="#1a1b26">[стол, workspace, next]</span>
+󰁔 Super + колесо ↑                 Предыдущий стол                <span foreground="#1a1b26">[стол, workspace, prev, колесо, scroll]</span>
+󰁔 Super + колесо ↓                 Следующий стол                 <span foreground="#1a1b26">[стол, workspace, next, колесо, scroll]</span>
 󰓾 Super + Tab                      Предыдущий стол                <span foreground="#1a1b26">[стол, workspace, back, and, forth]</span>
 󰅖 Super + W                        Закрыть окно                   <span foreground="#1a1b26">[окно, window, close, quit, выход]</span>
 󰊓 Super + F                        На весь экран                  <span foreground="#1a1b26">[окно, window, fullscreen, развернуть]</span>

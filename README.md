@@ -44,16 +44,16 @@ Every line of code and every running process must justify its existence. This ru
 ## ✨ Features
 
 - **Native Modules First:** Polybar uses stock `internal/bspwm`, `internal/xwindow`, `internal/battery`, `internal/backlight`, `internal/network`, `internal/pulseaudio`, `internal/xkeyboard`, and `internal/date`. Zero background bash loops; the only exception is the Bluetooth status script — Polybar 3.7 has no `internal/bluetooth`.
-- **On-Demand Commands:** `wifi`, `powermenu`, `battery`, `bluetooth`, `unblock-bt`, `power-profile`, `screenshot`, `wpctl-volume`, `dunst-history`, `session-restart`, `cheatsheet-bspwm`, `rice-check`, `theme`, and `rice-help` live in `~/.local/bin` (PATH); the Sway set (`sway-cheatsheet {wofi|rofi}`, `sway-display`, `sway-record`, `sway-screenshot`, `sway-session`, plus the wofi menu `wofi-clipboard`) lives there too; `wifi`, `battery` and `powermenu` take the menu backend as their argument (`wifi wofi`/`battery wofi`/`powermenu wofi` in Sway, `rofi` in BSPWM); window flags — in `config/sxhkd/scripts`. They run on a hotkey and exit immediately.
+- **On-Demand Commands:** `wifi`, `powermenu`, `battery`, `bluetooth`, `unblock-bt`, `power-profile`, `screenshot`, `wpctl-volume`, `dunst-history`, `session-restart`, `cheatsheet-bspwm`, `rice-check`, and `rice-help` live in `~/.local/bin` (PATH); the Sway set (`sway-cheatsheet {wofi|rofi}`, `sway-display`, `sway-record`, `sway-screenshot`, `sway-session`, plus the wofi menu `wofi-clipboard`) lives there too; `wifi`, `battery` and `powermenu` take the menu backend as their argument (`wifi wofi`/`battery wofi`/`powermenu wofi` in Sway, `rofi` in BSPWM); window flags — in `config/sxhkd/scripts`. They run on a hotkey and exit immediately.
 - **Machine Utilities:** `start-llm` (Ollama + OpenWebUI), `start-comfy` (ComfyUI), `mount-nas` (NFS), `openrgb-i2c-fix`, `sddm-avatar`, `check-hardware`, `check-strawberry`. Docker commands are machine-specific; they check for the daemon and print usage when an argument is missing. The Apache helpers `vhost-add` / `vhost-remove` create and delete a virtual host (interactive, need `sudo`, write to `/etc/apache2` and `/etc/hosts`; `apache2` is not in `requirements/`).
 - **Hardware Autodetection:** `polybar/launch.sh` finds the battery (`POLYBAR_BAT`), AC adapter (`POLYBAR_AC`), and backlight device (`POLYBAR_BACKLIGHT`) in `/sys/class/…` — no hardcoded names.
 - **Wallpapers — `feh` only:** no picker script, no state file, no previews. Two static `feh` calls in `bspwmrc`: landscape on the main monitor, portrait on the rotated one. Change a wallpaper = edit one line.
 - **Screen locking:** `xss-lock` + `i3lock-fancy` — after 10 minutes idle, with DPMS monitor blanking and proper locking before sleep (`--transfer-sleep-lock`).
 - **Modern Shell:** Fish + Tide prompt (Fisher). Autosuggestions, syntax highlighting, git status without background daemons. `eza` for file listings, `fastfetch` with separate X11 and TTY configs.
 - **Smooth & Flat:** Picom with window animations, rounded corners, and shadows; no blur and no dimming of inactive windows. Strict Tokyo Night colors.
-- **Rounding:** BSPWM gets it from Picom (`corner-radius 15`, shadows, animations); Sway cannot do it, so windows tile edge-to-edge and the UI (waybar, mako, wofi) rounds minimally — 5 px. Details: `rice-doc themes`.
+- **Rounding:** BSPWM gets it from Picom (`corner-radius 15`, shadows, animations); Sway cannot do it, so windows tile edge-to-edge and the UI rounds minimally: mako and wofi — 5 px, waybar is a black GNOME-like bar with 15 px hover pills. Details: `rice-doc themes`.
 - **Power Profiles:** Performance / Balanced / Power Saver via PPD. In `power-saver` Picom automatically switches to `picom-eco.conf` — no animations, no shadows.
-- **One Consistent Style:** Polybar, Rofi, Dunst, Picom, Alacritty/Foot, Fish, Cava, Btop, GTK3/GTK4, Qt5/Qt6, GIMP 3, CopyQ, Midnight Commander, and Telegram are all themed in Tokyo Night.
+- **One Consistent Style:** Polybar, Rofi, Dunst, Picom, Alacritty/Foot, Fish, Cava, Btop, GIMP 3, CopyQ, Midnight Commander, and Telegram are all themed in Tokyo Night. GTK and Qt are not repainted: the `core` branch keeps stock `Adwaita-dark` and stock Qt.
 - **Workflow:** clipboard history (CopyQ on BSPWM, cliphist + wofi on Sway), notification history (Rofi), screenshots straight into the clipboard, instant screenshot annotations (swappy), hotkey screen recording (wf-recorder), keybinding cheatsheets (Rofi for BSPWM, wofi for Sway), and a Neovim setup styled after base VS Code with its own cheatsheet.
 - **Stock Vim as a fallback:** plain `vim` from `apt.txt` with no plugins — syntax highlighting for nearly everything, hybrid numbering (absolute number on the cursor line, relative around it), and persistent undo. Config: `~/.vimrc` (`home/vimrc`).
 - **Stability:** autostart in `bspwmrc` is guarded against duplicates via `pgrep`/`pkill`, so `Super + Alt + R` and a full session restart never spawn extra processes.
@@ -73,17 +73,15 @@ BSPWM-machineslego/
 │   ├── copyq/                   # Tokyo Night theme + command menu
 │   ├── dunst/dunstrc            # notifications: stack 7, history 20
 │   ├── easyeffects/output/      # equalizer/effects presets
-│   ├── environment.d/90-qt.conf # QT_QPA_PLATFORMTHEME=qt6ct for GNOME
 │   ├── fastfetch/               # graphical.jsonc and tty.jsonc
 │   ├── fish/                    # config.fish, fish_plugins, rustup
 │   ├── foot/foot.ini            # Sway terminal (default)
 │   ├── GIMP/3.0/themes/         # TokyoNight theme for GIMP 3
-│   ├── gtk-3.0/ gtk-4.0/        # gtk.css: Tokyo Night over Adwaita-dark
+│   ├── gtk-3.0/ gtk-4.0/        # settings.ini only: dark, font, icons, cursor
 │   ├── mako/config              # notifications for Sway: dunst-style
 │   ├── nvim/                    # Lua config, vim.pack
 │   ├── picom/                   # picom.conf + picom-eco.conf
 │   ├── polybar/                 # config.ini, launch.sh
-│   ├── qt5ct/ qt6ct/            # Qt palettes: tokyo-night.conf
 │   ├── quickshell/shell/        # QML sources (not connected)
 │   ├── rofi/config.rasi         # launcher/windows/commands
 │   ├── swappy/config            # screenshot editor: saves to the Pictures folder
@@ -130,15 +128,15 @@ BSPWM-machineslego/
 │   ├── sway/config                 # Wayland: session start, borders, hotkeys, autostart
 │   ├── waybar/
 │   │   ├── config.jsonc            # Wayland: panel — modules
-│   │   └── style.css               # Wayland: panel — colors and islands
+│   │   └── style.css               # Wayland: panel — black bar, hover pills, workspaces
 │   ├── wofi/
 │   │   ├── config                  # Wayland: launcher and menus
 │   │   └── style.css               # Wayland: launcher — colors and sizes
 │   ├── mako/config                 # Wayland: notifications
 │   ├── foot/foot.ini               # Wayland: terminal (default)
 │   ├── swaylock/config             # Wayland: lock screen
-│   ├── gtk-3.0/                    # shared GTK3 styles: settings.ini + gtk.css
-│   ├── gtk-4.0/                    # shared GTK4/libadwaita styles: settings.ini + gtk.css
+│   ├── gtk-3.0/                    # GTK3 settings.ini: dark, font, icons, cursor
+│   ├── gtk-4.0/                    # GTK4 settings.ini: same four keys
 ├── home/
 │   ├── xinitrc                     # X11: startx → BSPWM, PATH with ~/.local/bin
 │   └── xprofile                    # X11: same environment when logging in via a DM
@@ -206,7 +204,7 @@ chmod +x scripts/*.sh
 - `local/share/mc/skins/*.ini` → `~/.local/share/mc/skins/`
 - sets `+x` on `local/bin` commands, SXHKD scripts, and `bspwmrc`
 - sets the GTK cursor theme in gsettings (`Bibata-Modern-Ice`, 24) — without it GTK apps draw the default Adwaita cursor while Sway and XWayland show Bibata
-- with Flatpak installed, adds overrides: read-only access to `xdg-config/gtk-3.0`, `gtk-4.0`, `qt5ct`, `qt6ct`, `xdg-data/themes`, and `QT_QPA_PLATFORMTHEME=qt5ct`
+- with Flatpak installed, adds overrides: read-only access to `xdg-config/gtk-3.0` and `gtk-4.0`, so the sandbox sees `settings.ini`
 
 ## ⚙️ Post-Install
 
@@ -288,7 +286,7 @@ sudo systemctl kill -s HUP systemd-logind
 The config is written in Lua, plugins are managed by the built-in `vim.pack` (Neovim 0.12). The list lives in `lua/plugins.lua`, versions are pinned by `nvim-pack-lock.json`. The first launch needs network: `vim.pack` downloads plugins and Mason installs LSP servers into `~/.local/share/nvim/mason/bin`. Update plugins with `:lua vim.pack.update()` and `:restart`; Treesitter parsers with `:TSUpdate`. Full cheatsheet: `rice-doc nvim` (`docs/nvim.md`).
 
 **Vim.**
-A plugin-free fallback editor: `home/vimrc` → `~/.vimrc`. Syntax highlighting and `filetype plugin indent on` are enabled, numbering is hybrid (absolute number on the cursor line, relative distances around it), persistent undo lives in `~/.vim/undo`, indentation is 4 spaces by default (2 for json/yaml/html/css/scss/js/ts/vue), and extension-less configs get a filetype (`sxhkdrc`, `bspwmrc`, `xinitrc`, `dunstrc`, `picom*.conf`, `qt5ct.conf`, `qt6ct.conf`, `NetworkManager.conf`, `copyq*.conf`, `*.tdesktop-palette`). Colors come from the terminal palette (Tokyo Night in Alacritty); no colorscheme is overridden. Apply changes with `:source ~/.vimrc`.
+A plugin-free fallback editor: `home/vimrc` → `~/.vimrc`. Syntax highlighting and `filetype plugin indent on` are enabled, numbering is hybrid (absolute number on the cursor line, relative distances around it), persistent undo lives in `~/.vim/undo`, indentation is 4 spaces by default (2 for json/yaml/html/css/scss/js/ts/vue), and extension-less configs get a filetype (`sxhkdrc`, `bspwmrc`, `xinitrc`, `dunstrc`, `picom*.conf`, `NetworkManager.conf`, `copyq*.conf`, `*.tdesktop-palette`). Colors come from the terminal palette (Tokyo Night in Alacritty); no colorscheme is overridden. Apply changes with `:source ~/.vimrc`.
 
 **Node.js and npm.**
 `./scripts/install-node.sh` adds the NodeSource repository and installs LTS. Variables: `NODE_CHANNEL=lts|current|<major>` (default `lts`), `UPDATE_NPM=1` also installs `npm@latest`. Global packages go to `~/.npm-global` (`prefix` in `~/.npmrc`), and PATH is added by both Fish and bash. If NVM is installed, it is sourced at the end of `~/.bashrc` and may shadow the NodeSource `node`/`npm`.
@@ -300,9 +298,9 @@ A plugin-free fallback editor: `home/vimrc` → `~/.vimrc`. Syntax highlighting 
 `./scripts/install-lamp.sh` installs Apache, MariaDB, PHP (`mod_php`) and phpMyAdmin from `requirements/lamp.txt`: Apache on localhost, MariaDB bound to `127.0.0.1`, phpMyAdmin at `http://localhost/phpmyadmin`. It creates two accounts: `devadmin` with full privileges (local development) and `project` limited to `project_*` databases (and allowed to create them by mask). Passwords are generated randomly and stored in `~/.config/webstack/credentials` (`chmod 600`, never committed), and printed at the end. Show them later with `./scripts/install-lamp.sh --show-passwords`; set your own with `--password '...'`; regenerate with `--reset-passwords`. The script is idempotent: rerunning keeps databases and passwords.
 
 **Themes.**
-- **GTK3/GTK4:** the directories are switched with `theme on|off` (`off` — stock Adwaita for a clean GNOME, `on` — Tokyo Night; the same command links/unlinks the Qt configs below and toggles the Flatpak overrides — filesystem access to the GTK/Qt configs and `xdg-data/themes`, plus `QT_QPA_PLATFORMTHEME=qt5ct`; `on` force-links over existing dirs, backing real ones up to `~/.dotfiles-backup-*`); `config/gtk-3.0/gtk.css` is a full stylesheet over `Adwaita-dark`: `@define-color` plus direct selectors (Adwaita hardcodes its colors, so they have to be overridden by hand). `config/gtk-4.0/gtk.css` contains libadwaita variables (`:root` with `--*-color`), a compatibility `@define-color` layer, and a few direct rules where libadwaita computes the colour itself (menu hover). Apply by restarting the app; Flatpak apps pick up the CSS after `theme on` (or re-running `link.sh`).
-- **Qt5/Qt6:** palettes in `config/qt5ct/colors/tokyo-night.conf` and `config/qt6ct/colors/tokyo-night.conf` (21 `QPalette` roles, `#AARRGGBB` format), `style=Fusion`, Papirus-Dark icons. In Sway and BSPWM the platform theme is `kde`: it takes palette, style and icons from `kdeglobals`, because KF6 apps (Dolphin, Okular, Ark) ignore the qt6ct palette and keep gray Breeze widgets. qt6ct stays as the fallback for systems without Plasma. In GNOME, `config/environment.d/90-qt.conf` sets `QT_QPA_PLATFORMTHEME=qt6ct` (GDM does not read `~/.xprofile`); Debian's Qt5 plugin registers both keys (`qt5ct`, `qt6ct`), so Qt5 apps such as VLC get the qt5ct palette too. Trade-off: Qt stops following GNOME's font and theme. Apply with `qt5ct`/`qt6ct` or by restarting the app; the GNOME variable needs a re-login. `theme off` unlinks `qt5ct`, `qt6ct` and `environment.d/90-qt.conf` (Qt returns to gtk3/Adwaita); `theme on` links them back. Plasma resets the variable in `/etc/xdg/plasma-workspace/env/10-plasma-clean-env.sh`, installed by `kde-migrate`.
-- **GNOME Shell:** no user theme. The stock GNOME 48 shell is always dark: the Style toggle (`default`/`prefer-dark`) only changes apps; a light shell needs `color-scheme=prefer-light`, which the UI doesn't set. The full version is kept in the `themes-full` branch.
+- **GTK3/GTK4:** no CSS overlay in this branch (`core`). `config/gtk-3.0/settings.ini` and `config/gtk-4.0/settings.ini` set only four keys — stock `Adwaita-dark`, `JetBrainsMono Nerd Font 10`, Papirus-Dark icons and the Bibata cursor. Apps keep their stock look; the `theme on|off` command was removed along with the GTK/Qt overrides.
+- **Qt5/Qt6:** not themed. There are no palettes and no platform-theme variable: Qt apps use their own default look, and the session scripts set only `QT_QPA_PLATFORM="wayland;xcb"` so native Wayland is preferred.
+- **GNOME Shell:** no user theme. The stock GNOME 48 shell is always dark: the Style toggle (`default`/`prefer-dark`) only changes apps; a light shell needs `color-scheme=prefer-light`, which the UI doesn't set.
 - **GIMP 3:** `config/GIMP/3.0/themes/TokyoNight/` is picked up as a user theme — enable it in GIMP: Preferences → Interface → Theme.
 - **CopyQ:** `tokyo-night.ini` theme plus a command menu (pin, tags). History and window geometry never reach git.
 - **Cava:** `config/cava/config` — a terminal spectrum. 60 fps for instant response, `noise_reduction = 40`: bars rise without delay and fall sharply but smoothly. One mono spectrum across the width — low frequencies on the left, high on the right; the gradient follows bar height — blue → cyan → purple → coral. Run `cava` (in Alacritty); the config is read at startup.
@@ -413,6 +411,7 @@ Launch, media and clipboard keys repeat the BSPWM tables above — except the `A
 | `Super + Shift + arrows` or `Shift + H/J/K/L` | Move the window |
 | `Super + 1…0` / `Super + Shift + 1…0` | Switch workspace / move the window there |
 | `Super + [` / `]` / `Tab` | Previous / next / last workspace |
+| `Super + wheel ↑` / `↓` | Previous / next workspace (works over windows, not over the panel) |
 
 ### BSPWM: windows & workspaces
 
@@ -461,7 +460,7 @@ Configs live as symlinks: editing a file in the repo changes the live system imm
 | Dunst | `pkill -x dunst && dunst &` |
 | Vim | `:source ~/.vimrc` |
 | Alacritty | automatically (`live_config_reload = true`) |
-| GTK3/GTK4, Qt | restart the app |
+| GTK (`settings.ini`), Qt | restart the app |
 | Everything | `Super + Alt + Shift + R` |
 
 ## 🐛 Known Issues (Picom & UI)

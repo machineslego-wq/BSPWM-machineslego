@@ -38,16 +38,8 @@ if [ -d "$DOTFILES/config" ]; then
     for pkg in "$DOTFILES/config"/*; do
         [ -d "$pkg" ] || continue
         pkg_name=$(basename "$pkg")
-        # environment.d линкуется поштучно (ниже): theme off должен убирать
-        # один файл, не трогая каталог репозитория.
-        [ "$pkg_name" = environment.d ] && continue
         link_item "$pkg" "$HOME/.config/$pkg_name"
     done
-fi
-# environment.d: QT_QPA_PLATFORMTHEME для GNOME-сессии (см. theme on/off)
-if [ -f "$DOTFILES/config/environment.d/90-qt.conf" ]; then
-    link_item "$DOTFILES/config/environment.d/90-qt.conf" \
-        "$HOME/.config/environment.d/90-qt.conf"
 fi
 
 # 2. Линкуем home/ -> ~/ (добавляя точку к именам файлов)
@@ -116,19 +108,13 @@ if [ "$(id -u)" -ne 0 ] && command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface cursor-size 24
 fi
 
-# 8. Применяем темы для Flatpak (если Flatpak установлен)
+# 8. Применяем настройки GTK для Flatpak (если Flatpak установлен)
+# GTK-кастомизации в проекте нет, но settings.ini остался: шрифт, иконки,
+# курсор и Adwaita-dark. Без доступа к каталогам песочница их не увидит.
 if command -v flatpak >/dev/null 2>&1; then
-    echo "--- Applying Flatpak theme overrides ---"
-    # Доступ к CSS-файлам GTK3/GTK4
+    echo "--- Applying Flatpak GTK overrides ---"
     flatpak override --user --filesystem=xdg-config/gtk-3.0:ro
     flatpak override --user --filesystem=xdg-config/gtk-4.0:ro
-    # Доступ к папке с темами (если она у тебя есть)
-    flatpak override --user --filesystem=xdg-data/themes:ro
-
-    # Доступ к конфигам Qt
-    flatpak override --user --filesystem=xdg-config/qt5ct:ro
-    flatpak override --user --filesystem=xdg-config/qt6ct:ro
-    flatpak override --user --env=QT_QPA_PLATFORMTHEME=qt5ct
 fi
 
 echo "Done. (Готово.)"
