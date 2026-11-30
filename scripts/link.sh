@@ -38,16 +38,8 @@ if [ -d "$DOTFILES/config" ]; then
     for pkg in "$DOTFILES/config"/*; do
         [ -d "$pkg" ] || continue
         pkg_name=$(basename "$pkg")
-        # environment.d линкуется поштучно (ниже): theme off должен убирать
-        # один файл, не трогая каталог репозитория.
-        [ "$pkg_name" = environment.d ] && continue
         link_item "$pkg" "$HOME/.config/$pkg_name"
     done
-fi
-# environment.d: QT_QPA_PLATFORMTHEME для GNOME-сессии (см. theme on/off)
-if [ -f "$DOTFILES/config/environment.d/90-qt.conf" ]; then
-    link_item "$DOTFILES/config/environment.d/90-qt.conf" \
-        "$HOME/.config/environment.d/90-qt.conf"
 fi
 
 # 2. Линкуем home/ -> ~/ (добавляя точку к именам файлов)
@@ -86,49 +78,43 @@ if [ -d "$DOTFILES/local/share/mc/skins" ]; then
     done
 fi
 
-# 5. Линкуем local/share/... (схемы KDE, Konsole, палитра Ptyxis, тема Shell)
-echo "--- Installing KDE color schemes and Konsole files (Установка схем KDE и Konsole) ---"
-if [ -d "$DOTFILES/local/share/org.gnome.Ptyxis/palettes" ]; then
-    for file in "$DOTFILES/local/share/org.gnome.Ptyxis/palettes"/*.palette; do
-        [ -e "$file" ] || continue
-        file_name=$(basename "$file")
-        link_item "$file" "$HOME/.local/share/org.gnome.Ptyxis/palettes/$file_name"
-    done
-fi
-
-# 6. Права на скрипты
+# 5. Права на скрипты
 echo "--- Setting permissions (+x) (Выставление прав (+x)) ---"
 chmod +x "$HOME/.config/sxhkd/scripts/"*.sh 2>/dev/null
 chmod +x "$HOME/.config/polybar/launch.sh" 2>/dev/null
 chmod +x "$HOME/.config/bspwm/bspwmrc" 2>/dev/null
 
-# 7. Курсор GTK через gsettings
-# GTK3/GTK4 в Debian берут тему курсора из gsettings/dconf: значения из
-# settings.ini перекрываются, а GTK4 файл не читает вовсе. Без явной
-# настройки GTK-приложения (LibreOffice Writer) рисуют курсор схемы
-# 'default' (Adwaita), и он не совпадает с Bibata в Sway и XWayland.
+# 6. Тёмная тема и курсор через gsettings
+# GTK3/GTK4 читают settings.ini, но в GNOME значения из gsettings/dconf и
+# XSETTINGS перекрывают файл. libadwaita (GTK4) вообще игнорирует
+# gtk-theme-name и берёт тёмный вид только из color-scheme, поэтому одной
+# Adwaita-dark в settings.ini мало.
+# Курсор: без явной настройки GTK-приложения (LibreOffice Writer) рисуют
+# схему 'default' (Adwaita), и она не совпадает с Bibata в Sway/XWayland.
 # Размер тот же, что XCURSOR_SIZE в xinitrc и sway-session.
 # Только от пользователя: под root dconf-база в его ~/.config стала бы
 # root-owned.
 if [ "$(id -u)" -ne 0 ] && command -v gsettings >/dev/null 2>&1; then
-    echo "--- Setting GTK cursor theme (Курсор GTK) ---"
+    echo "--- Setting GTK theme and cursor (Тема и курсор GTK) ---"
+    gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'
+    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
     gsettings set org.gnome.desktop.interface cursor-theme 'Bibata-Modern-Ice'
     gsettings set org.gnome.desktop.interface cursor-size 24
 fi
 
-# 8. Применяем темы для Flatpak (если Flatpak установлен)
+# 7. Применяем темы для Flatpak (если Flatpak установлен)
+# Своих палитр в проекте нет: песочнице нужен только settings.ini и тёмный
+# вид. Qt внутри Flatpak следует за GTK через платформенную тему gtk3.
 if command -v flatpak >/dev/null 2>&1; then
     echo "--- Applying Flatpak theme overrides ---"
-    # Доступ к CSS-файлам GTK3/GTK4
     flatpak override --user --filesystem=xdg-config/gtk-3.0:ro
     flatpak override --user --filesystem=xdg-config/gtk-4.0:ro
-    # Доступ к папке с темами (если она у тебя есть)
-    flatpak override --user --filesystem=xdg-data/themes:ro
-
-    # Доступ к конфигам Qt
-    flatpak override --user --filesystem=xdg-config/qt5ct:ro
-    flatpak override --user --filesystem=xdg-config/qt6ct:ro
-    flatpak override --user --env=QT_QPA_PLATFORMTHEME=qt5ct
+    # Снимаем override'ы от удалённых Qt-палитр и каталога тем.
+    flatpak override --user --nofilesystem=xdg-config/qt5ct 2>/dev/null || true
+    flatpak override --user --nofilesystem=xdg-config/qt6ct 2>/dev/null || true
+    flatpak override --user --nofilesystem=xdg-data/themes 2>/dev/null || true
+    flatpak override --user --unset-env=QT_QPA_PLATFORMTHEME 2>/dev/null || true
+    flatpak override --user --env=QT_QPA_PLATFORMTHEME=gtk3
 fi
 
 echo "Done. (Готово.)"

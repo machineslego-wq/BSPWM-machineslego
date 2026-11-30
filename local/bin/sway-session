@@ -55,22 +55,17 @@ export XCURSOR_THEME=Bibata-Modern-Ice
 export XCURSOR_SIZE=24
 
 # --- Qt ---
-# KDE-приложения (Dolphin, Okular, Ark) красятся только платформенной темой
-# kde: палитру, стиль и иконки она берёт из kdeglobals (схема TokyoNight).
-# qt6ct задаёт QPalette, но KF6-виджеты его игнорируют — остаются серые
-# полосы Breeze. Если Plasma не установлена, остаётся qt6ct с палитрой
-# из config/qt6ct.
+# Платформенная тема gtk3: Qt читает GTK-настройки (Adwaita-dark из
+# config/gtk-3.0/settings.ini, Papirus-Dark, шрифт) и красится так же, как
+# GTK. Своих палитр нет — источник один, GTK.
 # wayland;xcb — сначала нативный Wayland, иначе XWayland (старые Qt-приложения).
-if ls /usr/lib/*/qt6/plugins/platformthemes/KDEPlasmaPlatformTheme6.so >/dev/null 2>&1; then
-    export QT_QPA_PLATFORMTHEME=kde
-else
-    export QT_QPA_PLATFORMTHEME=qt6ct
-fi
+export QT_QPA_PLATFORMTHEME=gtk3
 export QT_QPA_PLATFORM="wayland;xcb"
 
 # --- GTK ---
-# Тема и иконки читаются из config/gtk-3.0 и config/gtk-4.0 (settings.ini + gtk.css),
-# GTK_THEME не задаём: он перебил бы пользовательский CSS.
+# Из config/gtk-3.0 и config/gtk-4.0 читается только settings.ini (шрифт,
+# иконки, курсор, Adwaita-dark); CSS-кастомизации нет, тёмный вид у
+# libadwaita задаёт color-scheme из gsettings.
 # x11 в списке — для GTK-приложений, у которых нет Wayland-бэкенда.
 export GDK_BACKEND="wayland,x11"
 

@@ -11,13 +11,11 @@
      icon          1.2em (22 px), зазор 10 px
 
    ВАЖНО: свой CSS wofi ставит с приоритетом APPLICATION (600),
-   а GTK-тема проекта (config/gtk-3.0/gtk.css) — с приоритетом
-   USER (800). Поэтому фон поля ввода, цвет рамки и focus-ring
-   возвращает правило `#outer-box #input` в gtk.css, а фон самого
-   окна задаёт `.background` (#1a1b26). `#window` из этого файла
-   его не перекрывает: в gtk.css окно сделано прозрачным
-   (`#window { background-color: transparent; }`), иначе квадратный
-   фон окна просвечивает в скруглённых углах #outer-box.
+   то есть слабее пользовательского GTK-CSS. Своего gtk.css в
+   проекте нет (2.0), поэтому два правила, которые он делал,
+   перенесены сюда: фон toplevel-окна прозрачный (иначе квадратный
+   фон окна просвечивает в скруглённых углах #outer-box) и гашение
+   синего focus-ring Adwaita у поля ввода.
    ========================================================== */
 
 @define-color bg       #1a1b26;
@@ -28,6 +26,13 @@
 * {
     font-family: "JetBrainsMono Nerd Font";
     font-size: 14px;
+}
+
+/* Прозрачное окно: у toplevel-окна GTK есть свой фон (Adwaita,
+   серый #262626), и в скруглённых углах #outer-box он просвечивает.
+   wofi называет окно `window`, поэтому его видно в CSS. */
+window {
+    background-color: transparent;
 }
 
 /* Окно: фон, рамка и скругление 5 px, как у waybar/mako.
@@ -60,6 +65,15 @@
 
 #input image {
     color: @primary;
+}
+
+/* Adwaita рисует у сфокусированного поля синее кольцо (цвет
+   акцента темы), а в стиле rofi его нет: фон уже @bg-alt. */
+#input:focus,
+#input:focus-within {
+    border-color: transparent;
+    box-shadow: none;
+    outline: none;
 }
 
 #inner-box {

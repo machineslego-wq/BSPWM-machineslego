@@ -47,8 +47,10 @@ if [ -d "$HOME/.config" ]; then
         check_and_remove "$item"
     done
 fi
-# 1b. environment.d линкуется поштучно (каталог настоящий, шаг 1 его не трогает)
+# 1b. Остатки старых установок (в репозитории их больше нет):
+# 90-qt.conf от Qt-палитр и палитра Ptyxis.
 check_and_remove "$HOME/.config/environment.d/90-qt.conf"
+check_and_remove "$HOME/.local/share/org.gnome.Ptyxis/palettes/tokyo-night.palette"
 
 # 2. Чистим файлы в ~/ (автоматически берем список из папки home репозитория)
 if [ -d "$DOTFILES/home" ]; then
