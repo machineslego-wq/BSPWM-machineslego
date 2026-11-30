@@ -17,6 +17,8 @@
 #   sys-check --log FILE         дописать отчёт в FILE
 #   sys-check --fix              dpkg --configure -a, apt -f install, flatpak repair --user
 #   sys-check --reinstall-missing  переустановить пакеты с пропавшими файлами
+#   sys-check --journal-quiet    скрыть известный шум журнала (pam_unix(sudo),
+#                                гонки scope-юнитов при логине)
 #
 # «??5?????? c …» — изменённый conffile, это норма (NetworkManager.conf,
 # профили apparmor). «missing» — файл пакета пропал; если пакет в состоянии
@@ -31,12 +33,14 @@ set -u
 log=""
 fix=0
 reinstall=0
+journal_quiet=0
 while (($#)); do
     case $1 in
         --log) log=${2:?--log требует путь}; shift 2 ;;
         --fix) fix=1; shift ;;
         --reinstall-missing) reinstall=1; shift ;;
-        -h|--help) sed -n '2,28p' "$0"; exit 0 ;;
+        --journal-quiet) journal_quiet=1; shift ;;
+        -h|--help) sed -n '2,29p' "$0"; exit 0 ;;
         *) echo "sys-check: неизвестный аргумент: $1" >&2; exit 2 ;;
     esac
 done
@@ -95,7 +99,12 @@ failed=$(systemctl --failed --no-legend --plain 2>/dev/null || true)
 [ -n "$failed" ] && status=1
 
 # --- 6. журнал (справочно, на код не влияет) ----------------------------
-journal_v=$(journalctl -p 3 -xb --no-pager -n 50 2>/dev/null || true)
+if [ "$journal_quiet" -eq 1 ]; then
+    journal_v=$(journalctl -p 3 -xb --no-pager -n 50 -o cat 2>/dev/null \
+        | grep -vE 'pam_unix\(sudo:auth\)|PID [0-9]+ vanished|No PIDs left to attach|Failed with result .resources|Failed to start app-gnome-.*\.scope' || true)
+else
+    journal_v=$(journalctl -p 3 -xb --no-pager -n 50 2>/dev/null || true)
+fi
 
 # --- 7. Flatpak (справочно; ремонт — с --fix) --------------------------
 flatpak_v=""
@@ -150,6 +159,12 @@ mapfile -t missing_pkgs < <(printf '%s\n' "${missing_pkgs[@]:-}" | sed '/^$/d' |
     echo
     echo "=== journalctl -p 3 -xb (последние 50) ==="
     [ -n "$journal_v" ] && printf '%s\n' "$journal_v" || echo "ошибок нет или журнал недоступен"
+
+    echo
+    changed_n=$(printf '%s\n' "${dpkg_v:-}" | grep -c '^??5' || true)
+    missing_n=$(printf '%s\n' "${dpkg_v:-}" | grep -c '^missing' || true)
+    failed_n=$(printf '%s\n' "${failed:-}" | sed '/^$/d' | wc -l)
+    echo "Итого: conffiles изменено — $changed_n, missing — $missing_n, упавших юнитов — $failed_n"
 } > "$out" 2>&1
 
 if [ -n "$log" ]; then
@@ -175,16 +190,20 @@ if [ "$fix" -eq 1 ]; then
     fi
 fi
 
-if [ "$reinstall" -eq 1 ] && ((${#missing_pkgs[@]})); then
+if [ "$reinstall" -eq 1 ]; then
     echo
-    echo "Пакеты с пропавшими файлами: ${missing_pkgs[*]}"
-    if [ -t 0 ]; then
-        read -r -p "Переустановить их? [y/N] " answer
-        if [[ ${answer,,} == y ]]; then
-            as_root apt install --reinstall -y "${missing_pkgs[@]}"
+    if ((${#missing_pkgs[@]})); then
+        echo "Пакеты с пропавшими файлами: ${missing_pkgs[*]}"
+        if [ -t 0 ]; then
+            read -r -p "Переустановить их? [y/N] " answer
+            if [[ ${answer,,} == y ]]; then
+                as_root apt install --reinstall -y "${missing_pkgs[@]}"
+            fi
+        else
+            echo "неинтерактивный запуск: sudo apt install --reinstall ${missing_pkgs[*]}"
         fi
     else
-        echo "неинтерактивный запуск: sudo apt install --reinstall ${missing_pkgs[*]}"
+        echo "Пакетов с missing нет — переустанавливать нечего."
     fi
 fi
 
