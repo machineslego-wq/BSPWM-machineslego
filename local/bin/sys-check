@@ -1,29 +1,42 @@
 #!/bin/bash
 # ==========================================================
-# sys-check — целостность пакетов и упавшие юниты systemd
+# sys-check — целостность пакетов, зависимостей и systemd
 # ==========================================================
-# Три проверки в одном отчёте:
-#   dpkg -V             — файлы пакетов на месте и не подменены
-#   debsums -c          — несовпадающие контрольные суммы (если установлен)
-#   systemctl --failed  — упавшие системные юниты
+# Проверки:
+#   dpkg -V             файлы установленных пакетов на месте и не подменены
+#   debsums -c          контрольные суммы (если пакет debsums установлен)
+#   dpkg --audit        пакеты с незавершённой настройкой
+#   apt-get check       целостность зависимостей
+#   dpkg -V gnome…      gnome-shell, gdm3, mutter-common
+#   flatpak repair      только с --fix и только --user
+#   systemctl --failed  упавшие системные юниты
+#   journalctl -p 3     ошибки этого загрузa (последние 50, справочно)
 #
 # Использование:
-#   sys-check                 отчёт в stdout
-#   sys-check --log FILE      дописать отчёт в FILE
+#   sys-check                    отчёт в stdout
+#   sys-check --log FILE         дописать отчёт в FILE
+#   sys-check --fix              dpkg --configure -a, apt -f install, flatpak repair --user
+#   sys-check --reinstall-missing  переустановить пакеты с пропавшими файлами
 #
 # «??5?????? c …» — изменённый conffile, это норма (NetworkManager.conf,
-# профиль apparmor). «missing» — файл пакета пропал: переустановить пакет
-# или, если он в состоянии rc, сделать dpkg --purge.
-# Код возврата 1, если есть missing, расхождения debsums или упавшие юниты.
+# профили apparmor). «missing» — файл пакета пропал; если пакет в состоянии
+# rc, его надо не переустанавливать, а удалить через dpkg --purge.
+# fsck скрипт не запускает: только вручную, на отмонтированном разделе.
+# Код возврата 1 при missing/obsolete, расхождениях debsums, ошибках
+# зависимостей и упавших юнитах.
 # ==========================================================
 
 set -u
 
 log=""
+fix=0
+reinstall=0
 while (($#)); do
     case $1 in
         --log) log=${2:?--log требует путь}; shift 2 ;;
-        -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+        --fix) fix=1; shift ;;
+        --reinstall-missing) reinstall=1; shift ;;
+        -h|--help) sed -n '2,28p' "$0"; exit 0 ;;
         *) echo "sys-check: неизвестный аргумент: $1" >&2; exit 2 ;;
     esac
 done
@@ -40,48 +53,139 @@ out=$(mktemp) || exit 1
 trap 'rm -f "$out"' EXIT
 status=0
 
+# --- 1. файлы пакетов ---------------------------------------------------
+dpkg_v=$(as_root dpkg -V 2>&1) || true
+if [ -n "$dpkg_v" ] && printf '%s\n' "$dpkg_v" | grep -qE '^(missing|obsolete)'; then
+    status=1
+fi
+
+# --- 2. контрольные суммы ----------------------------------------------
+debsums_v=""
+if command -v debsums >/dev/null 2>&1; then
+    debsums_v=$(as_root debsums -c 2>&1) || true
+    [ -n "$debsums_v" ] && status=1
+fi
+
+# --- 3. dpkg --audit и зависимости -------------------------------------
+audit_v=$(dpkg --audit 2>&1) || true
+[ -n "$audit_v" ] && status=1
+
+apt_v=$(as_root apt-get check 2>&1) || true
+apt_bad=0
+if printf '%s\n' "$apt_v" | grep -qE '^E:'; then
+    apt_bad=1
+    status=1
+fi
+
+# --- 4. GNOME -----------------------------------------------------------
+gnome_pkgs=()
+for p in gnome-shell gdm3 mutter-common; do
+    dpkg -s "$p" >/dev/null 2>&1 && gnome_pkgs+=("$p")
+done
+gnome_v=""
+if ((${#gnome_pkgs[@]})); then
+    gnome_v=$(as_root dpkg -V "${gnome_pkgs[@]}" 2>&1) || true
+    if printf '%s\n' "$gnome_v" | grep -qE '^(missing|obsolete)'; then
+        status=1
+    fi
+fi
+
+# --- 5. systemd ---------------------------------------------------------
+failed=$(systemctl --failed --no-legend --plain 2>/dev/null || true)
+[ -n "$failed" ] && status=1
+
+# --- 6. журнал (справочно, на код не влияет) ----------------------------
+journal_v=$(journalctl -p 3 -xb --no-pager -n 50 2>/dev/null || true)
+
+# --- 7. Flatpak (справочно; ремонт — с --fix) --------------------------
+flatpak_v=""
+if command -v flatpak >/dev/null 2>&1; then
+    apps=$(flatpak list --app --columns=application 2>/dev/null | wc -l)
+    flatpak_v="установлено приложений: $apps"
+fi
+
+# --- 8. переустановка пакетов с missing --------------------------------
+missing_pkgs=()
+if [ -n "$dpkg_v" ]; then
+    while IFS= read -r file; do
+        pkg=$(dpkg -S "$file" 2>/dev/null | head -n1 | cut -d: -f1)
+        [ -n "$pkg" ] || continue
+        case $(dpkg-query -W -f='${db:Status-Abbrev}' "$pkg" 2>/dev/null) in
+            ii*) missing_pkgs+=("$pkg") ;;
+        esac
+    done < <(printf '%s\n' "$dpkg_v" | awk '$1=="missing"{print ($2=="c" ? $3 : $2)}')
+fi
+mapfile -t missing_pkgs < <(printf '%s\n' "${missing_pkgs[@]:-}" | sed '/^$/d' | sort -u)
+
+# --- отчёт --------------------------------------------------------------
 {
     echo "=== dpkg -V (файлы пакетов) ==="
-    dpkg_v=$(as_root dpkg -V 2>&1) || true
-    if [ -n "$dpkg_v" ]; then
-        printf '%s\n' "$dpkg_v"
-    else
-        echo "всё на месте"
-    fi
+    [ -n "$dpkg_v" ] && printf '%s\n' "$dpkg_v" || echo "всё на месте"
 
     echo
     echo "=== debsums -c (контрольные суммы) ==="
-    debsums_v=""
     if command -v debsums >/dev/null 2>&1; then
-        debsums_v=$(as_root debsums -c 2>&1) || true
-        if [ -n "$debsums_v" ]; then
-            printf '%s\n' "$debsums_v"
-        else
-            echo "расхождений нет"
-        fi
+        [ -n "$debsums_v" ] && printf '%s\n' "$debsums_v" || echo "расхождений нет"
     else
         echo "debsums не установлен: sudo apt install debsums"
     fi
 
     echo
-    echo "=== systemctl --failed ==="
-    failed=$(systemctl --failed --no-legend --plain 2>/dev/null || true)
-    if [ -n "$failed" ]; then
-        printf '%s\n' "$failed"
-    else
-        echo "упавших юнитов нет"
-    fi
-} > "$out" 2>&1
+    echo "=== dpkg --audit / apt-get check (зависимости) ==="
+    [ -n "$audit_v" ] && printf '%s\n' "$audit_v" || echo "незавершённых настроек нет"
+    [ -n "$apt_v" ] && printf '%s\n' "$apt_v"
 
-if [ -n "${dpkg_v:-}" ] && printf '%s\n' "$dpkg_v" | grep -qE '^(missing|obsolete)'; then
-    status=1
-fi
-[ -n "${debsums_v:-}" ] && status=1
-[ -n "${failed:-}" ] && status=1
+    echo
+    echo "=== GNOME (${gnome_pkgs[*]:-пакеты не установлены}) ==="
+    [ -n "$gnome_v" ] && printf '%s\n' "$gnome_v" || echo "отклонений нет"
+
+    echo
+    echo "=== systemctl --failed ==="
+    [ -n "$failed" ] && printf '%s\n' "$failed" || echo "упавших юнитов нет"
+
+    echo
+    echo "=== Flatpak ==="
+    [ -n "$flatpak_v" ] && echo "$flatpak_v" || echo "flatpak не установлен"
+
+    echo
+    echo "=== journalctl -p 3 -xb (последние 50) ==="
+    [ -n "$journal_v" ] && printf '%s\n' "$journal_v" || echo "ошибок нет или журнал недоступен"
+} > "$out" 2>&1
 
 if [ -n "$log" ]; then
     { echo "sys-check $(date '+%F %T')"; cat "$out"; echo; } >> "$log"
 fi
-
 cat "$out"
+
+# --- исправления --------------------------------------------------------
+if [ "$fix" -eq 1 ]; then
+    echo
+    echo "=== исправления ==="
+    if [ -n "$audit_v" ]; then
+        echo "dpkg --configure -a"
+        as_root dpkg --configure -a
+    fi
+    if [ "$apt_bad" -eq 1 ]; then
+        echo "apt-get -f install"
+        as_root apt-get -f install -y
+    fi
+    if command -v flatpak >/dev/null 2>&1; then
+        echo "flatpak repair --user"
+        flatpak repair --user
+    fi
+fi
+
+if [ "$reinstall" -eq 1 ] && ((${#missing_pkgs[@]})); then
+    echo
+    echo "Пакеты с пропавшими файлами: ${missing_pkgs[*]}"
+    if [ -t 0 ]; then
+        read -r -p "Переустановить их? [y/N] " answer
+        if [[ ${answer,,} == y ]]; then
+            as_root apt install --reinstall -y "${missing_pkgs[@]}"
+        fi
+    else
+        echo "неинтерактивный запуск: sudo apt install --reinstall ${missing_pkgs[*]}"
+    fi
+fi
+
 exit "$status"
