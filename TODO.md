@@ -11,6 +11,7 @@
 
 ### ✅ Сделано (ветка 2.0, тега ещё нет)
 
+- **Зачем:** убрать конфликт со стоковой тёмной оболочкой GNOME (приложения красились нашими GTK/Qt-оверлеями поверх Adwaita и ломались на каждом обновлении) и упростить поддержку палитры — 1 426 строк темы против внешнего контракта ушли в ноль, остались статические конфиги.
 - **Цвета только у 15 компонентов:** alacritty, bash, fish, bspwm, sway, swaylock, foot, wofi, rofi, waybar, polybar, mako, dunst, nvim, cava. Всё остальное — сток или конфиг без палитры.
 - **Удалены из репозитория:** `config/gtk-3.0/gtk.css`, `config/gtk-4.0/gtk.css`, `config/qt5ct`, `config/qt6ct`, `config/environment.d`, `config/quickshell`, `config/GIMP` (тема), `local/bin/theme`, `local/bin/gnome-terminal-palette`, `local/bin/rice-check`, `local/bin/check-strawberry`, `local/share/org.gnome.Ptyxis`.
 - **Убраны из git, остались на диске:** `config/cava/shaders/`, `config/copyq/copyq.conf`, `config/copyq/copyq-commands.ini` (в git только тема CopyQ).

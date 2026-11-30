@@ -178,7 +178,7 @@ Picom выбирает профиль по `powerprofilesctl get`: `power-saver`
 
 ## GTK, Qt, Flatpak
 
-- **Ветка 2.0: GTK и Qt не кастомизируются.** Остались только `config/gtk-3.0/settings.ini` и `config/gtk-4.0/settings.ini`: `Adwaita-dark`, `JetBrainsMono Nerd Font 10`, `Papirus-Dark`, курсор Bibata. CSS-оверлеев, палитр `qt5ct`/`qt6ct`, `environment.d/90-qt.conf` и команды `theme on|off` нет.
+- **Ветка 2.0: GTK и Qt не кастомизируются.** Причина — не конфликтовать со стоковой тёмной оболочкой GNOME и не поддерживать 1 426 строк CSS/Qt против внешнего контракта. Остались только `config/gtk-3.0/settings.ini` и `config/gtk-4.0/settings.ini`: `Adwaita-dark`, `JetBrainsMono Nerd Font 10`, `Papirus-Dark`, курсор Bibata. CSS-оверлеев, палитр `qt5ct`/`qt6ct`, `environment.d/90-qt.conf` и команды `theme on|off` нет.
 - **Тёмная тема везде** держится на `link.sh`: он выставляет в gsettings `gtk-theme=Adwaita-dark`, `color-scheme=prefer-dark` и курсор. Без `color-scheme` libadwaita (GTK4) рисует светлые приложения, потому что `gtk-theme-name` он игнорирует; `gtk-application-prefer-dark-theme` — ключ GTK3 и в `gtk-4.0/settings.ini` ничего не делает.
 - **Qt** следует за GTK: `QT_QPA_PLATFORMTHEME=gtk3` выставляют `sway-session`, `xinitrc` и `xprofile`. Плагины `qt5-gtk-platformtheme`/`qt6-gtk-platformtheme` читают Adwaita-dark и шрифт из GTK. Своих палитр нет; без переменной под Sway Qt рисует светлую Fusion.
 - `Papirus-Dark` — светлые символы для тёмного фона; на светлой теме нужен `Papirus`.
