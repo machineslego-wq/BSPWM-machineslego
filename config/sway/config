@@ -153,7 +153,7 @@ exec pgrep -x swayidle >/dev/null || swayidle -w \
 # отношения не имеет, ради одной команды отдельный скрипт не нужен.
 # pgrep — чтобы reload не плодил дубли; sleep — чтобы контроллер успел
 # появиться в /dev после старта сессии.
-exec_always pgrep -x openrgb >/dev/null || sh -c '[ "$(hostname)" = "lamer-deb" ] && command -v openrgb >/dev/null && { sleep 3; openrgb --profile tokyo-night; }'
+exec_always pgrep -x openrgb >/dev/null || sh -c '[ "$(hostname)" = "lamer-deb" ] && command -v openrgb >/dev/null && { sleep 3; openrgb --profile default; }'
 
 ### Клавиши: запуск приложений
 #
