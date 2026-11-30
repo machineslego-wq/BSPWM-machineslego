@@ -55,9 +55,13 @@ export XCURSOR_THEME=Bibata-Modern-Ice
 export XCURSOR_SIZE=24
 
 # --- Qt ---
-# Платформенную тему не задаём: кастомизации Qt в проекте нет, приложения
-# берут стоковый вид. wayland;xcb — сначала нативный Wayland, иначе
-# XWayland (старые Qt-приложения).
+# Платформенная тема gtk3: Qt читает GTK-настройки (Adwaita-dark из
+# config/gtk-3.0/settings.ini, Papirus-Dark, шрифт) и красится так же,
+# как GTK-приложения. Своих палитр в проекте нет — источник один, GTK.
+# Без этой переменной под Sway (XDG_CURRENT_DESKTOP=sway) Qt не угадывает
+# GTK и рисует стоковую светлую Fusion.
+# wayland;xcb — сначала нативный Wayland, иначе XWayland (старые Qt-приложения).
+export QT_QPA_PLATFORMTHEME=gtk3
 export QT_QPA_PLATFORM="wayland;xcb"
 
 # --- GTK ---
@@ -84,6 +88,13 @@ export _JAVA_AWT_WM_NONREPARENTING=1
 # Маска создаёт ~/.config/systemd/user/waybar.service -> /dev/null.
 # Это блокирует и vendor-версию, и любые попытки enable.
 systemctl --user mask waybar.service mako.service lxpolkit.service 2>/dev/null || true
+
+# dunst поднимается по D-Bus (/usr/share/dbus-1/services/org.knopwob.dunst.service):
+# стоит mako отпустить org.freedesktop.Notifications, dunst стартует сам
+# и рисует уведомления в своей палитре. На время сессии маскируем его —
+# маска runtime, после перезагрузки снимается. В BSPWM `dunst` запускает
+# bspwmrc напрямую, маска на это не влияет.
+systemctl --user mask --runtime dunst.service 2>/dev/null || true
 
 # --- Столы на мониторах ---
 # Sway не умеет условий по hostname, а `workspace <n> output <выход>`

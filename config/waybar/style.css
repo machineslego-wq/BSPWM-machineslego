@@ -12,7 +12,6 @@
    Серый наведение считается как белый поверх чёрного (#000000):
      10% белого -> #1a1a1a   фон блока под курсором
      16% белого -> #292929   фон элемента под курсором
-     35% белого -> #595959   занятый, но не текущий рабочий стол
    Пилюля: margin 4px по вертикали при height 32 даёт 24 px,
    radius 12 — ровно половина, то есть полный полукруг.
    ========================================================== */
@@ -23,8 +22,6 @@
 @define-color fg-dim       #b3b3b3;
 @define-color hover-side   #1a1a1a;
 @define-color hover-item   #292929;
-@define-color dot          #595959;
-@define-color dot-empty    #333333;
 @define-color disabled     #7a7a7a;
 @define-color primary      #7aa2f7;
 @define-color secondary    #bb9af7;
@@ -144,15 +141,19 @@ window#waybar.hidden {
     font-weight: 600;
 }
 
-/* --- Рабочие столы как в GNOME ---
-   Непустой не-текущий стол — серый кружок 8 px, пустой — приглушённый,
-   текущий — белая пилюля 22×8.
-   Капсулу рисует группа вокруг модуля (group/ws), а не сам модуль:
-   у кнопок столов свой hover, и на кружке предок теряет :hover —
-   `#workspaces:hover` гас ровно под курсором и загорался в
-   промежутках. У группы уровень выше, её hover не сбрасывается. */
+/* --- Рабочие столы ---
+   Цифры 1–10. Неактивный стол («есть» или «пусто» — неважно) серый
+   @disabled, активный (focused) белый @fg, подчёркивания нет.
+   Наведение двухуровневое, как у блоков справа (kbd/sys/power):
+   капсула блока #ws:hover — @hover-side (10% белого), пилюля цифры
+   под курсором — @hover-item (16%).
+   Геометрия зеркалит блоки справа: #ws margin 4px 2px (капсула 24 px
+   при баре 32), кнопка padding 0 8px без margin и с тем же radius 12,
+   поэтому скругление пилюли совпадает с краем модуля, а не висит
+   внутри него. Капсулу рисует группа, а не модуль: у кнопок столов
+   свой hover, и с контейнера он сбрасывается (см. выше). */
 #ws {
-    margin: 4px 6px;
+    margin: 4px 2px;
     padding: 0;
     border-radius: 12px;
     background-color: transparent;
@@ -160,73 +161,46 @@ window#waybar.hidden {
 }
 
 #ws:hover {
-    background-color: @hover-item;
+    background-color: @hover-side;
 }
 
 #workspaces {
-    padding: 0 6px;
+    padding: 0;
     margin: 0;
-    border-radius: 12px;
     background-color: transparent;
 }
 
-/* Рост пилюли анимируется: GTK3 умеет transition по min-width
-   (проверено на живой панели — ширина шла 9→14→20→40 px). */
 #workspaces button {
-    padding: 0;
-    margin: 8px 4px;
-    min-width: 8px;
-    min-height: 0;
-    border: none;
-    border-radius: 4px;
-    background-image: none;
-    background-color: @dot;
-    box-shadow: none;
-    color: transparent;
-    transition: min-width 220ms ease-in-out,
-                margin 220ms ease-in-out,
-                background-color 160ms ease-in-out,
-                opacity 160ms ease-in-out;
-}
-
-/* Высоту кнопке задаёт label: font-size: 0 убирает текст (в формате
-   стоит пробел нулевой ширины), min-height — размер кружка. Без этого
-   правила GTK считает высоту по строке шрифта, и модуль просит лишние
-   10 px. */
-#workspaces button label {
-    font-size: 0;
-    min-width: 0;
-    min-height: 8px;
-    padding: 0;
+    padding: 0 8px;
     margin: 0;
+    min-height: 24px;
+    border: none;
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
+    color: @disabled;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: background-color 120ms ease-in-out, color 120ms ease-in-out;
 }
 
-/* Пустой стол — такой же кружок 8 px, но приглушённый (20% белого):
-   видно, что стол существует и на него можно перейти. Никаких нулевых
-   margin/min-width — иначе при появлении окна анимировалась бы высота,
-   а нам нужна только ширина. */
-#workspaces button.empty {
-    background-color: @dot-empty;
-}
-
-/* Горизонтальные отступы возвращаем явно: .empty обнуляет боковые,
-   а у пустого текущего стола классы empty+focused — без этого пилюля
-   прилипла бы к соседям. */
+/* Активный стол — белый, остальные остаются серыми. */
 #workspaces button.focused {
-    min-width: 22px;
-    margin: 8px 4px;
-    background-color: @fg;
-    opacity: 1;
+    color: @fg;
 }
 
+/* urgent в ч/б — инверсия: белый фон, чёрная цифра. */
 #workspaces button.urgent {
-    margin: 8px 4px;
-    background-color: @alert;
-    opacity: 1;
+    background-color: @fg;
+    color: @bg;
 }
 
-/* Точку под курсором не перекрашиваем: фон модуля уже @hover-item,
-   и кружок стал бы темнее подложки — «пропадал» бы из-под курсора. */
+/* Пилюля под курсором: тот же radius 12, что у капсулы, поэтому её
+   скругление ложится на край модуля. */
+#workspaces button:hover {
+    background-color: @hover-item;
+    color: @fg;
+}
 
 /* Когда окно не выбрано (пустой рабочий стол), убираем отступы */
 #waybar.empty #window {

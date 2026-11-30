@@ -2,13 +2,14 @@
 # mako — уведомления для Sway в стиле Dunst
 # ==========================================================
 # Живёт в репозитории: config/mako -> ~/.config/mako
-# Эталон — config/dunst/dunstrc: тот же фон, текст, рамка
-# 2 px, ширина 360, прогресс-бар тёмно-синий, иконки выключены,
-# критичные уведомления не закрываются. Скругление 2 px.
+# Геометрия и поведение — как в config/dunst/dunstrc (рамка 2 px,
+# ширина 360, иконки выключены, критичные не закрываются). Оформление —
+# ч/б в стиле waybar/wofi: чёрный фон, белый текст, серые рамки,
+# скругление 15 px.
 #
 # Отличия Dunst -> mako:
 #   offset (10, 44)  -> outer-margin 8 (waybar резервирует место)
-#   gap_size 8       -> margin 0 (уведомления разделяет рамка)
+#   gap_size 8       -> margin 8 (тот же зазор между уведомлениями)
 #   stack_duplicates -> group-by=app-name,summary
 #   history_length   -> max-history
 #   frcolor/hlcolor  -> критерии по category (OSD громкости)
@@ -32,20 +33,23 @@ height=140
 # резервирует свою зону, поэтому уведомления встают под панелью,
 # а зазор до краёв задаёт outer-margin.
 outer-margin=8
-# Отступ между соседними уведомлениями: 0, их разделяет рамка.
-margin=0
+# Отступ между соседними уведомлениями — 8 px (как gap_size у dunst):
+# рамки остаются, но стопка не слипается в один блок.
+margin=8
 padding=8
 
 # --- Оформление ---
-background-color=#1a1b26
-text-color=#c0caf5
+# Фон чёрный, текст белый, рамка белая. У critical всё наоборот:
+# белый фон, чёрный текст и чёрная рамка — контраст сохраняется.
+background-color=#000000
+text-color=#ffffff
 border-size=2
-border-color=#7aa2f7
-border-radius=5
+border-color=#ffffff
+border-radius=15
 
-# Полоса прогресса (хинт value — громкость и т.п.) — тёмно-синяя,
-# как bg-alt. OSD громкости перекрывает её своими критериями ниже.
-progress-color=over #1c305b
+# Полоса прогресса (хинт value — громкость и т.п.) — 15% белого.
+# OSD громкости перекрывает её своими критериями ниже.
+progress-color=over #ffffff26
 
 # Иконки выключены: только текст (как в Dunst).
 icons=0
@@ -66,51 +70,55 @@ on-button-left=dismiss
 on-button-middle=invoke-default-action
 on-button-right=dismiss-all
 
-# --- Уровни важности (цвета и таймауты как в Dunst) ---
+# --- Уровни важности ---
+# low и normal одинаковые; critical — инверсия (белый фон, чёрный текст,
+# чёрная рамка): в ч/б это единственный способ выделить без цвета и при
+# этом сохранить контраст рамки с фоном. Таймауты как в Dunst.
 [urgency=low]
-background-color=#1a1b26
-text-color=#c0caf5
-border-color=#7aa2f7
+background-color=#000000
+text-color=#ffffff
+border-color=#ffffff
 default-timeout=5000
 
 [urgency=normal]
-background-color=#1a1b26
-text-color=#c0caf5
-border-color=#7aa2f7
+background-color=#000000
+text-color=#ffffff
+border-color=#ffffff
 default-timeout=8000
 
 [urgency=critical]
-background-color=#1a1b26
-text-color=#f7768e
-border-color=#f7768e
+background-color=#ffffff
+text-color=#000000
+border-color=#000000
 default-timeout=0
 
 # --- OSD громкости (local/bin/wpctl-volume) ---
 # Dunst красит OSD по хинтам frcolor/hlcolor, mako их не понимает.
 # Поэтому volume помечает уведомление категорией, а цвета задаются
-# критериями, как frame_color и highlight в dunst: border-color —
-# рамка, progress-color — заливка по value hint (сама громкость).
+# критериями, как frame_color и highlight в dunst: у чёрных уведомлений
+# рамка белая, уровень показывает заливка progress-color по value hint
+# (сама громкость).
 # У mako заливка занимает всю высоту уведомления, а не полоску
 # снизу, поэтому она идёт с альфой 0x26: видно уровень, но текст
 # остаётся на тёмном фоне.
 # Секции идут ПОСЛЕ [urgency=*]: там тоже задан border-color, и
 # последнее совпадение в файле выигрывает.
 [category=volume-mute]
-border-color=#565f89
-progress-color=over #565f8926
+border-color=#ffffff
+progress-color=over #ffffff14
 
 [category=volume-low]
-border-color=#7aa2f7
-progress-color=over #7aa2f726
+border-color=#ffffff
+progress-color=over #ffffff40
 
 [category=volume-mid]
-border-color=#e0af68
-progress-color=over #e0af6826
+border-color=#ffffff
+progress-color=over #ffffff40
 
 [category=volume-high]
-border-color=#f7768e
-progress-color=over #f7768e26
+border-color=#ffffff
+progress-color=over #ffffff40
 
 [category=volume-overflow]
-border-color=#ff0000
-progress-color=over #ff000026
+border-color=#ffffff
+progress-color=over #ffffff80

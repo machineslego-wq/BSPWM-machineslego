@@ -16,6 +16,9 @@ xrdb -merge "$HOME/.Xresources"
 # (тема Bibata-Modern-Ice, размер 24)
 export XCURSOR_THEME=Bibata-Modern-Ice
 export XCURSOR_SIZE=24
+# Qt следует за GTK: платформенная тема gtk3 берёт Adwaita-dark из
+# ~/.config/gtk-3.0/settings.ini. Своих палитр в проекте нет.
+export QT_QPA_PLATFORMTHEME=gtk3
 # KDE-приложениям (Dolphin) вне Plasma нужен файл меню: KServiceGroup ищет
 # $XDG_MENU_PREFIX + applications.menu, в Debian он есть только как
 # plasma-applications.menu. Без префикса список «Открыть с помощью» пуст.

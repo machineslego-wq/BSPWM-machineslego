@@ -190,6 +190,24 @@
 - Оставить 1–2 пресета EasyEffects вместо пяти (6 484 строки JSON).
 - Убрать дубль `gtk-font-name` в `config/gtk-3.0/settings.ini`.
 
+### 0b. Хвосты после перехода Sway-UI на ч/б
+
+Аудит 30.11: что осталось лишним или несогласованным, когда waybar/wofi/mako/терминалы и рамки Sway стали чёрно-белыми. Ничего из этого ещё не сделано.
+
+- [ ] `local/share/org.gnome.Ptyxis/palettes/tokyo-night.palette` — мёртвый файл: `ptyxis` не установлен и не в `requirements/*`, а `link.sh` всё равно делает симлинк в `~/.local/share/org.gnome.Ptyxis/palettes/`.
+- [ ] `local/bin/check-strawberry` — диагностика Qt-иконок больше не нужна: иконки приходят из GTK через `QT_QPA_PLATFORMTHEME=gtk3`.
+- [ ] `config/swaylock/config` — единственный цветной угол в Sway: `ring-color=7aa2f7`, `text-color`/`key-hl-color=ff9e64`, `ring-ver-color=bb9af7`, фон `1a1b26`. Перевести в ч/б вместе с остальным UI (обои оставить).
+- [ ] `local/bin/gnome-terminal-palette` — ставит фон `#1a1b26`, а foot/alacritty теперь `#000000`; подгонять или признать GNOME-специфичным.
+- [ ] `requirements/apt.txt`: `lxappearance` — GTK theme switcher, кастомизация GTK снята, `settings.ini` заморожен.
+- [ ] `config/gtk-3.0/settings.ini` — дубль `gtk-font-name` (строки 6 и 16), второй перебивает первый.
+- [ ] `config/gtk-4.0/settings.ini` — почти ничего не делает: GTK4/libadwaita читает `color-scheme` из gsettings, а `gtk-application-prefer-dark-theme` — ключ GTK3. Решить, нужен ли файл вообще.
+- [ ] `config/mako/config` — `[urgency=low]` и `[urgency=normal]` дублируют цвета базы, отличаются только `default-timeout`; можно оставить одну секцию с таймаутом.
+- [ ] `config/waybar/config.jsonc` — `"spacing": 0` и четыре `margin-*: 0` совпадают с дефолтами waybar.
+- [ ] `config/sway/config` — поле `background` (`#000000`) в `client.*` в режиме `pixel` не участвует.
+- [ ] `scripts/link.sh:81` — комментарий «схемы KDE, Konsole, палитра Ptyxis, тема Shell» описывает файлы, которых в репозитории уже нет.
+- [ ] `docs/themes.md` — палитра описана как общая для проекта; для Sway-UI это уже не так (BSPWM, rofi, polybar, dunst и темы приложений остались Tokyo Night). Добавить оговорку или разделить документ.
+- [ ] Устаревшие записи в этом же файле: пункт про `theme on|off` (в «Решениях после второго прохода»), строка «Qt-палитры» в таблице окупаемости и упоминание ветки `themes-full` в «Отвергнуто» — ветки больше нет, палитр тоже. Убрать после пунктов выше.
+
 ### 1. Заморозить тему, а не развивать
 - GTK3/GTK4 CSS и Qt-палитры считать замороженными: новые приложения и косметика — не повод их трогать.
 - Правки темы — только при поломке после обновления GNOME/Debian, не «для красоты».

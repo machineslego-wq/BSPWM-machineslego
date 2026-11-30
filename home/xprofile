@@ -1,4 +1,6 @@
 export PATH="$HOME/.local/bin:$PATH"
+# Qt следует за GTK (Adwaita-dark): платформенная тема gtk3.
+export QT_QPA_PLATFORMTHEME=gtk3
 # KDE-приложениям (Dolphin) вне Plasma нужен файл меню: KServiceGroup ищет
 # $XDG_MENU_PREFIX + applications.menu, в Debian он есть только как
 # plasma-applications.menu. Без префикса список «Открыть с помощью» пуст.
