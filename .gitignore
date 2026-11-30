@@ -63,12 +63,12 @@ config/fish/completions/
 !/config/easyeffects/input/
 !/config/easyeffects/output/
 
-# CopyQ: игнорируем историю буфера, лок-файлы и геометрию окон
+# CopyQ: трекаем только тему; конфиг и история — локальные
 /config/copyq/*
 !/config/copyq/themes/
-!/config/copyq/copyq.conf
-!/config/copyq/copyq-commands.ini
 
-# GIMP: игнорируем всё, кроме нашей темы
-/config/GIMP/3.0/*
-!/config/GIMP/3.0/themes/
+# Cava: шейдеры не подключены в конфиге, в git не держим
+/config/cava/shaders/
+
+# GIMP: профиль локальный, темы в репозитории нет
+/config/GIMP/
