@@ -17,6 +17,64 @@
 - **Тёмная тема без палитр:** `settings.ini` — четыре ключа; `link.sh` выставляет `gtk-theme=Adwaita-dark`, `color-scheme=prefer-dark`, курсор; Qt через `QT_QPA_PLATFORMTHEME=gtk3`; Flatpak — доступ к `gtk-3.0`/`gtk-4.0` и `QT_QPA_PLATFORMTHEME=gtk3`, старые override'ы снимаются.
 - **Осталось как было:** picom, EasyEffects, fastfetch, btop (с темой), CopyQ (тема), MC-скин, newt/colors, Telegram-темы, обе сессии и скрипты райса.
 
+### 📝 План: генератор палитры (шаблоны)
+
+Цель — менять тему правкой одного файла, а не 20 конфигов: `palette.toml` + шаблоны → генератор пишет конфиги. Пока не начато, ниже — инвентаризация и оценка.
+
+**Сколько файлов и цветов придётся перевести на шаблоны** (вхождения `#hex`/bare-hex в текущем дереве):
+
+| Файл | Вхождений | Формат |
+|---|---:|---|
+| `themes/telegram/tokyo-night.tdesktop-palette` | 406 | JSON-подобный |
+| `themes/telegram/tokyo-night-light.tdesktop-palette` | 406 | JSON-подобный |
+| `local/share/mc/skins/tokyo-night.ini` | 131 | INI (`fg;bg`) |
+| `config/btop/themes/tokyo-night.theme` | 47 | INI-тема |
+| `config/polybar/config.ini` | 36 | INI |
+| `config/alacritty/alacritty.toml` | 30 | TOML |
+| `config/foot/foot.ini` | 24 | INI (hex без `#`) |
+| `config/sway/config` | 22 | sway-конфиг (`client.*`) |
+| `config/mako/config` | 18 | INI |
+| `config/swaylock/config` | 18 | INI (hex без `#`) |
+| `config/nvim/lua/theme.lua` | 15 | Lua |
+| `config/copyq/themes/tokyo-night.ini` | 14 | INI |
+| `config/fish/config.fish` | 14 | fish (`fish_color_*`) |
+| `config/waybar/style.css` | 11 | GTK CSS |
+| `config/dunst/dunstrc` | 10 | INI |
+| `config/bash/themes/tokyo-night.bash` | 10 | shell |
+| `config/rofi/config.rasi` | 8 | rasi |
+| `config/cava/config` | 6 | INI |
+| `config/wofi/style.css` | 5 | GTK CSS |
+| `local/bin/wpctl-volume` | 5 | shell (цвета OSD) |
+| `local/bin/bluetooth` | 3 | shell (маркап Polybar) |
+| `config/sxhkd/scripts/{flag,to-preselect}.sh` | 5 | shell (dunst-хинты) |
+| `config/bspwm/bspwmrc` | 3 | shell (`feh`/рамка) |
+| Telegram `.attheme` (2 файла) | 27 | свой формат |
+
+Итого **≈ 24 файла, ≈ 1 280 вхождений цвета**. Из них Telegram — 839 (65 %), без Telegram — **20 файлов и ≈ 440 вхождений**.
+
+**Этапы**
+
+1. `palette.toml`: база (10–12 hex) + семантические роли + роли на приложение (`mako.border`, `dunst.frame`, `swaylock.ring`, `sway.client.focused`, `btop.*`). ~40–60 ключей.
+2. Шаблоны: текущие конфиги с hex, заменёнными на `{{role}}`; генератор только подставляет, комментарии и структура остаются.
+3. `scripts/theme-gen`: `--check` (сравнить без записи) и `--write` (обновить `config/`), вариант темы (`--variant default|day`).
+4. Миграция группами: терминалы → панели → меню → уведомления → WM → приложения → Telegram последним.
+5. Проверка: `theme-gen --check` в ручном чек-листе, `bash -n`/`sway -C`/`foot -C` после генерации.
+6. Откат — `git revert`; сами конфиги остаются в git, шаблоны рядом.
+
+**Цена и окупаемость**
+
+| Этап | Часы |
+|---|---:|
+| Карта ролей | 3–4 |
+| Шаблоны (20 файлов) | 6–8 |
+| Генератор + `--check` | 2 |
+| Миграция и проверка на двух машинах | 3–4 |
+| **Итого** | **14–17** |
+
+Ручная смена всей палитры сейчас — ~2,5–3 ч (440 вхождений, 20 файлов) плюс Telegram отдельно (в редакторе темы, ~2–3 ч). Генератор — ~20–30 минут на тему. Окупается при **6–8 сменах темы**; за историю (592 коммита) значений цветов касались 18 коммитов, но полноценных смен палитры было ~4–6 (Day, strict Tokyo Night, ч/б и откат, 2.0). Плюс постоянный налог: правка цвета идёт через шаблон, а не напрямую.
+
+**Решение:** делать, если планируется 6+ тем/экспериментов или вторая полноценная тема (Day/другая палитра). Иначе — отложить. Пилот на 2–3 ч: `palette.toml` + генератор + 3 файла (waybar, wofi, alacritty), чтобы проверить пайплайн, и только потом расширять.
+
 ### ⏳ В плане
 
 - [x] **Разобраться с WM-скриптами.** Цифры, таблица и «что на что» менять — в разборе ниже. Сделано: `wifi`/`battery` сведены, `power-profile` упрощён, `wpctl-volume` переименован, `window` убран из Sway, сверка шпаргалок убрана, VAAPI в `sway-record` убран.
@@ -206,11 +264,11 @@
 - Остальные палитры (konsole, telegram, mc, btop, cava, nvim, copyq, GIMP) — «сопутствующие»: не синхронизировать при каждой правке, менять по необходимости.
 
 ### 2. Не заводить новых источников палитры
-- Генератор (`theme-gen`) и `palette.conf` уже отвергнуты как переусложнение. Дубли цветов в не-GTK файлах принимаем осознанно: меняются редко.
-- Источник палитры — сами CSS-файлы. Смена палитры = правка 2–3 файлов; остальное по желанию.
+- Генератор палитры не отвергнут навсегда, а отложен: план и цифры — в разделе «План: генератор палитры (шаблоны)». Условие запуска — 6+ смен темы или вторая полноценная тема.
+- Пока источник палитры — сами конфиги; дубли принимаем осознанно, смена акцента = правки в 15 компонентах.
 
 ### 3. Сессии и переключатели
-- GTK- и Qt-темы в обычной работе включены (симлинки `~/.config/gtk-*`, `~/.config/qt5ct|qt6ct` и `~/.config/environment.d/90-qt.conf` с `QT_QPA_PLATFORMTHEME=qt6ct`). `theme off` — только чтобы вернуть сток GNOME (там Qt снова gtk3), `theme on` — обратно; это не переключатель dark/light. В GNOME панель и shell — стоковая Adwaita.
+- Переключателя тем нет: GTK и Qt не кастомизируются (стоковая `Adwaita-dark`, `color-scheme=prefer-dark`, Qt через `gtk3`), `theme on|off` удалён в 2.0. В GNOME shell — стоковый, всегда тёмный.
 - Дубли `PATH`/курсора/`XDG_MENU_PREFIX` в `xinitrc`/`xprofile`/`sway-session` оставить: они короткие и стабильные, дробление добавит связей.
 
 ### 4. Проверки
