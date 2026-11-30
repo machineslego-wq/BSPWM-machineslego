@@ -9,12 +9,20 @@
 
 ## 🚧 Следующий релиз — v2.0.0 (уборка и упрощение)
 
+### ✅ Сделано (ветка 2.0, тега ещё нет)
+
+- **Цвета только у 15 компонентов:** alacritty, bash, fish, bspwm, sway, swaylock, foot, wofi, rofi, waybar, polybar, mako, dunst, nvim, cava. Всё остальное — сток или конфиг без палитры.
+- **Удалены из репозитория:** `config/gtk-3.0/gtk.css`, `config/gtk-4.0/gtk.css`, `config/qt5ct`, `config/qt6ct`, `config/environment.d`, `config/quickshell`, `config/GIMP` (тема), `local/bin/theme`, `local/bin/gnome-terminal-palette`, `local/bin/rice-check`, `local/bin/check-strawberry`, `local/share/org.gnome.Ptyxis`.
+- **Убраны из git, остались на диске:** `config/cava/shaders/`, `config/copyq/copyq.conf`, `config/copyq/copyq-commands.ini` (в git только тема CopyQ).
+- **Тёмная тема без палитр:** `settings.ini` — четыре ключа; `link.sh` выставляет `gtk-theme=Adwaita-dark`, `color-scheme=prefer-dark`, курсор; Qt через `QT_QPA_PLATFORMTHEME=gtk3`; Flatpak — доступ к `gtk-3.0`/`gtk-4.0` и `QT_QPA_PLATFORMTHEME=gtk3`, старые override'ы снимаются.
+- **Осталось как было:** picom, EasyEffects, fastfetch, btop (с темой), CopyQ (тема), MC-скин, newt/colors, Telegram-темы, обе сессии и скрипты райса.
+
 ### ⏳ В плане
 
 - [x] **Разобраться с WM-скриптами.** Цифры, таблица и «что на что» менять — в разборе ниже. Сделано: `wifi`/`battery` сведены, `power-profile` упрощён, `wpctl-volume` переименован, `window` убран из Sway, сверка шпаргалок убрана, VAAPI в `sway-record` убран.
 - [x] **Батарея — `battery` на `upower`.** Скрипт переписан: `upower -e` → `/battery_`, `upower -i` + `awk`, `LC_ALL=C`; один `battery {rofi|wofi}` — rofi (6 строк) или wofi (`dynamic_lines`). `upower` добавлен в `requirements/apt.txt`. Вариант с `watch` не понадобился.
 - [x] **Проверить обвязку: `wpctl-volume`, скриншоты, шпаргалки, Bluetooth.** Критерий и вердикты — в разборе ниже. Сделано: `window` убран из Sway, `wpctl-volume` переименован; Bluetooth-индикатор добавлен в Polybar (`custom/script`, в 3.7 нет `internal/bluetooth`).
-- [ ] **Пересмотреть остальные скрипты райса (не только WM).** `check-hardware`, `check-strawberry`, `mount-nas`, `openrgb-i2c-fix`, `sddm-avatar`, `start-llm`, `start-comfy`, `vhost-add`, `vhost-remove`, `rice-check`, `rice-help`: что ещё используется, что сводится к одной команде или стоковой утилите, что удалить.
+- [x] **Пересмотреть остальные скрипты райса.** `check-strawberry` и `rice-check` удалены в 2.0; остальные проверены и оставлены: `check-hardware`, `mount-nas`, `openrgb-i2c-fix`, `sddm-avatar`, `start-*`, `vhost-*`, `rice-help/doc`.
 - [ ] **Переезд на Sway/Wayland — постепенно.** Sway становится повседневной сессией, BSPWM/X11 остаётся рабочей запасной сессией на случай поломок (его не удалять и не ломать). Переносить по одной вещи: хоткеи, панель, меню, OSD, темы. Прежнее решение «на Wayland не переезжаем» отменено.
 - [x] **Локальный веб-стек: Apache2 + PHP + MariaDB + phpMyAdmin.** Отдельный `scripts/install-lamp.sh` по образцу `install-laravel.sh` (пока только план, скрипт не писать). Ставит `apache2`, `mariadb-server`, PHP и расширения, `phpmyadmin`; включает `mod_rewrite`/`mod_headers`, включает и запускает сервисы. PHP-интеграцию выбрать: `libapache2-mod-php` (проще для локалки) или `php-fpm` + `proxy_fcgi` (ближе к проду); пакеты PHP не дублировать с `install-laravel.sh`. Две учётки БД: `devadmin` — полные права для локальной разработки; `project` — только на базы проектов (маска `project_%`, без глобальных привилегий; проверить, что может создавать базы по маске). Пароли генерировать (`openssl rand`), писать в `~/.config/webstack/credentials` с `chmod 600`, в git не коммитить. phpMyAdmin — через `dbconfig-common` (preseed) или свой `config.inc.php` с cookie-auth и blowfish; выбрать алиас `/phpmyadmin` или отдельный vhost. MariaDB слушает только `127.0.0.1`, Apache по умолчанию — только localhost; анонимные пользователи и тестовая база удаляются. Скрипт идемпотентен, поддерживает `--reset-passwords`; в конце печатает URL и путь к файлу с паролями. После реализации обновить README (оба), AGENTS и requirements.
 

@@ -22,7 +22,7 @@
 | `TODO.md` | блокнот: план, «Отвергнуто», ограничения | — |
 | `RELEASE.md` | заметки только к текущему релизу | — |
 
-`config/` содержит: `alacritty`, `bash`, `bspwm`, `btop`, `cava`, `copyq`, `dunst`, `easyeffects`, `environment.d`, `fastfetch`, `fish`, `foot`, `GIMP`, `gtk-3.0`, `gtk-4.0`, `mako`, `newt`, `nvim`, `picom`, `polybar`, `qt5ct`, `qt6ct`, `quickshell`, `rofi`, `swappy`, `sway`, `swaylock`, `sxhkd`, `waybar`, `wofi`, `xdg-desktop-portal`.
+`config/` содержит: `alacritty`, `bash`, `bspwm`, `btop`, `cava`, `copyq` (только тема), `dunst`, `easyeffects`, `fastfetch`, `fish`, `foot`, `gtk-3.0`, `gtk-4.0` (только `settings.ini`), `mako`, `newt`, `nvim`, `picom`, `polybar`, `rofi`, `swappy`, `sway`, `swaylock`, `sxhkd`, `waybar`, `wofi`, `xdg-desktop-portal`.
 
 ## Что где менять
 
@@ -35,7 +35,7 @@
 | Лаунчер и меню X11 | `config/rofi/config.rasi`, `local/bin/{battery,powermenu,wifi,power-profile,dunst-history}` |
 | Лаунчер и меню Wayland | `config/wofi`, `local/bin/{wofi-clipboard,wifi,battery,powermenu}`; `config/rofi` — запасной (BSPWM) |
 | Уведомления | `config/dunst/dunstrc` (X11), `config/mako/config` (Sway) |
-| Тема GTK / Qt | `config/gtk-3.0`, `config/gtk-4.0`, `config/qt5ct`, `config/qt6ct`, `config/environment.d/90-qt.conf` |
+| Настройки GTK | `config/gtk-3.0/settings.ini`, `config/gtk-4.0/settings.ini`: Adwaita-dark, шрифт, иконки, курсор |
 | Терминалы | `config/foot/foot.ini` (Sway, по умолчанию); `config/alacritty/alacritty.toml` (BSPWM и запасной) |
 | Редакторы | `config/nvim/`, `home/vimrc` |
 | Пакеты | `requirements/apt.txt` (база X11), `sway.txt` (Sway, поверх базы), `apt-system.txt` (системное), `software.txt` (опциональное) |
@@ -64,14 +64,13 @@
 
 | Что | Правило |
 |---|---|
-| `config/gtk-3.0/gtk.css`, `config/gtk-4.0/gtk.css`, `config/qt5ct`, `config/qt6ct` | заморожено: править только при поломке после обновления Debian/GNOME, не «для красоты» |
+| `config/gtk-3.0/settings.ini`, `config/gtk-4.0/settings.ini` | заморожено: четыре ключа, своего CSS и палитр Qt нет |
 | `config/polybar/config.ini` | не наращивать модулями: 16 модулей на одну панель уже много; `pill-*` и `debian-logo` — декор, не функция |
 | `config/picom/picom.conf` | база (radius 15, тени, fading) — да; пер-апп анимации Dunst/Telegram/Firefox — первый кандидат на упрощение |
 | `config/rofi`, `config/wofi`, `config/dunst`, `config/mako`, `config/foot`, `config/alacritty`, `config/newt`, `config/swappy`, `config/swaylock` | не трогать без причины: дешёвые статические конфиги с устойчивым контрактом |
-| `config/cava` | используется не на всех машинах; конфиг держать. Шейдеры в конфиге не подключены — проверять на машине, где cava реально запускается |
-| `config/quickshell` | закрытый эксперимент (Quickshell против waybar/wofi на Sway); отдельные утилиты выиграли — архив, не подключён, не удалять |
-| `config/GIMP`, `config/copyq`, `local/share/mc`, `themes/telegram` | заморожено; у GIMP в git только тема (2,2 КБ), runtime-состояние не трекается |
-| палитра в 25 файлах | смена акцента = 25 правок; генератор отвергнут, дублирование принято осознанно |
+| `config/cava` | используется не на всех машинах; конфиг держать. Шейдеры не подключены и из git убраны |
+| `config/btop`, `config/copyq` (тема), `local/share/mc`, `themes/telegram`, `config/newt` | заморожено: дешёвые статические темы и данные вне Sway-UI |
+| палитра в двух десятках файлов | смена акцента = правки в 15 компонентах; генератор отвергнут, дублирование принято осознанно |
 
 Два оконника (BSPWM + Sway) — вынужденная необходимость, а не переусложнение: дублирование UI-стека — цена переезда.
 
@@ -79,7 +78,7 @@
 
 | Что | Как |
 |---|---|
-| Симлинки, команды из `sxhkdrc`, `bash -n`, картинки README | `rice-check` (код возврата 0/1) |
+| Команды из конфигов | глазами по `sxhkdrc`/`sway/config` после правки (автопроверки больше нет) |
 | Синтаксис любого скрипта | `bash -n <файл>` |
 | Конфиг Sway | `sway -C -c config/sway/config` |
 | Mako | `timeout 3 dbus-run-session -- mako --config config/mako/config` (пусто = ok) |
@@ -101,7 +100,7 @@
 | Mako | `pkill -HUP -x mako` |
 | Neovim | следующий запуск (или `:source %` для текущего файла) |
 | Vim | `:source ~/.vimrc` |
-| GTK / Qt | перезапуск приложения (Qt: `qt5ct` / `qt6ct`) |
+| GTK / Qt | перезапуск приложения (палитр нет, Qt следует за GTK) |
 | Полный перезапуск BSPWM-сессии | `session-restart` / `Super + Alt + Shift + R` |
 
 Picom выбирает профиль по `powerprofilesctl get`: `power-saver` → `picom-eco.conf`, иначе → `picom.conf`.
@@ -164,7 +163,7 @@ Picom выбирает профиль по `powerprofilesctl get`: `power-saver`
 - Лаунчер Sway — `wofi`; `config/rofi` остаётся в BSPWM и как запасной. `config/wofi/config` + `style.css` оформлены 1:1 с rofi: фон `#1a1b26`, поле и рамка `#24283b`, радиус 5 (как у панелей), поля и строк 8, выбранная строка — акцент. Окно 648×419 (36em × 8 строк) по центру, `no_actions=true`, `layer=overlay`.
 - Wofi `width`/`height` — это содержимое без border 4 px. Launcher — 644×415; меню: wifi/battery 428, powermenu 302, clipboard 788, cheatsheet 1112×644. Высота меню — `79 + 42*строк` (поле ввода + отступы + строка), border +4; скрипты считают её сами, `--lines` не используется.
 - `dynamic_lines=false` — окно не сжимается при поиске. Поиск как `rofi -dmenu -i`: `matching=contains`, `insensitive=true`, `sort_order=default`, `filter_rate=40`; `fuzzy` пересортировывал список — не возвращать.
-- Видимый фон рисует **`#outer-box`**, но у toplevel-окна GTK есть свой `.background` (#1a1b26): из-за скругления он просвечивает в углах. В `gtk.css` добавлено `#window { background-color: transparent; }` (wofi называет окно `window`), поэтому углы прозрачные. CSS wofi — APPLICATION (600), `gtk.css` — USER (800), поэтому фон и отсутствие focus-ring у поля задаёт правило `#outer-box #input` в `gtk.css`; в `style.css` — фолбэк. Padding окна вынесен в margin детей: иначе wofi центрует по width/height, а рисует на 30 px больше, и окно уезжает вправо-вниз.
+- Видимый фон рисует **`#outer-box`**. Своего `gtk.css` в проекте больше нет, поэтому два правила, которые он делал, живут в `style.css`: `window { background-color: transparent; }` (иначе Adwaita заливает toplevel серым `#262626` и в скруглённых углах `#outer-box` видны прямоугольные уголки) и гашение синего focus-ring у `#input`. Padding окна вынесен в margin детей: иначе wofi центрует по width/height, а рисует на 30 px больше, и окно уезжает вправо-вниз.
 - `padding-left: 44px` у строки и `margin-left: -33px` у `#img` повторяют место под иконку, которое rofi резервирует даже без неё. Prompt в wofi — это placeholder (приглушённый) плюс иконка поиска; в rofi — акцентный label. В GTK3 placeholder отдельно не красится.
 - Меню команд — `--dmenu --cache-file /dev/null` (иначе сортировка по частоте). `--show window` под Sway не работает (нет `wlr-foreign-toplevel-management`).
 - `allow_markup` глобально выключен: иначе меню с текстом `<...>` (clipboard) ругается Pango. `sway-cheatsheet {rofi|wofi}` включает разметку сам (`-markup-rows` / `--allow-markup`) и использует скрытые теги — не вырезать; по умолчанию `wofi`, `rofi` — запасной, те же теги и поиск.
@@ -177,26 +176,20 @@ Picom выбирает профиль по `powerprofilesctl get`: `power-saver`
 - Swaylock: `config/swaylock/config` читается сам, вызовы — `swaylock -f`. Цвета пишутся **без `#`** (строка с решёткой = комментарий, inline-комментариев нет). Обои — те же, что у `sway-display`, по именам выходов.
 - Foot: `config/foot/foot.ini` — **терминал Sway по умолчанию**, `JetBrainsMono Nerd Font:size=10`, `pad=0x0`, без прозрачности. Alacritty (`config/alacritty`) остаётся для BSPWM и как запасной: foot не умеет X11.
 
-## Темы: GTK, Qt, Flatpak
+## GTK, Qt, Flatpak
 
-- GTK и Qt конфиги переключаются целиком: `theme on` принудительно линкует `~/.config/{gtk-3.0,gtk-4.0,qt5ct,qt6ct}` на каталоги репозитория (реальные каталоги/файлы уходят в `~/.dotfiles-backup-*`), `theme off` убирает ссылки и ставит `gtk-theme=Adwaita` — сток (нужен для GNOME: там пользовательский GTK-CSS не применяется и приложения красятся Adwaita; в Sway/BSPWM тема остаётся включённой), `theme status`. Плюс `theme on/off` линкует/убирает `~/.config/environment.d/90-qt.conf` (`QT_QPA_PLATFORMTHEME=qt6ct`) — без него Qt в GNOME уходит в gtk3 и палитры qt5ct/qt6ct не применяются. `link.sh` при установке линкует всё; `theme on` — принудительный возврат темы. `theme on/off` также включает/выключает Flatpak-override'ы: доступ к `gtk-3.0`, `gtk-4.0`, `qt5ct`, `qt6ct`, `xdg-data/themes` и `QT_QPA_PLATFORMTHEME=qt5ct` (как в `link.sh`). Применение — перезапуск приложений/сессия (environment.d читается при входе).
-- **Почему CSS-оверрайды, а не своя GTK-тема.** `@define-color` меняет только именованные цвета, а большую часть цветов Adwaita прописывает жёстко в селекторах — без прямых правил Thunar, диалоги и прочий GTK3-софт остаются серыми. Полноценная тема (Adwaita SCSS → `sassc` → `~/.themes`) закрыла бы GTK3, но не решает главного: libadwaita (GTK4) игнорирует `gtk-theme` и читает только `~/.config/gtk-4.0/gtk.css`; при этом райс должен работать и под Sway/BSPWM, где нет GNOME и xsettings. Один оверлей на оба тулкита + одна палитра проще, чем тема плюс отдельный CSS. Поэтому объём правил в `gtk-3.0.css` — не случайность, а цена перекраски Adwaita без собственной темы.
-- `config/gtk-3.0/gtk.css` — полный CSS поверх `Adwaita-dark` (`@define-color` + прямые селекторы). `config/gtk-4.0/gtk.css` — переменные libadwaita (`:root`) и слой `@define-color`; прямые селекторы точечно там, где libadwaita считает цвет сам (например, hover в `popover.menu modelbutton` через `color-mix(currentColor …)`).
+- **Ветка 2.0: GTK и Qt не кастомизируются.** Остались только `config/gtk-3.0/settings.ini` и `config/gtk-4.0/settings.ini`: `Adwaita-dark`, `JetBrainsMono Nerd Font 10`, `Papirus-Dark`, курсор Bibata. CSS-оверлеев, палитр `qt5ct`/`qt6ct`, `environment.d/90-qt.conf` и команды `theme on|off` нет.
+- **Тёмная тема везде** держится на `link.sh`: он выставляет в gsettings `gtk-theme=Adwaita-dark`, `color-scheme=prefer-dark` и курсор. Без `color-scheme` libadwaita (GTK4) рисует светлые приложения, потому что `gtk-theme-name` он игнорирует; `gtk-application-prefer-dark-theme` — ключ GTK3 и в `gtk-4.0/settings.ini` ничего не делает.
+- **Qt** следует за GTK: `QT_QPA_PLATFORMTHEME=gtk3` выставляют `sway-session`, `xinitrc` и `xprofile`. Плагины `qt5-gtk-platformtheme`/`qt6-gtk-platformtheme` читают Adwaita-dark и шрифт из GTK. Своих палитр нет; без переменной под Sway Qt рисует светлую Fusion.
 - `Papirus-Dark` — светлые символы для тёмного фона; на светлой теме нужен `Papirus`.
-- Курсор берётся из gsettings (`cursor-theme`/`cursor-size`), не из `settings.ini`; `link.sh` ставит `Bibata-Modern-Ice` 24. Без этого GTK-приложения рисуют Adwaita-курсор, пока Sway/XWayland показывают Bibata.
-- GTK3: Adwaita рисует `background-image`/`box-shadow` в hover/active/checked/disabled/backdrop — в user CSS сбрасывать явно. Infobar — `infobar > revealer > box`, toolbar/searchbar — `searchbar > revealer > box`. Rubberband — отдельные правила `.rubberband`. Строки списков — и `row:selected`, не только `row.activatable:selected`.
-- Qt: `config/qt5ct/colors/tokyo-night.conf` и `qt6ct/...` — 21 роль `QPalette` в порядке enum, цвет `#AARRGGBB`. `style=Fusion`, `custom_palette=true`. Применение — `qt5ct`/`qt6ct` или перезапуск приложения. Это фолбэк: в Sway/BSPWM платформенная тема — `kde` (палитра, стиль и иконки из `kdeglobals`), потому что KF6-приложения (Dolphin, Okular, Ark) палитру qt6ct игнорируют и рисуют серые виджеты Breeze. `sway-session`/`xinitrc`/`xprofile` выбирают `kde`, если установлен `plasma-integration`, иначе `qt6ct`. В Plasma цвет задаёт схема KDE, а не qt5ct/qt6ct.
-- Qt в GNOME: `config/environment.d/90-qt.conf` задаёт `QT_QPA_PLATFORMTHEME=qt6ct` (GDM не читает `~/.xprofile`). В Debian плагин `libqt5ct.so` регистрирует оба ключа `("qt5ct", "qt6ct")`, поэтому `qt6ct` покрывает и Qt5, и Qt6 — VLC и прочий Qt5 красятся палитрой qt5ct. Цена: Qt перестаёт следовать шрифту и теме GNOME (qt5ct/qt6ct задают свои). `theme off` убирает файл, и Qt возвращается к gtk3/Adwaita; изменения — после повторного входа. Plasma сбрасывает переменную в `/etc/xdg/plasma-workspace/env/10-plasma-clean-env.sh` (ставит `kde-migrate`), иначе `kde`-тема не подхватится.
-- Рамка окна Qt-приложений на Wayland: её рисует сам Qt. `QT_QPA_PLATFORMTHEME` задают `environment.d` (GNOME) и сессионные скрипты `sway-session`/`xinitrc`/`xprofile` (Sway/BSPWM, `kde` или `qt6ct`). Если понадобится рамка Adwaita, `QT_WAYLAND_DECORATION=adwaita` можно добавить в сессионный скрипт.
-- GNOME Shell: пользовательской темы нет. Стоковый Shell в GNOME 48 всегда тёмный: Style (`default`/`prefer-dark`) меняет только приложения, а светлый вариант Shell включается лишь `color-scheme=prefer-light` (UI его не выставляет). Полный вариант сохранён в ветке `themes-full`.
-- VLC — Qt5, и у него есть **своя** тёмная палитра (`qt-dark-palette` в `~/.config/vlc/vlcrc`), которая перебивает системную: в KDE с Tokyo Night VLC остаётся «своим» тёмным. Выключить: Инструменты → Настройки → Интерфейс → «Use dark palette». `QtStyle=qt5ct-style` в `~/.config/vlc/vlc-qt-interface.conf` можно оставить. В Plasma палитру даёт `plasma5-integration`, в Sway/BSPWM — платформенная тема `kde`, в GNOME — `qt6ct` из `environment.d` (плагин Qt5 принимает этот ключ и читает палитру qt5ct).
-- Flatpak: `link.sh` при наличии Flatpak выдаёт read-only доступ к `gtk-3.0`, `gtk-4.0`, `qt5ct`, `qt6ct`, `xdg-data/themes` и `QT_QPA_PLATFORMTHEME=qt5ct`. После повторного `link.sh` Flatpak-приложения нужно перезапустить.
+- Курсор берётся из gsettings (`cursor-theme`/`cursor-size`), а не только из `settings.ini`; `link.sh` ставит `Bibata-Modern-Ice` 24.
+- GNOME Shell: пользовательской темы нет. Стоковый Shell в GNOME 48 всегда тёмный: Style (`default`/`prefer-dark`) меняет только приложения, а светлый Shell включается лишь `color-scheme=prefer-light`.
+- VLC — Qt5, и у него есть **своя** тёмная палитра (`qt-dark-palette` в `~/.config/vlc/vlcrc`); выключить: Инструменты → Настройки → Интерфейс → «Use dark palette».
+- Flatpak: `link.sh` даёт read-only доступ к `gtk-3.0` и `gtk-4.0` (песочнице нужен `settings.ini`) и выставляет `QT_QPA_PLATFORMTHEME=gtk3`; override'ы на `qt5ct`, `qt6ct` и `xdg-data/themes` снимаются там же.
 
 ## Терминал и шелл
 
 - Alacritty: `config/alacritty/alacritty.toml`, `JetBrainsMono Nerd Font 10`, `opacity = 1` (прозрачность отвергнута), `live_config_reload = true`.
-- GNOME Terminal: профили хранятся в dconf, файла для линковки нет. Палитру применяет `local/bin/gnome-terminal-palette` — фон `#1a1b26`, текст `#c0caf5`, те же 16 цветов ANSI, что в Alacritty/Foot, курсор и выделение. `--reset` возвращает цвета темы GNOME. Новые окна подхватывают сразу, открытые — после перезапуска.
-- Ptyxis (терминал GNOME в Debian 13): `local/share/org.gnome.Ptyxis/palettes/tokyo-night.palette`, `link.sh` линкует его в `~/.local/share/org.gnome.Ptyxis/palettes/`. Палитра выбирается в Preferences → Palette (или `default-palette-id` в профиле). Формат — INI `[Palette]`, те же 16 цветов ANSI.
 - Bash-промпт: `home/bashrc` только выбирает файл из `config/bash/themes/` по `BASH_PROMPT` (по умолчанию `tokyo-night`; есть `tokyo-night-minimal` и `empty`). Нет файла — стоковый `PS1`. Применение — `exec bash` или `source ~/.bashrc`.
 - Fish/Tide: `config/fish/config.fish`; Tide ставится `install.sh`. Сгенерированное в git не коммитить.
 - Алиасы без лаунчера — в `home/bashrc` и `config/fish/config.fish`: `net` (nmtui), `wifi-list`, `wifi-connect[-ask]`, `wifi-on/off`, `bt[-on/-off]`, `pp`/`pp-set bal|eco|perf`, `rh` (`rice-help`).
@@ -215,10 +208,9 @@ Picom выбирает профиль по `powerprofilesctl get`: `power-saver`
 
 ## Приложения
 
-- GIMP: `config/GIMP/3.0/themes/TokyoNight/`, переключение в Preferences → Interface → Theme.
-- CopyQ: трекаются `copyq/themes/tokyo-night.ini`, `copyq.conf`, `copyq-commands.ini`, остальное игнорируется. Автозапуск в `bspwmrc`.
+- CopyQ: в git только тема `copyq/themes/tokyo-night.ini`; конфиг, команды и история — локальные (под `/config/copyq/*` в `.gitignore`). Автозапуск в `bspwmrc`.
 - EasyEffects: пресеты `config/easyeffects/output/*.json`, автозапуск в `bspwmrc` при наличии бинарника.
-- Cava: `config/cava/config` (60 fps, mono, градиент Tokyo Night), перезапуск. Запускается не на всех машинах; шейдеры из `config/cava/shaders` в конфиге не подключены.
+- Cava: `config/cava/config` (60 fps, mono, градиент Tokyo Night), перезапуск. Запускается не на всех машинах; шейдеры не подключены и из git убраны (`/config/cava/shaders/` в `.gitignore`).
 - Btop: `config/btop/btop.conf` + `themes/tokyo-night.theme`, тема по имени. btop перезаписывает конфиг при выходе — правки через `F2` или в репозитории.
 - Fastfetch: `config/fastfetch/graphical.jsonc` (X11) и `tty.jsonc` (консоль), выбор по `$TERM` в `config.fish`.
 - Midnight Commander: скины `local/share/mc/skins/*.ini`, формат INI, цвета `fg;bg`.
@@ -256,7 +248,7 @@ Picom выбирает профиль по `powerprofilesctl get`: `power-saver`
 ## Устаревшее и служебное
 
 - `wallpaper.sh` удалён: обои — статичные `feh`/`output bg`.
-- `config/quickshell` — QML-исходники закрытого эксперимента на Sway: сравнивали Quickshell с waybar/wofi/скриптами, выиграли отдельные утилиты (переносимость). Оставлены как архив, не подключены и без просьбы не удаляются.
+- `config/quickshell` — удалён в 2.0: эксперимент закрыт, отдельные утилиты выиграли, отдачи не было.
 - `TODO.md` — рабочий блокнот, не документация релиза. `AGENTS.md` — внутренняя инструкция (эта карта), не публикуется; публичное — README.
 
 ## Релизы
