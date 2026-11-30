@@ -1,0 +1,87 @@
+#!/bin/bash
+# ==========================================================
+# sys-check — целостность пакетов и упавшие юниты systemd
+# ==========================================================
+# Три проверки в одном отчёте:
+#   dpkg -V             — файлы пакетов на месте и не подменены
+#   debsums -c          — несовпадающие контрольные суммы (если установлен)
+#   systemctl --failed  — упавшие системные юниты
+#
+# Использование:
+#   sys-check                 отчёт в stdout
+#   sys-check --log FILE      дописать отчёт в FILE
+#
+# «??5?????? c …» — изменённый conffile, это норма (NetworkManager.conf,
+# профиль apparmor). «missing» — файл пакета пропал: переустановить пакет
+# или, если он в состоянии rc, сделать dpkg --purge.
+# Код возврата 1, если есть missing, расхождения debsums или упавшие юниты.
+# ==========================================================
+
+set -u
+
+log=""
+while (($#)); do
+    case $1 in
+        --log) log=${2:?--log требует путь}; shift 2 ;;
+        -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+        *) echo "sys-check: неизвестный аргумент: $1" >&2; exit 2 ;;
+    esac
+done
+
+as_root() {
+    if [ "$(id -u)" -eq 0 ]; then
+        "$@"
+    else
+        sudo "$@"
+    fi
+}
+
+out=$(mktemp) || exit 1
+trap 'rm -f "$out"' EXIT
+status=0
+
+{
+    echo "=== dpkg -V (файлы пакетов) ==="
+    dpkg_v=$(as_root dpkg -V 2>&1) || true
+    if [ -n "$dpkg_v" ]; then
+        printf '%s\n' "$dpkg_v"
+    else
+        echo "всё на месте"
+    fi
+
+    echo
+    echo "=== debsums -c (контрольные суммы) ==="
+    debsums_v=""
+    if command -v debsums >/dev/null 2>&1; then
+        debsums_v=$(as_root debsums -c 2>&1) || true
+        if [ -n "$debsums_v" ]; then
+            printf '%s\n' "$debsums_v"
+        else
+            echo "расхождений нет"
+        fi
+    else
+        echo "debsums не установлен: sudo apt install debsums"
+    fi
+
+    echo
+    echo "=== systemctl --failed ==="
+    failed=$(systemctl --failed --no-legend --plain 2>/dev/null || true)
+    if [ -n "$failed" ]; then
+        printf '%s\n' "$failed"
+    else
+        echo "упавших юнитов нет"
+    fi
+} > "$out" 2>&1
+
+if [ -n "${dpkg_v:-}" ] && printf '%s\n' "$dpkg_v" | grep -qE '^(missing|obsolete)'; then
+    status=1
+fi
+[ -n "${debsums_v:-}" ] && status=1
+[ -n "${failed:-}" ] && status=1
+
+if [ -n "$log" ]; then
+    { echo "sys-check $(date '+%F %T')"; cat "$out"; echo; } >> "$log"
+fi
+
+cat "$out"
+exit "$status"
