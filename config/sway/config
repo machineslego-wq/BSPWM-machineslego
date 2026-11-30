@@ -53,6 +53,10 @@ smart_borders on
 # unfocused почти чёрный (сливается с фоном), urgent — красный (единственный
 # цветной, чтобы аварийное окно было видно). В режиме pixel рамку вокруг окна
 # рисует child_border, поэтому он продублирован в каждой строке.
+# Пять значений позиционные: border, background, text, indicator, child_border.
+# В режиме pixel заголовков нет, поэтому рисуется только child_border; остальные
+# четыре нужны заполнителями — пропустить середину и задать один child_border
+# нельзя, он останется стоковым синим.
 client.focused          #ffffff #000000 #ffffff #ffffff #ffffff
 client.focused_inactive #4d4d4d #000000 #b3b3b3 #4d4d4d #4d4d4d
 client.unfocused        #1f1f1f #000000 #b3b3b3 #1f1f1f #1f1f1f

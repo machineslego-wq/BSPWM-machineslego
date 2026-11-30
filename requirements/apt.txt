@@ -15,7 +15,6 @@ rofi
 dunst
 picom
 feh
-lxappearance
 papirus-icon-theme
 bibata-cursor-theme
 fonts-jetbrains-mono

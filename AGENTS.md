@@ -199,8 +199,6 @@ Picom выбирает профиль по `powerprofilesctl get`: `power-saver`
 ## Терминал и шелл
 
 - Alacritty: `config/alacritty/alacritty.toml`, `JetBrainsMono Nerd Font 10`, `opacity = 1` (прозрачность отвергнута), `live_config_reload = true`. Фон — чистый чёрный `#000000` (`colors.primary.background`), палитра ANSI осталась Tokyo Night; «текст на цвете» (курсор, vi-курсор, поиск, footer, выделение) тоже `#000000`, иначе на чёрном он сливается с фоном.
-- GNOME Terminal: профили хранятся в dconf, файла для линковки нет. Палитру применяет `local/bin/gnome-terminal-palette` — фон `#1a1b26`, текст `#c0caf5`, те же 16 цветов ANSI, что в Alacritty/Foot, курсор и выделение. `--reset` возвращает цвета темы GNOME. Новые окна подхватывают сразу, открытые — после перезапуска.
-- Ptyxis (терминал GNOME в Debian 13): `local/share/org.gnome.Ptyxis/palettes/tokyo-night.palette`, `link.sh` линкует его в `~/.local/share/org.gnome.Ptyxis/palettes/`. Палитра выбирается в Preferences → Palette (или `default-palette-id` в профиле). Формат — INI `[Palette]`, те же 16 цветов ANSI.
 - Bash-промпт: `home/bashrc` только выбирает файл из `config/bash/themes/` по `BASH_PROMPT` (по умолчанию `tokyo-night`; есть `tokyo-night-minimal` и `empty`). Нет файла — стоковый `PS1`. Применение — `exec bash` или `source ~/.bashrc`.
 - Fish/Tide: `config/fish/config.fish`; Tide ставится `install.sh`. Сгенерированное в git не коммитить.
 - Алиасы без лаунчера — в `home/bashrc` и `config/fish/config.fish`: `net` (nmtui), `wifi-list`, `wifi-connect[-ask]`, `wifi-on/off`, `bt[-on/-off]`, `pp`/`pp-set bal|eco|perf`, `rh` (`rice-help`).
@@ -222,7 +220,7 @@ Picom выбирает профиль по `powerprofilesctl get`: `power-saver`
 - GIMP: `config/GIMP/3.0/themes/TokyoNight/`, переключение в Preferences → Interface → Theme.
 - CopyQ: трекаются `copyq/themes/tokyo-night.ini`, `copyq.conf`, `copyq-commands.ini`, остальное игнорируется. Автозапуск в `bspwmrc`.
 - EasyEffects: пресеты `config/easyeffects/output/*.json`, автозапуск в `bspwmrc` при наличии бинарника.
-- Cava: `config/cava/config` (60 fps, mono, градиент Tokyo Night), перезапуск. Запускается не на всех машинах; шейдеры из `config/cava/shaders` в конфиге не подключены.
+- Cava: `config/cava/config` (60 fps, mono, градиент Tokyo Night), перезапуск. Запускается не на всех машинах.
 - Btop: `config/btop/btop.conf` + `themes/tokyo-night.theme`, тема по имени. btop перезаписывает конфиг при выходе — правки через `F2` или в репозитории.
 - Fastfetch: `config/fastfetch/graphical.jsonc` (X11) и `tty.jsonc` (консоль), выбор по `$TERM` в `config.fish`.
 - Midnight Commander: скины `local/share/mc/skins/*.ini`, формат INI, цвета `fg;bg`.

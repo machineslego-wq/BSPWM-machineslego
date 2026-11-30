@@ -45,7 +45,7 @@ Every line of code and every running process must justify its existence. This ru
 
 - **Native Modules First:** Polybar uses stock `internal/bspwm`, `internal/xwindow`, `internal/battery`, `internal/backlight`, `internal/network`, `internal/pulseaudio`, `internal/xkeyboard`, and `internal/date`. Zero background bash loops; the only exception is the Bluetooth status script — Polybar 3.7 has no `internal/bluetooth`.
 - **On-Demand Commands:** `wifi`, `powermenu`, `battery`, `bluetooth`, `unblock-bt`, `power-profile`, `screenshot`, `wpctl-volume`, `dunst-history`, `session-restart`, `cheatsheet-bspwm`, `rice-check`, and `rice-help` live in `~/.local/bin` (PATH); the Sway set (`sway-cheatsheet {wofi|rofi}`, `sway-display`, `sway-record`, `sway-screenshot`, `sway-session`, plus the wofi menu `wofi-clipboard`) lives there too; `wifi`, `battery` and `powermenu` take the menu backend as their argument (`wifi wofi`/`battery wofi`/`powermenu wofi` in Sway, `rofi` in BSPWM); window flags — in `config/sxhkd/scripts`. They run on a hotkey and exit immediately.
-- **Machine Utilities:** `start-llm` (Ollama + OpenWebUI), `start-comfy` (ComfyUI), `mount-nas` (NFS), `openrgb-i2c-fix`, `sddm-avatar`, `check-hardware`, `check-strawberry`. Docker commands are machine-specific; they check for the daemon and print usage when an argument is missing. The Apache helpers `vhost-add` / `vhost-remove` create and delete a virtual host (interactive, need `sudo`, write to `/etc/apache2` and `/etc/hosts`; `apache2` is not in `requirements/`).
+- **Machine Utilities:** `start-llm` (Ollama + OpenWebUI), `start-comfy` (ComfyUI), `mount-nas` (NFS), `openrgb-i2c-fix`, `sddm-avatar`, `check-hardware`. Docker commands are machine-specific; they check for the daemon and print usage when an argument is missing. The Apache helpers `vhost-add` / `vhost-remove` create and delete a virtual host (interactive, need `sudo`, write to `/etc/apache2` and `/etc/hosts`; `apache2` is not in `requirements/`).
 - **Hardware Autodetection:** `polybar/launch.sh` finds the battery (`POLYBAR_BAT`), AC adapter (`POLYBAR_AC`), and backlight device (`POLYBAR_BACKLIGHT`) in `/sys/class/…` — no hardcoded names.
 - **Wallpapers — `feh` only:** no picker script, no state file, no previews. Two static `feh` calls in `bspwmrc`: landscape on the main monitor, portrait on the rotated one. Change a wallpaper = edit one line.
 - **Screen locking:** `xss-lock` + `i3lock-fancy` — after 10 minutes idle, with DPMS monitor blanking and proper locking before sleep (`--transfer-sleep-lock`).
@@ -222,12 +222,6 @@ The wizard sets style, colors, and icons. `config.fish` already defines Tokyo Ni
 
 To switch for good, edit the `BASH_PROMPT=` line in `~/.bashrc`; to try it for one shell, run `BASH_PROMPT=tokyo-night-minimal bash`. If the file is missing, the stock `\u@\h:\w\$` stays.
 
-**GNOME Terminal.**
-Colors live in a dconf profile rather than a file, so the repo ships a command instead: `gnome-terminal-palette` (`~/.local/bin`) applies the Tokyo Night palette to the default profile — background, foreground, 16 ANSI colors, cursor and selection, matching Alacritty/Foot. `gnome-terminal-palette --reset` restores the GNOME theme colors. New windows pick it up immediately, open ones after a restart.
-
-**Ptyxis (GNOME terminal).**
-The palette is a file: `local/share/org.gnome.Ptyxis/palettes/tokyo-night.palette`, `link.sh` links it into `~/.local/share/org.gnome.Ptyxis/palettes/`. Pick Preferences → Palette → Tokyo Night in Ptyxis.
-
 **Wi-Fi.**
 The `wifi` command (`~/.local/bin`) takes the menu backend as its first argument: `wifi rofi` in BSPWM, `wifi wofi` in Sway; the password terminal is `foot` on Wayland and `alacritty` on X11. The adapter is chosen by `nmcli`, so there is no interface table; set `HOTSPOT_SSID` / `HOTSPOT_PASSWORD` at the top of the file.
 
@@ -303,7 +297,7 @@ A plugin-free fallback editor: `home/vimrc` → `~/.vimrc`. Syntax highlighting 
 - **GNOME Shell:** no user theme. The stock GNOME 48 shell is always dark: the Style toggle (`default`/`prefer-dark`) only changes apps; a light shell needs `color-scheme=prefer-light`, which the UI doesn't set.
 - **GIMP 3:** `config/GIMP/3.0/themes/TokyoNight/` is picked up as a user theme — enable it in GIMP: Preferences → Interface → Theme.
 - **CopyQ:** `tokyo-night.ini` theme plus a command menu (pin, tags). History and window geometry never reach git.
-- **Cava:** `config/cava/config` — a terminal spectrum. 60 fps for instant response, `noise_reduction = 40`: bars rise without delay and fall sharply but smoothly. One mono spectrum across the width — low frequencies on the left, high on the right; the gradient follows bar height — blue → cyan → purple → coral. Run `cava` (in Alacritty); the config is read at startup.
+- **Cava:** `config/cava/config` — a terminal spectrum. 60 fps for instant response, `noise_reduction = 20`: bars rise without delay and fall sharply but smoothly. One mono spectrum across the width — low frequencies on the left, high on the right; the gradient follows bar height — blue → cyan → purple → coral. Run `cava` (in Alacritty); the config is read at startup.
 - **Btop:** `config/btop/btop.conf` plus `config/btop/themes/tokyo-night.theme`. The theme uses the same palette as Polybar/Waybar: background `#1a1b26`, text `#c0caf5`, accent `#7aa2f7`, muted `#565f89`. CPU and process graphs run blue → purple → coral, temperature and disk meters green → yellow → red. `color_theme = "tokyo-night"` resolves to the user theme directory, so no system path is hardcoded. Run `btop`; the config is read at startup.
 - **EasyEffects:** presets in `config/easyeffects/output/*.json`. The service starts from `bspwmrc` if the binary exists; some effects may need `calf-plugins` from `requirements/software.txt`.
 - **Telegram:** themes live in `themes/telegram/` — dark `tokyo-night.*` (Tokyo Night with an orange accent) and light `tokyo-night-light.*` (Tokyo Night Day, blue accent). Each comes in two formats: `.tdesktop-palette` (Desktop) and `.attheme` (mobile/legacy). No automated install, to avoid breaking Flatpak paths:

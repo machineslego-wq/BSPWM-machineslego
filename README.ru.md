@@ -43,8 +43,8 @@
 ## ✨ Особенности
 
 - **Native Modules First:** Polybar использует стоковые `internal/bspwm`, `internal/xwindow`, `internal/battery`, `internal/backlight`, `internal/network`, `internal/pulseaudio`, `internal/xkeyboard` и `internal/date`. Ноль фоновых bash-циклов; исключение — скрипт статуса Bluetooth: в Polybar 3.7 нет `internal/bluetooth`.
-- **Команды по требованию:** `wifi`, `powermenu`, `battery`, `bluetooth`, `unblock-bt`, `power-profile`, `screenshot`, `wpctl-volume`, `dunst-history`, `session-restart`, `cheatsheet-bspwm`, `rice-check`, `theme` и `rice-help` лежат в `~/.local/bin` (PATH), там же набор Sway (обвязка `sway-cheatsheet {rofi|wofi}`, `sway-display`, `sway-record`, `sway-screenshot`, `sway-session`, меню на wofi — `wofi-clipboard`); `wifi`, `battery` и `powermenu` принимают бэкенд меню аргументом (`wifi wofi`/`battery wofi`/`powermenu wofi` в Sway, `rofi` — в BSPWM); флаги окон — в `config/sxhkd/scripts`. Запускаются по хоткею и сразу завершаются.
-- **Машинные утилиты:** `start-llm` (Ollama + OpenWebUI), `start-comfy` (ComfyUI), `mount-nas` (NFS), `openrgb-i2c-fix`, `sddm-avatar`, `check-hardware`, `check-strawberry`. Docker-команды машинно-специфичны: проверяют демон и печатают справку, если не хватает аргумента. Хелперы Apache — `vhost-add` / `vhost-remove`: создают и удаляют виртуальный хост (интерактивно, через `sudo`, правят `/etc/apache2` и `/etc/hosts`; `apache2` в `requirements/` не входит).
+- **Команды по требованию:** `wifi`, `powermenu`, `battery`, `bluetooth`, `unblock-bt`, `power-profile`, `screenshot`, `wpctl-volume`, `dunst-history`, `session-restart`, `cheatsheet-bspwm`, `rice-check` и `rice-help` лежат в `~/.local/bin` (PATH), там же набор Sway (обвязка `sway-cheatsheet {rofi|wofi}`, `sway-display`, `sway-record`, `sway-screenshot`, `sway-session`, меню на wofi — `wofi-clipboard`); `wifi`, `battery` и `powermenu` принимают бэкенд меню аргументом (`wifi wofi`/`battery wofi`/`powermenu wofi` в Sway, `rofi` — в BSPWM); флаги окон — в `config/sxhkd/scripts`. Запускаются по хоткею и сразу завершаются.
+- **Машинные утилиты:** `start-llm` (Ollama + OpenWebUI), `start-comfy` (ComfyUI), `mount-nas` (NFS), `openrgb-i2c-fix`, `sddm-avatar`, `check-hardware`. Docker-команды машинно-специфичны: проверяют демон и печатают справку, если не хватает аргумента. Хелперы Apache — `vhost-add` / `vhost-remove`: создают и удаляют виртуальный хост (интерактивно, через `sudo`, правят `/etc/apache2` и `/etc/hosts`; `apache2` в `requirements/` не входит).
 - **Автоопределение железа:** `polybar/launch.sh` сам находит батарею (`POLYBAR_BAT`), адаптер питания (`POLYBAR_AC`) и карту подсветки (`POLYBAR_BACKLIGHT`) в `/sys/class/…` — имена не захардкожены.
 - **Обои — только `feh`:** никакого скрипта-выборщика, state-файла и превью. Два статичных вызова `feh` в `bspwmrc`: landscape на основной монитор, portrait на повёрнутый. Сменить обои = поправить одну строку.
 - **Блокировка экрана:** `xss-lock` + `i3lock-fancy` — через 10 минут бездействия, с гашением монитора по DPMS и корректной блокировкой перед сном (`--transfer-sleep-lock`).
@@ -219,12 +219,6 @@ tide configure
 
 Сменить насовсем — поправить строку `BASH_PROMPT=` в `~/.bashrc`; примерить на один запуск — `BASH_PROMPT=tokyo-night-minimal bash`. Если файла нет, остаётся стоковый `\u@\h:\w\$`.
 
-**GNOME Terminal.**
-Цвета хранятся не в файле, а в профиле dconf, поэтому в репозитории лежит команда: `gnome-terminal-palette` (`~/.local/bin`) применяет палитру Tokyo Night к профилю по умолчанию — фон, текст, 16 цветов ANSI, курсор и выделение, как в Alacritty/Foot. `gnome-terminal-palette --reset` возвращает цвета темы GNOME. Новые окна подхватывают сразу, открытые — после перезапуска.
-
-**Ptyxis (терминал GNOME).**
-Палитра лежит файлом: `local/share/org.gnome.Ptyxis/palettes/tokyo-night.palette`, `link.sh` линкует её в `~/.local/share/org.gnome.Ptyxis/palettes/`. В Ptyxis выбери Preferences → Palette → Tokyo Night.
-
 **Wi-Fi.**
 Команда `wifi` (`~/.local/bin`) принимает бэкенд меню первым аргументом: `wifi rofi` в BSPWM, `wifi wofi` в Sway; терминал для пароля — `foot` в Wayland, `alacritty` в X11. Адаптер выбирает `nmcli`, таблицы интерфейсов нет; `HOTSPOT_SSID` / `HOTSPOT_PASSWORD` задаются в начале файла.
 
@@ -300,7 +294,7 @@ sudo systemctl kill -s HUP systemd-logind
 - **GNOME Shell:** пользовательской темы нет. Стоковый Shell в GNOME 48 всегда тёмный: Style (`default`/`prefer-dark`) меняет только приложения, а светлый Shell включается лишь `color-scheme=prefer-light` (UI его не выставляет).
 - **GIMP 3:** `config/GIMP/3.0/themes/TokyoNight/` подхватывается как пользовательская тема — включи её в GIMP: Preferences → Interface → Theme.
 - **CopyQ:** тема `tokyo-night.ini` + меню команд (закрепить, метки). История и геометрия окна в git не попадают.
-- **Cava:** `config/cava/config` — спектр в терминале. 60 fps для мгновенной реакции, `noise_reduction = 40`: подъём без задержки, спад резкий, но плавный. Один моно-спектр по всей ширине — низкие частоты слева, высокие справа; градиент по высоте столбика — синий → голубой → фиолетовый → коралловый. Запуск — `cava` (в Alacritty), конфиг читается при старте.
+- **Cava:** `config/cava/config` — спектр в терминале. 60 fps для мгновенной реакции, `noise_reduction = 20`: подъём без задержки, спад резкий, но плавный. Один моно-спектр по всей ширине — низкие частоты слева, высокие справа; градиент по высоте столбика — синий → голубой → фиолетовый → коралловый. Запуск — `cava` (в Alacritty), конфиг читается при старте.
 - **Btop:** `config/btop/btop.conf` + `config/btop/themes/tokyo-night.theme`. Тема на той же палитре, что Polybar/Waybar: фон `#1a1b26`, текст `#c0caf5`, акцент `#7aa2f7`, приглушённый `#565f89`. Графики CPU и процессов идут синий → фиолетовый → коралловый, температура и диски — зелёный → жёлтый → красный. `color_theme = "tokyo-night"` ищет тему в пользовательском каталоге, системный путь не захардкожен. Запуск — `btop`; конфиг читается при старте.
 - **EasyEffects:** пресеты в `config/easyeffects/output/*.json`. Сервис запускается из `bspwmrc`, если бинарник установлен; для эффектов может понадобиться `calf-plugins` из `requirements/software.txt`.
 - **Telegram:** темы лежат в `themes/telegram/` — тёмная `tokyo-night.*` (Tokyo Night с оранжевым акцентом) и светлая `tokyo-night-light.*` (Tokyo Night Day, синий акцент). Каждая в двух форматах: `.tdesktop-palette` (Desktop) и `.attheme` (мобильная/legacy). Автоустановки нет, чтобы не ломать пути Flatpak:

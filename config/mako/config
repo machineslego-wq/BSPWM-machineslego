@@ -71,20 +71,12 @@ on-button-middle=invoke-default-action
 on-button-right=dismiss-all
 
 # --- Уровни важности ---
-# low и normal одинаковые; critical — инверсия (белый фон, чёрный текст,
-# чёрная рамка): в ч/б это единственный способ выделить без цвета и при
-# этом сохранить контраст рамки с фоном. Таймауты как в Dunst.
+# normal совпадает с базой, поэтому отдельной секции нет. low отличается
+# только таймаутом. critical — инверсия (белый фон, чёрный текст, чёрная
+# рамка): в ч/б это единственный способ выделить без цвета и при этом
+# сохранить контраст рамки с фоном. Таймауты как в Dunst.
 [urgency=low]
-background-color=#000000
-text-color=#ffffff
-border-color=#ffffff
 default-timeout=5000
-
-[urgency=normal]
-background-color=#000000
-text-color=#ffffff
-border-color=#ffffff
-default-timeout=8000
 
 [urgency=critical]
 background-color=#ffffff
