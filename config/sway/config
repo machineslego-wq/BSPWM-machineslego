@@ -49,18 +49,17 @@ smart_gaps off
 # занимает весь экран без обводки.
 smart_borders on
 
-# Рамки — нейтральная гамма, как панель: focused белый, inactive тёмно-серый,
-# unfocused почти чёрный (сливается с фоном), urgent — красный (единственный
-# цветной, чтобы аварийное окно было видно). В режиме pixel рамку вокруг окна
-# рисует child_border, поэтому он продублирован в каждой строке.
+# Рамки — цвета bspwm: focused #6b8dd6, остальные #1a1b26 (фон Tokyo Night,
+# сливается с окном и панелью). В режиме pixel рамку вокруг окна рисует
+# child_border, поэтому он продублирован в каждой строке.
 # Пять значений позиционные: border, background, text, indicator, child_border.
 # В режиме pixel заголовков нет, поэтому рисуется только child_border; остальные
 # четыре нужны заполнителями — пропустить середину и задать один child_border
 # нельзя, он останется стоковым синим.
-client.focused          #ffffff #000000 #ffffff #ffffff #ffffff
-client.focused_inactive #4d4d4d #000000 #b3b3b3 #4d4d4d #4d4d4d
-client.unfocused        #1f1f1f #000000 #b3b3b3 #1f1f1f #1f1f1f
-client.urgent           #f7768e #000000 #ffffff #f7768e #f7768e
+client.focused          #6b8dd6 #1f2335 #c0caf5 #6b8dd6 #6b8dd6
+client.focused_inactive #1a1b26 #1f2335 #a9b1d6 #1a1b26 #1a1b26
+client.unfocused        #1a1b26 #1a1b26 #a9b1d6 #1a1b26 #1a1b26
+client.urgent           #e0af68 #e0af68 #1a1b26 #e0af68 #e0af68
 
 # Фокус не прыгает за мышью (focus_follows_pointer false в bspwm).
 focus_follows_mouse no

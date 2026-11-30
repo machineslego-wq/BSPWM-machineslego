@@ -1,50 +1,49 @@
 /* ==========================================================
-   wofi — чёрно-белый стиль, как панель waybar
+   wofi — стиль 1:1 с rofi (config/rofi/config.rasi)
    ==========================================================
-   Размеры оставлены прежними (те же отступы и шрифт, что были
-   1:1 с rofi), изменены только цвета и скругления:
-     window        radius 15, рамка rgba(255,255,255,0.10)
+   Значения взяты из rofi, скругления — 5 px как у панелей:
+     window        radius 5, border 2 bg-alt
      mainbox       padding 13
-     inputbar      padding 11x13, radius 15, поверхность 8% белого
+     inputbar      padding 11x13, radius 5, bg-alt
      listview      отступ сверху 11
-     element       padding 9x11, radius 15
-     selected      rgba(255,255,255,0.16) — как @hover-item в waybar
+     element       padding 9x11, radius 5
+     selected      bg accent, текст bg
      icon          1.2em (22 px), зазор 10 px
 
-   Наведение и выделение — полупрозрачный белый поверх чёрного,
-   поэтому строка «подсвечивается», а не заливается цветом.
-   `#outer-box` с radius 15 должен совпадать с радиусом окна,
-   иначе в углах виден фон окна (Adwaita): GTK-оверлея в проекте
-   больше нет, кастомизация GTK/Qt убрана в ветке core.
+   ВАЖНО: свой CSS wofi ставит с приоритетом APPLICATION (600),
+   то есть слабее пользовательского GTK-CSS. В ветке core своего
+   gtk.css больше нет, поэтому два правила, которые раньше жили
+   там, перенесены сюда: фон toplevel-окна прозрачный (иначе
+   квадратный фон окна просвечивает в скруглённых углах
+   #outer-box) и гашение синего focus-ring Adwaita у поля ввода.
    ========================================================== */
 
-@define-color bg       #000000;
-@define-color fg       #ffffff;
-@define-color dim      #7a7a7a;
-@define-color surface  rgba(255, 255, 255, 0.08);
-@define-color selected rgba(255, 255, 255, 0.16);
-@define-color border   rgba(255, 255, 255, 0.10);
+@define-color bg       #1a1b26;
+@define-color bg-alt   #24283b;
+@define-color primary  #7aa2f7;
+@define-color fg       #c0caf5;
 
 * {
     font-family: "JetBrainsMono Nerd Font";
     font-size: 14px;
 }
 
-/* Прозрачное окно: иначе в скруглённых углах #outer-box виден серый
-   фон toplevel-окна (Adwaita) — прямоугольные «уголки». */
+/* Прозрачное окно: у toplevel-окна GTK есть свой фон (Adwaita,
+   серый #262626), и в скруглённых углах #outer-box он просвечивает.
+   wofi называет окно `window`, поэтому его видно в CSS. */
 window {
     background-color: transparent;
 }
 
-/* Окно: фон, рамка и скругление 15 px, как пилюли waybar.
+/* Окно: фон, рамка и скругление 5 px, как у waybar/mako.
    padding вынесен в margin детей (#input/#inner-box): иначе
    wofi считает центр по width/height, а рисует на 30 px больше,
    и окно уезжает вправо-вниз. С border 2 смещение — 2 px. */
 #outer-box {
     margin: 0;
     padding: 0;
-    border: 2px solid @border;
-    border-radius: 15px;
+    border: 2px solid @bg-alt;
+    border-radius: 5px;
     background-color: @bg;
     color: @fg;
 }
@@ -58,23 +57,24 @@ window {
     padding: 10px 13px;
     min-height: 0;
     border: none;
-    border-radius: 15px;
-    background-color: @surface;
+    border-radius: 5px;
+    background-color: @bg-alt;
     color: @fg;
-    caret-color: @fg;
+    caret-color: @primary;
 }
 
-/* Adwaita рисует у сфокусированного поля синее кольцо (акцент темы),
-   а в ч/б стиле его быть не должно: гасим border и box-shadow. */
+#input image {
+    color: @primary;
+}
+
+/* Adwaita рисует у сфокусированного поля синее кольцо (цвет
+   акцента темы), а в стиле rofi его нет: фон уже @bg-alt, рамки
+   не нужно. */
 #input:focus,
 #input:focus-within {
     border-color: transparent;
     box-shadow: none;
     outline: none;
-}
-
-#input image {
-    color: @dim;
 }
 
 #inner-box {
@@ -99,14 +99,12 @@ window {
 #entry {
     margin: 0 5px 4px 5px;
     padding: 9px 9px 9px 44px;
-    border-radius: 15px;
+    border-radius: 5px;
     background-color: transparent;
 }
 
-/* Строки wofi не получают :hover (это не кнопки, prelight на них
-   не ставится), поэтому единственная подсветка — выбранная строка. */
 #entry:selected {
-    background-color: @selected;
+    background-color: @primary;
     outline: none;
 }
 
@@ -117,7 +115,7 @@ window {
 }
 
 #text:selected {
-    color: @fg;
+    color: @bg;
 }
 
 #img {

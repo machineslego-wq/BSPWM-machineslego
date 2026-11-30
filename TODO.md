@@ -136,7 +136,8 @@
 
 ### ✅ Сделано
 
-- [x] **Удалены `gnome-terminal-palette`, `kde-migrate` и `docs/kde-migrate.md`.** Палитра GNOME Terminal живёт в dconf и нужна только в GNOME-сессии, а с ч/б Sway-UI не связана; миграция GNOME → KDE скриптом больше не нужна. Убраны файлы, симлинки и абзацы в README (оба) и AGENTS. Уже применённые цвета остаются в профиле GNOME Terminal — скрипт их не откатывает.
+- [x] **Ч/б UI Sway отменён — палитра Tokyo Night вернулась из `main`.** Универсальная монохромная гамма себя не оправдала: конфиги, которые легко красятся, читаются лучше в цвете. `config/waybar` (`style.css` + `config.jsonc`), `config/wofi/style.css`, `config/mako/config`, `config/foot/foot.ini`, `config/alacritty/alacritty.toml` и блок `client.*` в `config/sway/config` возвращены к версиям из `main`: островки waybar, логотип Debian, синий текущий стол, радиусы 5 px, синяя рамка уведомлений, фон `#1a1b26` в терминалах, рамка `#6b8dd6`. Перенесено из `core`: правила `window { background-color: transparent }` и гашение focus-ring в `wofi/style.css` (раньше их давал удалённый `gtk.css`), комментарий про позиционные поля `client.*`; GTK/Qt по-прежнему без кастомизации.
+- [x] **Удалены `gnome-terminal-palette`, `kde-migrate` и `docs/kde-migrate.md`.** Палитра GNOME Terminal живёт в dconf и нужна только в GNOME-сессии, с остальным UI не связана; миграция GNOME → KDE скриптом больше не нужна. Убраны файлы, симлинки и абзацы в README (оба) и AGENTS. Уже применённые цвета остаются в профиле GNOME Terminal — скрипт их не откатывает.
 
 - [x] **Высота меню по числу пунктов.** Wofi без `--lines` висит на `height=400`, потому что `dynamic_lines` не работает при `lines=0`. Теперь `--lines` = пунктов + 1 (место под поле ввода), но не меньше 8 строк; `wifi` — до 16, `clipboard` — до 20. Rofi с `fixed-height` больше не держит пустые строки: `wifi` 5 (сети до 12), `battery` по числу строк upower, `powermenu` 4, `power-profile` 3.
 - [x] **`powermenu` — один скрипт на обе сессии.** `local/bin/powermenu {rofi|wofi}`: один список действий, `rofi`/`i3lock-fancy`/`bspc quit` для BSPWM и `wofi`/`swaylock`/`swaymsg exit` для Sway выбираются одним `case`. `wofi-powermenu` удалён; хоткеи, Polybar, waybar и `swaylock` обновлены. 67 → 40 строк, список и логика в одном месте.
@@ -191,13 +192,13 @@
 - [ ] Оставить 1–2 пресета EasyEffects вместо семи (272 КБ, ~6 500 строк JSON). Нужен выбор владельца: рабочий — `Sonic-Clarity-V3.json`, остальные похожи на автосохранения.
 - [x] Убран дубль `gtk-font-name` в `config/gtk-3.0/settings.ini` (осталась строка `JetBrainsMono Nerd Font 10`).
 
-### 0b. Хвосты после перехода Sway-UI на ч/б
+### 0b. Уборка Sway-UI (ч/б отменён)
 
-Аудит 30.11: что осталось лишним или несогласованным, когда waybar/wofi/mako/терминалы и рамки Sway стали чёрно-белыми. Волны 1–2 (мёртвое и статический жир) сделаны; остались пункты, меняющие вид.
+Аудит 30.11 нашли лишнее, когда waybar/wofi/mako/терминалы и рамки Sway были переведены в ч/б. Потом это направление отменили: универсальная монохромная гамма ничего не даёт, а Tokyo Night в конфигах, которые легко красятся (waybar, wofi, mako, foot, alacritty, рамки Sway), читается лучше. Оформление вернули из `main`, GTK/Qt остались без кастомизации. Всё ниже — про удаление мёртвого и дублей, оно от гаммы не зависит. «Хвостов ч/б» больше нет.
 
 - [x] `local/share/org.gnome.Ptyxis/palettes/tokyo-night.palette` — удалён вместе с блоком `link.sh` и висячим симлинком; абзац убран из README (оба) и AGENTS.
 - [x] `local/bin/check-strawberry` — удалён.
-- [ ] `config/swaylock/config` — единственный цветной угол в Sway: `ring-color=7aa2f7`, `text-color`/`key-hl-color=ff9e64`, `ring-ver-color=bb9af7`, фон `1a1b26`. Перевести в ч/б вместе с остальным UI (обои оставить). Открытый вопрос: оставлять ли `ring-wrong-color` красным — как `client.urgent`, единственный цветной элемент «чтобы аварию было видно»; иначе неверный пароль не отличить от ввода.
+- [x] `config/swaylock/config` — не трогали: ч/б отменён, блокировка остаётся Tokyo Night.
 - [x] `local/bin/gnome-terminal-palette` — удалён вместе с абзацем в README (оба) и AGENTS.
 - [x] `requirements/apt.txt`: `lxappearance` убран из списка (кастомизации GTK нет).
 - [x] `config/gtk-3.0/settings.ini` — дубль `gtk-font-name` убран.
@@ -206,7 +207,7 @@
 - [x] `config/waybar/config.jsonc` — `"spacing": 0` и четыре `margin-*: 0` убраны.
 - [x] `config/sway/config` — поле `background` удалить нельзя: пять цветов в `client.*` позиционные, и без заполнителей `child_border` получает стоковый синий. Вместо правки добавлен комментарий, что в режиме `pixel` рисуется только `child_border`.
 - [x] `scripts/link.sh` — блок с KDE/Konsole/Ptyxis/Shell-темой удалён, секции перенумерованы. Заодно исправлен комментарий про GTK4: файл `settings.ini` он читает, но gsettings/dconf и XSETTINGS перекрывают значения.
-- [ ] `docs/themes.md` — палитра описана как общая для проекта; для Sway-UI это уже не так (BSPWM, rofi, polybar, dunst и темы приложений остались Tokyo Night). Добавить оговорку или разделить документ.
+- [x] `docs/themes.md` — описания возвращены к общей палитре; оговорка про GTK/Qt осталась.
 - [ ] Устаревшие записи в этом же файле: пункт про `theme on|off` (в «Решениях после второго прохода»), строка «Qt-палитры» в таблице окупаемости и упоминание ветки `themes-full` в «Отвергнуто» — ветки больше нет, палитр тоже. Убрать после пунктов выше.
 
 ### 1. Заморозить тему, а не развивать

@@ -67,43 +67,42 @@ style = "Bold Italic"
 
 
 # ==========================================================
-# --- ЦВЕТА: палитра Tokyo Night на чёрном фоне ---
+# --- ЦВЕТА: Tokyo Night ---
 # ==========================================================
 
-# Основные цвета фона и текста.
-# Фон — чистый чёрный (как панель waybar), текст Tokyo Night.
+# Основные цвета фона и текста
 [colors.primary]
-background = "#000000"
+background = "#1a1b26"
 foreground = "#c0caf5"
 
 # Цвет курсора (текст и сам блок)
 [colors.cursor]
-text   = "#000000"
+text   = "#1a1b26"
 cursor = "#c0caf5"
 
 # Курсор в режиме Vi (например, при поиске)
 [colors.vi_mode_cursor]
-text   = "#000000"
+text   = "#1a1b26"
 cursor = "#bb9af7"
 
 # Подсветка результатов поиска
 [colors.search.matches]
-foreground = "#000000"
+foreground = "#1a1b26"
 background = "#e0af68"
 
 # Подсветка активного (сфокусированного) результата поиска
 [colors.search.focused_match]
-foreground = "#000000"
+foreground = "#1a1b26"
 background = "#9ece6a"
 
 # Цвет нижней панели (footer) при поиске
 [colors.footer_bar]
-foreground = "#000000"
+foreground = "#1a1b26"
 background = "#c0caf5"
 
 # Цвет выделения текста мышью
 [colors.selection]
-text       = "#000000"
+text       = "#1a1b26"
 background = "#7aa2f7"
 
 # Стандартные цвета ANSI (8 цветов)
