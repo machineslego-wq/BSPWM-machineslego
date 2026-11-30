@@ -7,7 +7,7 @@
 
 ---
 
-## 🚧 В работе — v1.9.0
+## 🚧 Следующий релиз — v2.0.0 (уборка и упрощение)
 
 ### ⏳ В плане
 
@@ -159,6 +159,7 @@
 - [x] **Скриншоты в README — WebP.** Пять актуальных снимков вместо девяти PNG, ссылки обновлены; старые blob'ы остаются в истории git, поэтому размер существующего клона не уменьшился.
 - [x] **Релиз `v1.8.0`** — Sway как основная сессия, Waybar/Wofi/Mako/Foot/Swaylock, порталы, светлые темы Tokyo Night Day, btop/cava, запись/пометки/буфер.
 - [x] **Релиз `v1.8.1`** — патч записи: на Intel полный экран пишется через `libx264`, звук — только с монитора активного выхода, фолбэк на микрофон убран.
+- [x] **Релиз `v1.9.0`** — Sway на каждый день: единый набор меню на обе сессии, `theme on|off`, порталы, палитры терминалов, LAMP-стек, `rice-doc`, `docs/roi.md`. Заметки — в `RELEASE.md`.
 
 - [x] **Sway: блокировка и OSD** — `config/swaylock` в стиле Tokyo Night (обои рабочего стола, синее кольцо при вводе, оранжевые символы, красный backspace). OSD громкости красится критериями mako (`[category=volume-*]`), потому что хинты `frcolor`/`hlcolor` mako не понимает; `wpctl-volume` остаётся общим с BSPWM.
 - [x] **Sway: имена команд** — обвязка `sway-*` (`sway-cheatsheet`, `sway-display`, `sway-screenshot`, `sway-session`), меню на wofi — `wofi-clipboard` (`wofi-wifi`, `wofi-battery`, `wofi-powermenu` позже слиты в общие `wifi wofi`, `battery wofi`, `powermenu wofi`). Команды BSPWM не переименовывались. Позже убраны как переусложнение: `wofi-power-profile` (профиль питания переключает родной модуль `power-profiles-daemon` в waybar) и `sway-switch` (`Alt+Tab` со списком окон дублировал Sway).
