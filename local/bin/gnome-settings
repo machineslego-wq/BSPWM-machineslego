@@ -1,0 +1,138 @@
+#!/bin/bash
+# ==========================================================
+# gnome-settings — бэкап и восстановление настроек GNOME (dconf)
+# ==========================================================
+# Работает с пользовательской базой dconf: всё, что GNOME и его
+# приложения хранят через gsettings. Системные настройки GDM
+# (/etc/dconf) и файлы вне dconf (monitors.xml, закладки, темы)
+# сюда не входят.
+#
+# Использование:
+#   gnome-settings save [--gnome] [FILE]
+#       сохранить весь dconf (или только /org/gnome/) в FILE;
+#       по умолчанию ~/gnome-settings-ГГГГ-ММ-ДД_ЧЧММ.dconf
+#   gnome-settings restore FILE [--reset] [--yes]
+#       загрузить FILE; --reset сначала очищает ту же область,
+#       что была сохранена (полный сброс без --reset не делается)
+#   gnome-settings diff FILE
+#       показать разницу между текущим dconf и FILE
+#   gnome-settings list
+#       какие разделы есть в текущем dconf и сколько ключей
+#
+# После restore настройки Shell (панель, расширения) применяются
+# после перезахода в сессию; настройки приложений — сразу.
+# Перед restore текущее состояние сохраняется в
+# ~/gnome-settings-before-restore-*.dconf
+# ==========================================================
+
+set -u
+
+command -v dconf >/dev/null 2>&1 || {
+    echo "gnome-settings: dconf не найден (пакет dconf-cli)" >&2
+    exit 1
+}
+
+usage() {
+    sed -n '2,27p' "$0"
+}
+
+default_file() {
+    printf '%s/gnome-settings-%s.dconf\n' "$HOME" "$(date '+%F_%H%M')"
+}
+
+# Область, в которой лежит сохранённый файл: если все секции
+# начинаются с /org/gnome/, сброс при restore тоже только там.
+detect_scope() {
+    local file=$1 other
+    other=$(grep -E '^\[' "$file" | grep -v '^\[/org/gnome/' | head -n1)
+    if [ -n "$other" ]; then
+        printf '/\n'
+    else
+        printf '/org/gnome/\n'
+    fi
+}
+
+cmd_save() {
+    local scope=/ file=""
+    while (($#)); do
+        case $1 in
+            --gnome) scope=/org/gnome/; shift ;;
+            -*) echo "gnome-settings save: неизвестный аргумент: $1" >&2; exit 2 ;;
+            *) file=$1; shift ;;
+        esac
+    done
+    [ -n "$file" ] || file=$(default_file)
+    mkdir -p "$(dirname "$file")"
+    if ! dconf dump "$scope" > "$file"; then
+        echo "gnome-settings: не удалось сохранить dconf" >&2
+        exit 1
+    fi
+    printf 'Сохранено: %s\n' "$file"
+    printf 'Область: %s, секций: %s, строк: %s\n' \
+        "$scope" \
+        "$(grep -c '^\[' "$file")" \
+        "$(wc -l < "$file")"
+}
+
+cmd_restore() {
+    local file="" reset=0 yes=0
+    while (($#)); do
+        case $1 in
+            --reset) reset=1; shift ;;
+            --yes) yes=1; shift ;;
+            -*) echo "gnome-settings restore: неизвестный аргумент: $1" >&2; exit 2 ;;
+            *) file=$1; shift ;;
+        esac
+    done
+    [ -n "$file" ] || { echo "gnome-settings restore: нужен файл" >&2; exit 2; }
+    [ -f "$file" ] || { echo "gnome-settings: нет файла $file" >&2; exit 1; }
+    [ -s "$file" ] || { echo "gnome-settings: файл $file пуст" >&2; exit 1; }
+
+    local scope backup
+    scope=$(detect_scope "$file")
+    backup="$HOME/gnome-settings-before-restore-$(date '+%F_%H%M').dconf"
+    dconf dump / > "$backup"
+    printf 'Текущее состояние: %s\n' "$backup"
+
+    if [ "$reset" -eq 1 ]; then
+        if [ "$yes" -ne 1 ] && [ -t 0 ]; then
+            read -r -p "Сбросить $scope и загрузить $file? [y/N] " answer
+            [[ ${answer,,} == y ]] || { echo "отменено"; exit 1; }
+        fi
+        dconf reset -f "$scope"
+        printf 'Сброшено: %s\n' "$scope"
+    fi
+
+    dconf load "$scope" < "$file" || {
+        echo "gnome-settings: dconf load завершился с ошибкой; откат: dconf load / < $backup" >&2
+        exit 1
+    }
+    printf 'Загружено: %s (область %s)\n' "$file" "$scope"
+    echo "Shell (панель, расширения) применит настройки после перезахода в сессию."
+}
+
+cmd_diff() {
+    local file=${1:?gnome-settings diff: нужен файл}
+    [ -f "$file" ] || { echo "gnome-settings: нет файла $file" >&2; exit 1; }
+    local scope
+    scope=$(detect_scope "$file")
+    diff -u <(dconf dump "$scope") "$file" || true
+}
+
+cmd_list() {
+    echo "Разделы текущего dconf (сколько секций в каждом):"
+    dconf dump / \
+        | grep -E '^\[' \
+        | sed 's/^\[//;s/\]$//' \
+        | cut -d/ -f1-2 \
+        | sort | uniq -c | sort -rn
+}
+
+case ${1:-} in
+    save) shift; cmd_save "$@" ;;
+    restore) shift; cmd_restore "$@" ;;
+    diff) shift; cmd_diff "$@" ;;
+    list) shift; cmd_list ;;
+    ""|-h|--help) usage ;;
+    *) echo "gnome-settings: неизвестная команда: $1" >&2; usage >&2; exit 2 ;;
+esac
