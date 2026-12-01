@@ -384,6 +384,137 @@ git sparse-checkout set config/bash config/fish config/nvim config/alacritty \
 
 ---
 
+## 🧰 План: упростить установщик и убрать `system/`
+
+**Задача:** `install.sh` — 209 строк и четыре фазы, из них две последние
+(копирование `system/**` в `/etc` и запись конфига крышки heredoc'ом) делают
+одно и то же разными способами. Папка `system/` — три файла, каждый из которых
+либо сток, либо одна строка, либо обычный drop-in. Свести системные правки в
+один одноразовый скрипт, а `system/` убрать из репозитория.
+
+### Инвентаризация `system/`
+
+| Файл | Что внутри | Вердикт |
+|---|---|---|
+| `etc/network/interfaces` | сток Debian: `source interfaces.d/*` + loopback | **удалить, не трогать**: копия ничего не меняет, а локальные правки затирает |
+| `etc/NetworkManager/NetworkManager.conf` | весь файл ради `[ifupdown] managed=true` | **drop-in** `/etc/NetworkManager/conf.d/90-ifupdown-managed.conf` |
+| `etc/X11/xorg.conf.d/30-touchpad.conf` | libinput: tap, natural scroll, dwt, clickfinger | **писать heredoc'ом**, только X11/BSPWM |
+| `10-lid-suspend.conf` | уже heredoc внутри `install.sh` | **перенести** в новый скрипт |
+
+Итог: из трёх файлов два не нужно копировать вообще, третий — обычный
+drop-in, который пишется одной командой. Механизм «дерево `system/` →
+`cp` в `/etc`» себя не оправдывает.
+
+### Вариант A — `scripts/system.sh` (рекомендую)
+
+Один одноразовый скрипт, как `install-node.sh` или `install-lamp.sh`:
+
+```bash
+./scripts/system.sh --all          # touchpad + NetworkManager + крышка
+./scripts/system.sh --touchpad     # только X11-тачпад
+./scripts/system.sh --network      # только drop-in NM
+./scripts/system.sh --lid          # только сон по крышке
+./scripts/system.sh --dry-run      # показать, что будет записано
+```
+
+- Каждое действие идемпотентно: сначала сравнивает содержимое, пишет только
+  при отличии; существующий файл уходит в
+  `/etc/dotfiles-backup-<дата>/<путь>`.
+- `--network` кладёт drop-in и делает `systemctl reload NetworkManager`;
+  `--lid` — `systemctl kill -s HUP systemd-logind`; `--touchpad` сообщает, что
+  нужен перезапуск X.
+- `--touchpad` имеет смысл только для X11: под Sway тап и natural scroll уже
+  в `config/sway/config` (`input "type:touchpad"`).
+- `install.sh` теряет секции 2.3 и 2.4 (~55 строк) и в конце зовёт
+  `sudo "$DOTFILES/scripts/system.sh" --all`. Скрипт при этом остаётся
+  запускаемым отдельно — это и есть «одноразовый запуск по требованию».
+
+**Плюсы:** минус папка, минус два способа делать одно и то же, установщик
+короче на четверть, системные правки можно применять без переустановки.
+**Минусы:** нужно аккуратно перенести бэкапы и проверку «файл уже такой же».
+
+### Вариант B — установщик-диспетчер и роли
+
+`scripts/install.sh {base|bspwm|sway|system|all}`, каждая роль — отдельный
+файл в `scripts/roles/`, общие функции — `scripts/lib.sh`
+(`apt_install`, `read_list`, `backup_file`, `write_file`).
+
+- Совпадает с профилями из плана выше: роль = профиль + пакеты + системные
+  правки.
+- `install.sh` становится тонким (~80 строк), но файлов больше.
+- `install-sway.sh` вливается в `roles/sway.sh`, `requirements/sway.txt`
+  остаётся.
+
+**Плюсы:** каждая группа ставится одной командой, логика не дублируется.
+**Минусы:** больше сущностей; для «просто поставить всё» — лишний слой.
+
+### Вариант C — один `scripts/setup.sh` с флагами
+
+Всё в одной точке входа: `setup.sh --system --sway --extra`, `install-sway.sh`,
+`install-node.sh` и `install-laravel.sh` подключаются как функции.
+
+**Плюсы:** одна команда и один файл.
+**Минусы:** 300+ строк, которые надо читать целиком; самостоятельные
+установщики (`install-lamp.sh`, `install-laravel.sh`) уже нормально работают
+отдельно — ломать их ради единообразия невыгодно.
+
+### Сравнение
+
+| | A: `system.sh` | B: диспетчер + роли | C: один `setup.sh` |
+|---|---|---|---|
+| `system/` удаляется | да | да | да |
+| install.sh | ~150 строк | ~80 строк | нет install.sh |
+| Новых файлов | 1 | 4–5 | 1 большой |
+| Совпадает с профилями | частично | полностью | полностью |
+| Риск сломать текущую установку | низкий | средний | высокий |
+
+**Рекомендация:** A сейчас, B — вместе с профилями (Этап 1 плана выше), если
+после разбиения `install.sh` всё ещё будет мешать. C не делать.
+
+### Предлагаемая структура (A + профили)
+
+```text
+scripts/
+├── install.sh          # аргументы, порядок фаз, вызов link.sh и system.sh
+├── lib.sh              # read_list, apt_install, backup_file, write_file
+├── system.sh           # /etc: touchpad, NetworkManager drop-in, крышка
+├── link.sh   unlink.sh
+├── install-sway.sh  install-node.sh  install-laravel.sh  install-lamp.sh
+└── software.sh
+profiles/
+├── common.list  bspwm.list  sway.list
+requirements/
+├── common.txt  bspwm.txt  sway.txt  apt-system.txt  software.txt
+```
+
+`system/` в репозитории не остаётся: содержимое живёт в heredoc'ах
+`system.sh`, история файлов — в git.
+
+### Порядок работ (не сейчас)
+
+1. `git rm -r system/`, убрать `!/system/` из `.gitignore`.
+2. Написать `scripts/system.sh` с `--dry-run` и бэкапом.
+3. Вынести из `install.sh` секции 2.3–2.4, оставить вызов скрипта.
+4. Обновить `README.md`, `README.ru.md` (раздел про `system/**`),
+   `AGENTS.md` (карта, «Что где менять»).
+5. Проверить: `bash -n`, `system.sh --dry-run`, повторный запуск (второй раз
+   ничего не пишет), `git status` без сгенерированного.
+
+### Риски
+
+- `/etc/network/interfaces` намеренно не трогаем: если на машине он был
+  изменён, наша копия это затирала. Это исправление, а не потеря.
+- Drop-in NetworkManager применяется после `systemctl reload NetworkManager`;
+  без перезагрузки `managed=true` не вступит в силу.
+- `xorg.conf.d` читается только при старте X — скрипт должен сказать об этом,
+  а не делать вид, что всё применилось.
+- Под Sway файл тачпада не нужен, но безвреден: он влияет только на X11 и
+  XWayland.
+- Бэкап `/etc/dotfiles-backup-*` остаётся прежним контрактом — путь и формат
+  не меняются.
+
+---
+
 ## 🧹 План упрощения поддержки
 
 Принцип: **скрипты — код, темы — данные с чужим контрактом.** У CLI-скриптов интерфейс стабилен (POSIX, команды), их написал и забыл. У темы контракт внешний: Adwaita и gnome-shell меняют селекторы и CSS-переменные каждые полгода. Поэтому упрощаем не скрипты, а поверхность темы и убираем дубли.
