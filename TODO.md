@@ -251,6 +251,120 @@
 
 ---
 
+## 🧱 План: дотфайлы по группам (common / BSPWM / Sway)
+
+**Задача:** общие дотфайлы (шелл, редакторы, приложения) должны работать сами по
+себе, без клонирования всего райса; BSPWM и Sway — ставиться и линковаться
+независимо друг от друга. Сейчас `link.sh` линкует всё сразу, `install.sh`
+читает один `apt.txt`, а стоковые приложения и оконники лежат в одной куче.
+
+### Группы
+
+| Группа | Что входит | Зачем отдельно |
+|---|---|---|
+| `common` | bash, fish, nvim, vim, alacritty, btop, cava, easyeffects, fastfetch, copyq (тема), newt, GTK, mc-скины, темы Telegram, общие команды и `docs/` | переносится на любую машину и DE, не тянет X11/Wayland-стек |
+| `bspwm` | bspwm, sxhkd, polybar, picom, rofi, dunst, xinitrc, xprofile, Xresources, X11-команды | X11-сессия целиком |
+| `sway` | sway, waybar, wofi, mako, foot, swaylock, портал wlr, `sway-*`, `wofi-clipboard` | Wayland-сессия целиком |
+| вне групп | `wallpapers/`, `screenshots/` | данные, а не конфиг: нужны обеим сессиям или только README |
+
+### Что куда
+
+- **common — config:** `bash`, `fish`, `nvim`, `btop`, `cava`, `easyeffects`,
+  `fastfetch`, `copyq`, `newt`, `alacritty`, `gtk-3.0`, `gtk-4.0`.
+- **common — home:** `bashrc`, `vimrc`.
+- **common — local/bin:** `rice-help`, `rice-doc`, `apt-fix`, `sys-check`,
+  `check-hardware`, `mount-nas`, `vhost-add`, `vhost-remove`, `start-llm`,
+  `start-comfy`, `openrgb-i2c-fix`, `bluetooth`, `unblock-bt`, `wifi`, `battery`,
+  `powermenu`, `wpctl-volume`, `session-cleanup`, `gnome-settings`,
+  `kde-migrate`, `sddm-avatar`, `lock-image`.
+- **common — прочее:** `local/share/mc/skins`, `themes/telegram`, `docs/`,
+  `system/etc/NetworkManager`, `system/etc/network`.
+- **bspwm:** `config/{bspwm,sxhkd,polybar,picom,rofi,dunst}`,
+  `home/{xinitrc,xprofile,Xresources}`,
+  `local/bin/{cheatsheet-bspwm,rofi-clipboard,dunst-history,screenshot,session-restart,power-profile}`,
+  `system/etc/X11`, `requirements/apt.txt` (X11-часть).
+- **sway:** `config/{sway,waybar,wofi,mako,foot,swaylock}`,
+  `local/bin/{sway-session,sway-display,sway-screenshot,sway-record,sway-cheatsheet,wofi-clipboard}`,
+  `requirements/sway.txt`.
+- **общее для обеих сессий:** `config/xdg-desktop-portal` линкуется целиком —
+  `link.sh` умеет только каталоги, а generic-портал сам выбирает
+  `<desktop>-portals.conf` по `XDG_CURRENT_DESKTOP`.
+
+Зависимости между группами не прячем: `bspwm` и `sway` технически линкуются
+без `common`, но тогда не будет промпта, алиасов и `docs/`. В README это
+пишется одной строкой: «сессионная группа ставится поверх common».
+
+### Этап 1 — профили в одном репозитории (без переноса файлов)
+
+1. `profiles/{common,bspwm,sway}.list` — по одному пути на строку, `#` для
+   комментариев. Формат повторяет структуру репозитория (`config/…`,
+   `home/…`, `local/bin/…`), поэтому не нужен маппинг «источник → цель».
+2. `scripts/link.sh [common|bspwm|sway|all]` — читает список и раскладывает по
+   префиксу теми же четырьмя правилами, что уже есть (`config/` →
+   `~/.config/`, `home/` → `~/.<имя>`, `local/bin/` → `~/.local/bin/`,
+   `local/share/` → `~/.local/share/`). Без аргумента — `all`, поведение не
+   меняется. `scripts/unlink.sh` принимает тот же аргумент.
+3. `scripts/install.sh --profile …` — пакеты по группам: `common` →
+   `requirements/common.txt` (шрифты, иконки, курсор, сеть, звук, git, fish,
+   eza) + `software.txt` по желанию; `bspwm` → `requirements/bspwm.txt`
+   (переименованный `apt.txt` без общих пакетов); `sway` → `sway.txt`.
+   `apt-system.txt` остаётся общим.
+4. `requirements/apt.txt` делится на `common.txt` и `bspwm.txt` — сейчас в нём
+   смешаны шрифты, `network-manager` и `bspwm`/`picom`/`feh`.
+5. `bspwm` и `sway` ссылаются на общий `config/xdg-desktop-portal`; повторная
+   линковка того же каталога идемпотентна (`link_item` уже удаляет свой
+   симлинк).
+
+### Этап 2 — «только common» без полного клона
+
+Первый вариант — тонкий клон через sparse-checkout, без второго репозитория:
+
+```bash
+git clone --filter=blob:none --sparse \
+    git@github.com:machineslego-wq/BSPWM-machineslego.git rice-common
+cd rice-common
+git sparse-checkout set config/bash config/fish config/nvim config/alacritty \
+    config/btop config/cava config/easyeffects config/fastfetch config/copyq \
+    config/newt config/gtk-3.0 config/gtk-4.0 home docs local/bin \
+    local/share/mc requirements profiles scripts
+./scripts/link.sh common
+```
+
+20 МБ обоев и скриншоты при этом не скачиваются. В README — короткий блок
+«Только общие дотфайлы» с этой командой и оговоркой, что она требует
+`--filter=blob:none` (старый git скачает всё).
+
+Отдельный репозиторий `dotfiles-common` — **не сейчас**: два репозитория надо
+синхронизировать вручную или через `git subtree split`, а палитра и так
+продублирована в 15 файлах. Возвращаться, только если common понадобится
+внешним людям.
+
+### Ограничения
+
+- `home/bashrc` и `config/fish/config.fish` ссылаются на
+  `config/bash/themes/` и `config/composer`; внутри `common` пути не меняются,
+  поэтому переносить файлы не требуется.
+- `docs/` описывает обе сессии — остаётся в `common` целиком (108 КБ), делить
+  по группам невыгодно.
+- `wallpapers/` нужны `bspwmrc` и `sway-display` по абсолютному пути; в
+  профили они не входят, thin-clone common их не получит — это ожидаемо.
+- `link.sh` линкует каталоги целиком, поэтому `gtk-3.0` и
+  `xdg-desktop-portal` делятся только на уровне каталога, не файла.
+- `power-profile`, `bluetooth` и `dunst-history` остаются в `bspwm`: они
+  перезапускают Picom/Polybar или читают dunst. Sway-аналог профиля питания —
+  стоковый модуль waybar.
+
+### Проверка
+
+- `bash -n scripts/link.sh scripts/unlink.sh scripts/install.sh`.
+- `./scripts/link.sh common` на чистом `HOME` в контейнере: линкуется ровно
+  список, `~/.config/bspwm` не появляется.
+- `./scripts/link.sh all` даёт тот же набор симлинков, что сейчас (сверить
+  `git status` и `ls -l ~/.config`).
+- Профили не ломают `install.sh` без аргумента — он остаётся «всё сразу».
+
+---
+
 ## 🧹 План упрощения поддержки
 
 Принцип: **скрипты — код, темы — данные с чужим контрактом.** У CLI-скриптов интерфейс стабилен (POSIX, команды), их написал и забыл. У темы контракт внешний: Adwaita и gnome-shell меняют селекторы и CSS-переменные каждые полгода. Поэтому упрощаем не скрипты, а поверхность темы и убираем дубли.
