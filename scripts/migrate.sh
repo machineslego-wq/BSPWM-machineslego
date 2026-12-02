@@ -26,22 +26,12 @@ if [ -d "$DOTFILES/local" ]; then
     rm -rf "$DOTFILES/local"
 fi
 
-echo "[1/3] Removing old symlinks..."
+echo "[1/2] Removing old symlinks..."
 bash "$DOTFILES/scripts/unlink.sh"
 
 echo ""
-echo "[2/3] Linking new layout..."
+echo "[2/2] Linking new layout..."
 bash "$DOTFILES/scripts/link.sh" all
-
-echo ""
-echo "[3/3] Applying CopyQ theme..."
-if command -v copyq >/dev/null 2>&1 && pgrep -x copyq >/dev/null 2>&1; then
-    copyq eval "loadTheme('$DOTFILES/.config/copyq/themes/tokyo-night.ini')" >/dev/null 2>&1 || true
-    echo "  copyq: tokyo-night"
-else
-    echo "  copyq не запущен — тема не применена. Запусти CopyQ и выполни:"
-    echo "    copyq eval \"loadTheme('$DOTFILES/.config/copyq/themes/tokyo-night.ini')\""
-fi
 
 echo ""
 echo "Done. Backups: ~/.dotfiles-backup-*"
