@@ -51,6 +51,7 @@ cat <<EOF | menu
 <b>󰐥 ПИТАНИЕ И БЛОКИРОВКА</b>
 󰌾 Super + Alt + L                  Заблокировать экран            <span foreground="#1a1b26">[lock, блокировка, пароль, swaylock]</span>
 󰤆 Super + Shift + Q                Меню питания (wofi)            <span foreground="#1a1b26">[выключить, перезагрузка, выход, powermenu]</span>
+󰓅 Super + Alt + P                  Профиль питания (wofi)         <span foreground="#1a1b26">[питание, ppd, энергосбережение, батарея, power]</span>
 󰜉 Super + Shift + E                Выход из Sway                  <span foreground="#1a1b26">[выход, quit, exit, logout, swaynag]</span>
 󰒲 Бездействие 10 мин               Автоблокировка (swayidle)      <span foreground="#1a1b26">[idle, таймаут, блокировка, swayidle]</span>
 

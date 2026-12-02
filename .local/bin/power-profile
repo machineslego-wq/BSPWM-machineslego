@@ -1,13 +1,40 @@
 #!/bin/bash
 # ==========================================================
-# power-profile — Профиль питания: статус для polybar и меню rofi
+# power-profile — Профиль питания: статус для панели и меню
 # ==========================================================
-# Без аргументов — текущий профиль (polybar опрашивает раз в 60 с).
-# --menu — выбор профиля: Picom перезапускается с нужным конфигом,
-# Polybar — чтобы сразу обновить значок, плюс уведомление.
+# Без аргументов — текущий профиль (Polybar опрашивает раз в 60 с).
+# --menu [rofi|wofi] — выбор профиля. Бэкенд можно не указывать:
+#   Sway/Wayland → wofi, иначе → rofi.
+#
+#   power-profile --menu rofi   # BSPWM, клик по Polybar
+#   power-profile --menu wofi   # Sway
+#
+# В BSPWM после смены профиля Picom перезапускается с нужным
+# конфигом (обычный/eco) и обновляется Polybar. В Sway композитор
+# свой — Picom и Polybar не трогаем, только показываем уведомление.
 # ==========================================================
 
-if [ "${1:-}" != "--menu" ]; then
+set -u
+
+usage() {
+    cat >&2 <<'EOF'
+Использование: power-profile [--menu [rofi|wofi]]
+
+  без аргументов  текущий профиль (для панели)
+  --menu          меню выбора; бэкенд по сессии: wofi в Sway, rofi иначе
+  --menu rofi     меню rofi (BSPWM)
+  --menu wofi     меню wofi (Sway)
+EOF
+}
+
+case "${1:-}" in
+    '')           MODE=status ;;
+    --menu)       MODE=menu; BACKEND=${2:-} ;;
+    -h|--help)    usage; exit 0 ;;
+    *)            usage; exit 2 ;;
+esac
+
+if [ "$MODE" = status ]; then
     case "$(powerprofilesctl get 2>/dev/null)" in
         performance) echo "󰓅 PERF" ;;
         balanced)    echo "󰒓 BAL"  ;;
@@ -17,15 +44,43 @@ if [ "${1:-}" != "--menu" ]; then
     exit 0
 fi
 
-CHOICE=$(printf '󰓅 Performance\n󰒓 Balanced\n󰾆 Power Saver (No anim & shadows)' |
-    rofi -dmenu -p "Профиль питания" \
-        -theme-str 'window {width: 20em;} listview {lines: 3;}')
+# Бэкенд меню: явный аргумент важнее автоопределения.
+if [ -z "$BACKEND" ]; then
+    if [[ ${XDG_CURRENT_DESKTOP:-} == *[Ss]way* || -S ${SWAYSOCK:-} ]]; then
+        BACKEND=wofi
+    else
+        BACKEND=rofi
+    fi
+fi
+
+case "$BACKEND" in
+    rofi)
+        menu() {
+            rofi -dmenu -p "󰓅 Профиль питания" \
+                -theme-str 'window {width: 30em;} listview {lines: 3;}'
+        }
+        ;;
+    wofi)
+        # 3 пункта: 79 (поле ввода + отступы) + 42 на строку.
+        menu() {
+            wofi --dmenu --cache-file /dev/null --insensitive \
+                --prompt "󰓅 Профиль питания" --width 460 \
+                --height $((79 + 42 * 3))
+        }
+        ;;
+    *)
+        usage
+        exit 2
+        ;;
+esac
+
+CHOICE=$(printf '󰓅 Performance\n󰒓 Balanced\n󰾆 Power Saver' | menu)
 
 case "$CHOICE" in
-    *Performance*)   profile=performance; conf=picom.conf;     label=Performance; note="анимации включены" ;;
-    *Balanced*)      profile=balanced;    conf=picom.conf;     label=Balanced;    note="анимации включены" ;;
-    *"Power Saver"*) profile=power-saver; conf=picom-eco.conf; label=Eco;         note="анимации и тени отключены" ;;
-    *)               exit 0 ;;
+    *Performance*) profile=performance; conf=picom.conf;     label=Performance ;;
+    *Balanced*)    profile=balanced;    conf=picom.conf;     label=Balanced    ;;
+    *"Power Saver"*) profile=power-saver; conf=picom-eco.conf; label=Eco       ;;
+    *)             exit 0 ;;
 esac
 
 if ! powerprofilesctl set "$profile" 2>/dev/null; then
@@ -33,8 +88,20 @@ if ! powerprofilesctl set "$profile" 2>/dev/null; then
     exit 1
 fi
 
+# Sway: свой композитор, Picom и Polybar здесь не работают.
+if [[ ${XDG_CURRENT_DESKTOP:-} == *[Ss]way* || -S ${SWAYSOCK:-} ]]; then
+    notify-send -u low -a "Power" "Режим: $label" \
+        "power-profiles-daemon: $profile"
+    exit 0
+fi
+
+# BSPWM/X11: анимации и тени задаёт Picom, значок профиля — Polybar.
 pkill -x picom
 sleep 0.2
 picom --config "$HOME/.config/picom/$conf" &
-notify-send -u low -a "Power" "Режим: $label" "$note"
+if [ "$profile" = power-saver ]; then
+    notify-send -u low -a "Power" "Режим: $label" "анимации и тени отключены"
+else
+    notify-send -u low -a "Power" "Режим: $label" "анимации включены"
+fi
 command -v polybar-msg >/dev/null && polybar-msg cmd restart 2>/dev/null
