@@ -53,7 +53,7 @@ Every line of code and every running process must justify its existence. This ru
 - **Smooth & Flat:** Picom with window animations, rounded corners, and shadows; no blur and no dimming of inactive windows. Strict Tokyo Night colors.
 - **Rounding:** BSPWM gets it from Picom (`corner-radius 15`, shadows, animations); Sway cannot do it, so windows tile edge-to-edge and the UI (waybar, mako, wofi) rounds — 12–15 px. Details: `rice-doc themes`.
 - **Power Profiles:** Performance / Balanced / Power Saver via PPD. In `power-saver` Picom automatically switches to `picom-eco.conf` — no animations, no shadows.
-- **One Consistent Style:** Polybar, Rofi, Dunst, Picom, Alacritty/Foot, Fish, Cava, Btop, CopyQ, Midnight Commander, and Telegram are all themed in Tokyo Night. GTK and Qt are not repainted: stock `Adwaita-dark` with `color-scheme=prefer-dark`, and Qt follows GTK through the `gtk3` platform theme.
+- **One Consistent Style:** Polybar, Rofi, Dunst, Picom, Alacritty/Foot, Fish, Cava, Btop, Midnight Commander, and Telegram are all themed in Tokyo Night; CopyQ uses a local theme. GTK and Qt are not repainted: stock `Adwaita-dark` with `color-scheme=prefer-dark`, and Qt follows GTK through the `gtk3` platform theme.
 - **Workflow:** clipboard history (CopyQ on BSPWM, cliphist + wofi on Sway), notification history (Rofi), screenshots straight into the clipboard, instant screenshot annotations (swappy), hotkey screen recording (wf-recorder), keybinding cheatsheets (Rofi for BSPWM, wofi for Sway), and a Neovim setup styled after base VS Code with its own cheatsheet.
 - **Stock Vim as a fallback:** plain `vim` from `install.sh` with no plugins — syntax highlighting for nearly everything, hybrid numbering (absolute number on the cursor line, relative around it), and persistent undo. Config: `~/.vimrc` (`.vimrc`).
 - **Stability:** autostart in `bspwmrc` is guarded against duplicates via `pgrep`/`pkill`, so `Super + Alt + R` and a full session restart never spawn extra processes.
@@ -70,7 +70,6 @@ BSPWM-machineslego/
 │   ├── bspwm/bspwmrc            # autostart, monitors, wallpapers, window borders
 │   ├── btop/                    # system monitor: config + Tokyo Night theme
 │   ├── cava/config              # spectrum: 60 fps, Tokyo Night gradient
-│   ├── copyq/                   # Tokyo Night theme only (config stays local)
 │   ├── dunst/dunstrc            # notifications: stack 7, history 20
 │   ├── easyeffects/output/      # equalizer/effects presets
 │   ├── fastfetch/               # graphical.jsonc and tty.jsonc
@@ -147,7 +146,7 @@ What is deliberately not here:
 - `.local/bin/*` other than `sway-session` and `sway-display` — on-demand
   commands (`wifi`, `screenshot`, `powermenu`): the session and panel work
   without them, some hotkeys just do nothing.
-- `.config/nvim`, `btop`, `cava`, `copyq`, `themes/` — applications, not
+- `.config/nvim`, `btop`, `cava`, `themes/` — applications, not
   the desktop itself.
 - `scripts/` — installation and system tweaks, not
   runtime.
@@ -294,7 +293,7 @@ A plugin-free fallback editor: `.vimrc` → `~/.vimrc`. Syntax highlighting and 
 **Themes.**
 - **GTK3/GTK4:** no custom CSS. `.config/gtk-3.0/settings.ini` and `.config/gtk-4.0/settings.ini` set stock `Adwaita-dark`, JetBrainsMono, Papirus-Dark and the Bibata cursor. `link.sh` also sets `gtk-theme=Adwaita-dark`, `color-scheme=prefer-dark` and the cursor in gsettings: libadwaita (GTK4) only understands `color-scheme`, not `gtk-theme-name`.
 - **Qt5/Qt6:** follow GTK. `sway-session`, `xinitrc` and `xprofile` export `QT_QPA_PLATFORMTHEME=gtk3`; `qt5-gtk-platformtheme`/`qt6-gtk-platformtheme` read Adwaita-dark and the font from GTK. No palettes of our own; VLC keeps its own dark palette.
-- **CopyQ:** the Tokyo Night theme is tracked; `copyq.conf`, commands and history stay local (`.config/copyq/*` is ignored). History and window geometry never reach git.
+- **CopyQ:** config, commands, history and theme stay local; the repo does not manage CopyQ.
 - **Cava:** `.config/cava/config` — a terminal spectrum. 60 fps for instant response, `noise_reduction = 20`: bars rise without delay and fall sharply but smoothly. One mono spectrum across the width — low frequencies on the left, high on the right; the gradient follows bar height — blue → cyan → purple → coral. Run `cava` (in Alacritty); the config is read at startup.
 - **Btop:** `.config/btop/btop.conf` plus `.config/btop/themes/tokyo-night.theme`. The theme uses the same palette as Polybar/Waybar: background `#1a1b26`, text `#c0caf5`, accent `#7aa2f7`, muted `#565f89`. CPU and process graphs run blue → purple → coral, temperature and disk meters green → yellow → red. `color_theme = "tokyo-night"` resolves to the user theme directory, so no system path is hardcoded. Run `btop`; the config is read at startup.
 - **EasyEffects:** presets in `.config/easyeffects/output/*.json`. The service starts from `bspwmrc` if the binary exists; some effects may need `calf-plugins` from `scripts/software.sh`.

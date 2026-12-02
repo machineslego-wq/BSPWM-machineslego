@@ -65,9 +65,8 @@
 !/.config/easyeffects/input/
 !/.config/easyeffects/output/
 
-# CopyQ: трекаем только тему; конфиг и история — локальные
-/.config/copyq/*
-!/.config/copyq/themes/
+# CopyQ не управляется дотфайлами: конфиг, история и тема локальные
+/.config/copyq/
 
 # Cava: шейдеры не подключены в конфиге, в git не держим
 /.config/cava/shaders/

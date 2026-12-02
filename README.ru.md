@@ -52,7 +52,7 @@
 - **Плавность и плоский дизайн:** Picom с анимациями окон, скруглениями и тенями, без blur и без затемнения неактивных окон. Строгие цвета Tokyo Night.
 - **Скругления:** в BSPWM их делает Picom (`corner-radius 15`, тени, анимации); в Sway композитор этого не умеет, поэтому окна тайлятся на всю площадь, а UI (waybar, mako, wofi) скруглён — 12–15 px. Подробнее — `rice-doc themes`.
 - **Профили питания:** Performance / Balanced / Power Saver через PPD. В `power-saver` Picom автоматически переключается на `picom-eco.conf` — без анимаций и теней.
-- **Единый стиль:** Polybar, Rofi, Dunst, Picom, Alacritty/Foot, Fish, Cava, Btop, CopyQ, Midnight Commander и Telegram оформлены в Tokyo Night. GTK и Qt не перекрашиваются: стоковая `Adwaita-dark` с `color-scheme=prefer-dark`, Qt следует за GTK через платформенную тему `gtk3`.
+- **Единый стиль:** Polybar, Rofi, Dunst, Picom, Alacritty/Foot, Fish, Cava, Btop, Midnight Commander и Telegram оформлены в Tokyo Night; у CopyQ тема локальная. GTK и Qt не перекрашиваются: стоковая `Adwaita-dark` с `color-scheme=prefer-dark`, Qt следует за GTK через платформенную тему `gtk3`.
 - **Workflow:** история буфера (CopyQ в BSPWM, cliphist + wofi в Sway), история уведомлений (Rofi), скриншоты сразу в буфер, мгновенные пометки на скриншоте (swappy) и запись экрана по хоткею (wf-recorder), шпаргалки по хоткеям (Rofi в BSPWM, wofi в Sway), Neovim в стиле базового VS Code со своей шпаргалкой.
 - **Запасной Vim:** обычный `vim` из `install.sh` без плагинов — подсветка синтаксиса почти для всего, гибридная нумерация (абсолютный номер на строке курсора, относительные вокруг) и постоянная история изменений. Конфиг — `~/.vimrc` (`.vimrc`).
 - **Стабильность:** автозапуск в `bspwmrc` защищён от дублей через `pgrep`/`pkill`, поэтому `Super + Alt + R` и полный рестарт сессии не плодят процессы.
@@ -69,7 +69,6 @@ BSPWM-machineslego/
 │   ├── bspwm/bspwmrc            # автозапуск, мониторы, обои, рамки окон
 │   ├── btop/                    # системный монитор: конфиг + тема Tokyo Night
 │   ├── cava/config              # спектр: 60 fps, градиент Tokyo Night
-│   ├── copyq/                   # только тема Tokyo Night (конфиг локальный)
 │   ├── dunst/dunstrc            # уведомления: стек 7, история 20
 │   ├── easyeffects/output/      # пресеты эквалайзера/эффектов
 │   ├── fastfetch/               # graphical.jsonc и tty.jsonc
@@ -146,7 +145,7 @@ BSPWM-machineslego/
 - `.local/bin/*` кроме `sway-session` и `sway-display` — команды по требованию
   (`wifi`, `screenshot`, `powermenu`): без них сессия и панель работают, просто
   часть хоткеев ничего не делает.
-- `.config/nvim`, `btop`, `cava`, `copyq`, `themes/` — приложения, а не
+- `.config/nvim`, `btop`, `cava`, `themes/` — приложения, а не
   рабочий стол.
 - `scripts/` — установка и системные правки, не рантайм.
 - Шрифты (JetBrainsMono Nerd Font), иконки (Papirus-Dark) и курсор (Bibata) —
@@ -291,7 +290,7 @@ sudo systemctl kill -s HUP systemd-logind
 **Темы.**
 - **GTK3/GTK4:** своего CSS нет. `.config/gtk-3.0/settings.ini` и `.config/gtk-4.0/settings.ini` задают стоковую `Adwaita-dark`, JetBrainsMono, Papirus-Dark и курсор Bibata. `link.sh` дополнительно выставляет в gsettings `gtk-theme=Adwaita-dark`, `color-scheme=prefer-dark` и курсор: libadwaita (GTK4) понимает только `color-scheme`, а `gtk-theme-name` игнорирует.
 - **Qt5/Qt6:** следуют за GTK. `sway-session`, `xinitrc` и `xprofile` выставляют `QT_QPA_PLATFORMTHEME=gtk3`; `qt5-gtk-platformtheme`/`qt6-gtk-platformtheme` читают Adwaita-dark и шрифт из GTK. Своих палитр нет; у VLC остаётся своя тёмная палитра.
-- **CopyQ:** в git только тема Tokyo Night; `copyq.conf`, команды и история остаются локальными (`.config/copyq/*` в `.gitignore`). История и геометрия окна в git не попадают.
+- **CopyQ:** конфиг, команды, история и тема — локальные, репозиторий CopyQ не управляет.
 - **Cava:** `.config/cava/config` — спектр в терминале. 60 fps для мгновенной реакции, `noise_reduction = 20`: подъём без задержки, спад резкий, но плавный. Один моно-спектр по всей ширине — низкие частоты слева, высокие справа; градиент по высоте столбика — синий → голубой → фиолетовый → коралловый. Запуск — `cava` (в Alacritty), конфиг читается при старте.
 - **Btop:** `.config/btop/btop.conf` + `.config/btop/themes/tokyo-night.theme`. Тема на той же палитре, что Polybar/Waybar: фон `#1a1b26`, текст `#c0caf5`, акцент `#7aa2f7`, приглушённый `#565f89`. Графики CPU и процессов идут синий → фиолетовый → коралловый, температура и диски — зелёный → жёлтый → красный. `color_theme = "tokyo-night"` ищет тему в пользовательском каталоге, системный путь не захардкожен. Запуск — `btop`; конфиг читается при старте.
 - **EasyEffects:** пресеты в `.config/easyeffects/output/*.json`. Сервис запускается из `bspwmrc`, если бинарник установлен; для эффектов может понадобиться `calf-plugins` из `scripts/software.sh`.

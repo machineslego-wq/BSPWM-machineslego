@@ -21,7 +21,7 @@
 | `TODO.md` | блокнот: план, «Отвергнуто», ограничения | — |
 | `RELEASE.md` | заметки только к текущему релизу | — |
 
-`.config/` содержит: `alacritty`, `bash`, `bspwm`, `btop`, `cava`, `copyq` (только тема), `dunst`, `easyeffects`, `fastfetch`, `fish`, `foot`, `gtk-3.0`, `gtk-4.0` (только `settings.ini`), `mako`, `newt`, `nvim`, `picom`, `polybar`, `rofi`, `swappy`, `sway`, `swaylock`, `sxhkd`, `waybar`, `wofi`, `xdg-desktop-portal`.
+`.config/` содержит: `alacritty`, `bash`, `bspwm`, `btop`, `cava`, `dunst`, `easyeffects`, `fastfetch`, `fish`, `foot`, `gtk-3.0`, `gtk-4.0` (только `settings.ini`), `mako`, `newt`, `nvim`, `picom`, `polybar`, `rofi`, `swappy`, `sway`, `swaylock`, `sxhkd`, `waybar`, `wofi`, `xdg-desktop-portal`.
 
 ## Что где менять
 
@@ -70,7 +70,7 @@
 | `.config/picom/picom.conf` | база (radius 15, тени, fading) — да; пер-апп анимации Dunst/Telegram/Firefox — первый кандидат на упрощение |
 | `.config/rofi`, `.config/wofi`, `.config/dunst`, `.config/mako`, `.config/foot`, `.config/alacritty`, `.config/newt`, `.config/swappy`, `.config/swaylock` | не трогать без причины: дешёвые статические конфиги с устойчивым контрактом |
 | `.config/cava` | используется не на всех машинах; конфиг держать. Шейдеры не подключены и из git убраны |
-| `.config/btop`, `.config/copyq` (тема), `.local/share/mc`, `themes/telegram`, `.config/newt` | заморожено: дешёвые статические темы и данные вне Sway-UI |
+| `.config/btop`, `.local/share/mc`, `themes/telegram`, `.config/newt` | заморожено: дешёвые статические темы и данные вне Sway-UI |
 | палитра в двух десятках файлов | смена акцента = правки в 15 компонентах; генератор отвергнут, дублирование принято осознанно |
 
 Два оконника (BSPWM + Sway) — вынужденная необходимость, а не переусложнение: дублирование UI-стека — цена переезда.
@@ -210,7 +210,7 @@ Picom выбирает профиль по `powerprofilesctl get`: `power-saver`
 
 ## Приложения
 
-- CopyQ: в git только тема `copyq/themes/tokyo-night.ini`; конфиг, команды и история — локальные (под `/.config/copyq/*` в `.gitignore`). Автозапуск в `bspwmrc`.
+- CopyQ: конфиг, команды, история и тема — локальные, в репозиторий не входят. Автозапуск в `bspwmrc`.
 - EasyEffects: пресеты `.config/easyeffects/output/*.json`, автозапуск в `bspwmrc` при наличии бинарника.
 - Cava: `.config/cava/config` (60 fps, mono, градиент Tokyo Night), перезапуск. Запускается не на всех машинах; шейдеры не подключены и из git убраны (`/.config/cava/shaders/` в `.gitignore`).
 - Btop: `.config/btop/btop.conf` + `themes/tokyo-night.theme`, тема по имени. btop перезаписывает конфиг при выходе — правки через `F2` или в репозитории.
