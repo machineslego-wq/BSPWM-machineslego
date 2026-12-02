@@ -84,6 +84,7 @@ window#waybar.hidden {
     margin: 0 1px;
     border: none;
     background-color: transparent;
+    background-image: none;
     box-shadow: none;
     color: @disabled;
     border-radius: 0;
@@ -107,6 +108,7 @@ window#waybar.hidden {
 
 #workspaces button:hover {
     background-color: @bg-highlight;
+    background-image: none;
     color: @fg;
     box-shadow: none;
 }
