@@ -46,14 +46,14 @@ case "$BACKEND" in
     rofi)
         menu() {
             rofi -dmenu -p "󰓅 Профиль питания" \
-                -theme-str 'window {width: 30em;} listview {lines: 3;}'
+                -theme-str 'window {width: 17em;} listview {lines: 3;}'
         }
         ;;
     wofi)
         # 3 пункта: 79 (поле ввода + отступы) + 42 на строку.
         menu() {
             wofi --dmenu --cache-file /dev/null --insensitive \
-                --prompt "󰓅 Профиль питания" --width 460 \
+                --prompt "󰓅 Профиль питания" --width 302 \
                 --height $((79 + 42 * 3))
         }
         ;;
