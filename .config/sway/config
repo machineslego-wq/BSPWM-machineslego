@@ -167,7 +167,7 @@ bindsym --to-code $mod+d exec $menu
 bindsym --to-code $mod+b exec firefox
 bindsym --to-code $mod+v exec code
 bindsym --to-code $mod+e exec thunar
-bindsym --to-code $mod+a exec pavucontrol-qt
+bindsym --to-code $mod+a exec pavucontrol
 
 # Датчики в терминале.
 # было: bindsym --to-code $mod+x exec alacritty -e watch -n 1 sensors

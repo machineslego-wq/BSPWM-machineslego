@@ -166,7 +166,7 @@
         "format-icons": ["󰕿", "󰖀", "󰕾"],
         "scroll-step": 5,
         "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
-        "on-click-right": "pavucontrol-qt",
+        "on-click-right": "pavucontrol",
         "tooltip": true,
         "tooltip-format": "{node_name} - {volume}%"
     },

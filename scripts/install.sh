@@ -33,7 +33,7 @@ COMMON="libfuse2t64 qt5-gtk-platformtheme qt6-gtk-platformtheme
     fonts-jetbrains-mono fonts-font-awesome fonts-noto-color-emoji
     papirus-icon-theme bibata-cursor-theme fontconfig
     network-manager nm-connection-editor rfkill
-    bluez blueman pavucontrol-qt
+    bluez blueman pavucontrol
     pipewire pipewire-audio pipewire-pulse wireplumber libspa-0.2-bluetooth
     thunar gvfs gvfs-backends gvfs-fuse brightnessctl lm-sensors upower pciutils
     jq imagemagick xdg-utils xdg-user-dirs xdg-desktop-portal xdg-desktop-portal-gtk
