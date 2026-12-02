@@ -233,7 +233,7 @@ bindsym --to-code $mod+Shift+Alt+r exec sway-record region
 
 ### Клавиши: звук и яркость
 #
-# Звук — local/bin/wpctl-volume (wpctl, OSD через mako).
+# Звук — .local/bin/wpctl-volume (wpctl, OSD через mako).
 bindsym --to-code --locked XF86AudioRaiseVolume exec wpctl-volume up
 bindsym --to-code --locked XF86AudioLowerVolume exec wpctl-volume down
 bindsym --to-code --locked XF86AudioMute exec wpctl-volume mute
