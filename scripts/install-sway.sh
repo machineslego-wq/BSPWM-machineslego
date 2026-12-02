@@ -3,7 +3,7 @@
 # install-sway.sh — Sway и его окружение (переезд с BSPWM)
 # ==========================================================
 # Ставит только пакеты из requirements/sway.txt: конфиги не копирует
-# и сессию не включает (Sway-конфиг живёт в config/sway и линкуется
+# и сессию не включает (Sway-конфиг живёт в .config/sway и линкуется
 # через link.sh). GDM после установки сам покажет сессию Sway.
 # Дополнительно добавляет пользователя в группу input: без неё
 # waybar-модуль keyboard-state не видит клавиатуру и не показывает
@@ -132,7 +132,7 @@ if command -v sway >/dev/null 2>&1; then
     log "Sway: $(sway --version | head -n 1)"
 fi
 log ""
-log "Конфиг Sway лежит в репозитории: config/sway/config"
+log "Конфиг Sway лежит в репозитории: .config/sway/config"
 log "  линкуется в ~/.config/sway через ./scripts/link.sh"
 log "Мониторы и обои: sway-display, терминал: alacritty"
 log "Индикаторы Caps/Num Lock: waybar keyboard-state (группа input)"

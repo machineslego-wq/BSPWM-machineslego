@@ -1,7 +1,7 @@
 # Sway — Wayland-композитор и его окружение (переезд с BSPWM, требует sudo)
 # Устанавливается скриптом scripts/install-sway.sh; конфиги не трогаются.
 #
-# Ставится поверх базовой установки: requirements/apt.txt (шрифты, иконки,
+# Ставится поверх базовой установки: requirements/common.txt (шрифты, иконки,
 # Qt-темы, сеть, звук, jq, brightnessctl). Из базового набора сюда не
 # дублируются, но конфиг Sway их вызывает — искать пакеты здесь:
 #   network-manager       — nmcli и nmtui (wifi wofi, алиас net)
@@ -10,7 +10,7 @@
 #   bluez                 — bluetoothctl (модуль Bluetooth в waybar, алиас bt)
 #   jq                    — sway-display и sway-record
 #   wireplumber           — wpctl (модуль звука в waybar)
-#   qt6-gtk-platformtheme — QT_QPA_PLATFORMTHEME=gtk3 (см. requirements/apt.txt)
+#   qt6-gtk-platformtheme — QT_QPA_PLATFORMTHEME=gtk3 (см. requirements/common.txt)
 #   papirus-icon-theme    — иконки wofi
 # power-profiles-daemon — из requirements/apt-system.txt (модуль профиля питания)
 

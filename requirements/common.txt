@@ -1,0 +1,64 @@
+# Общие пакеты: нужны в любой сессии, без X11/Wayland-оконника.
+# Читается install.sh --profile common|bspwm|sway|all.
+
+# AppImage-рантайм: без libfuse2 Neovim AppImage не стартует.
+libfuse2t64
+
+# Qt-темы: QT_QPA_PLATFORMTHEME=gtk3, Qt следует за Adwaita-dark.
+qt5-gtk-platformtheme
+qt6-gtk-platformtheme
+
+# Шрифты, иконки, курсор
+fonts-jetbrains-mono
+fonts-font-awesome
+fonts-noto-color-emoji
+papirus-icon-theme
+bibata-cursor-theme
+fontconfig
+
+# Сеть
+network-manager
+nm-connection-editor
+rfkill
+
+# Bluetooth и звук
+bluez
+blueman
+pavucontrol-qt
+pipewire
+pipewire-audio
+pipewire-pulse
+wireplumber
+libspa-0.2-bluetooth
+
+# Файловый менеджер и общие утилиты
+thunar
+gvfs
+gvfs-backends
+gvfs-fuse
+brightnessctl
+lm-sensors
+upower
+pciutils
+jq
+imagemagick
+xdg-utils
+xdg-user-dirs
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+lxpolkit
+libnotify-bin
+
+# Терминал, браузер, редакторы, прочее
+alacritty
+firefox-esr
+fish
+eza
+curl
+git
+wget
+unzip
+fastfetch
+copyq
+mc
+vim

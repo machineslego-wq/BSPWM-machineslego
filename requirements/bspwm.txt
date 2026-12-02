@@ -1,0 +1,27 @@
+# BSPWM/X11: оконник, панель, лаунчер, уведомления, скриншоты.
+# Ставится поверх common.txt; без него сессия не поднимется.
+
+# X11 и ввод
+xorg
+xinit
+xserver-xorg-input-libinput
+x11-xserver-utils
+x11-xkb-utils
+
+# Оконник и рабочий стол
+bspwm
+sxhkd
+polybar
+rofi
+dunst
+picom
+feh
+
+# Скриншоты и блокировка X11
+maim
+slop
+scrot
+i3lock-fancy
+xclip
+xss-lock
+xdotool
