@@ -92,7 +92,7 @@ systemctl --user mask waybar.service mako.service lxpolkit.service 2>/dev/null |
 # Sway не умеет условий по hostname, а `workspace <n> output <выход>`
 # должен попасть в конфиг до создания первых столов (из exec_always это
 # поздно). Поэтому карта готовится здесь и подключается из config/sway/config.
-# ПК: 1–7 на основной DP-2 (справа), 8–10 на HDMI-A-4 (слева).
+# ПК: 1–9 на основной DP-2 (справа), 10 на HDMI-A-4 (слева).
 # Ноутбук (`lx15pro-deb`) и нетбук (TravelMate): файл пустой — Sway создаёт
 # столы на текущем выходе, то есть все десять на одном экране, как ветка
 # else в bspwmrc.
@@ -100,12 +100,10 @@ workspaces_conf="$HOME/.cache/sway/workspaces.conf"
 mkdir -p "${workspaces_conf%/*}"
 if [ "$(hostname)" = "lamer-deb" ]; then
     {
-        for ws in 1 2 3 4 5 6 7; do
+        for ws in 1 2 3 4 5 6 7 8 9; do
             echo "workspace $ws output DP-2"
         done
-        for ws in 8 9 10; do
-            echo "workspace $ws output HDMI-A-4"
-        done
+        echo "workspace 10 output HDMI-A-4"
     } > "$workspaces_conf"
 else
     : > "$workspaces_conf"

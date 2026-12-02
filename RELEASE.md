@@ -11,8 +11,8 @@ your stock GNOME when you do not want it.
 - `wofi` is the launcher and the menu backend in Sway; `rofi` stays in
   BSPWM and as the fallback. `foot` is the default terminal, `alacritty`
   remains for X11.
-- Workspaces are pinned to outputs per host: the PC maps 1–7 to `DP-2`
-  and 8–10 to `HDMI-A-4`, laptops get an empty map; the map is generated
+- Workspaces are pinned to outputs per host: the PC maps 1–9 to `DP-2`
+  and 10 to `HDMI-A-4`, laptops get an empty map; the map is generated
   by `sway-session` before Sway starts.
 - `sway-display` sets monitors, geometry and wallpapers; `swaylock` uses
   the same wallpapers.
@@ -131,7 +131,7 @@ v1.9.0 — Sway на каждый день
 
 - Лаунчер и меню в Sway — `wofi`; `rofi` остаётся в BSPWM и как
   запасной. Терминал по умолчанию — `foot`, `alacritty` остаётся для X11.
-- Столы привязаны к выходам по hostname: на ПК 1–7 → `DP-2`, 8–10 →
+- Столы привязаны к выходам по hostname: на ПК 1–9 → `DP-2`, 10 →
   `HDMI-A-4`, ноутбукам достаётся пустая карта; карту генерирует
   `sway-session` до старта Sway.
 - `sway-display` ставит мониторы, геометрию и обои; `swaylock` берёт те
