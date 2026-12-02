@@ -40,8 +40,9 @@ your stock GNOME when you do not want it.
 - `powermenu` chooses the lock screen and the session exit by the current
   desktop, not by the menu backend.
 - `power-profile` takes the menu backend as an argument like the others:
-  `power-profile rofi` in BSPWM, `power-profile wofi` in Sway. Only X11
-  restarts Picom and Polybar; Sway just sets the profile and notifies.
+  `power-profile rofi` in BSPWM, `power-profile wofi` in Sway. Picom and
+  Polybar are restarted only if their processes are running, so Sway is
+  unaffected.
 - Polybar finally has a Bluetooth indicator (`custom/script`, because
   Polybar 3.7 has no `internal/bluetooth`): click to enable, right click
   to disable; `unblock-bt` clears an rfkill lock.
@@ -162,7 +163,8 @@ v1.9.0 — Sway на каждый день
   бэкенду меню.
 - `power-profile` принимает бэкенд меню аргументом, как остальные:
   `power-profile rofi` в BSPWM, `power-profile wofi` в Sway. Picom и
-  Polybar перезапускает только X11; в Sway — профиль и уведомление.
+  Polybar перезапускаются, только если их процессы запущены, поэтому
+  Sway это не затрагивает.
 - В Polybar появился индикатор Bluetooth (`custom/script`, в 3.7 нет
   `internal/bluetooth`): ЛКМ включает, ПКМ выключает; `unblock-bt`
   снимает rfkill-блокировку.

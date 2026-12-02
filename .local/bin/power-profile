@@ -8,9 +8,8 @@
 #   power-profile rofi   # BSPWM, клик по Polybar
 #   power-profile wofi   # Sway
 #
-# В BSPWM после смены профиля Picom перезапускается с нужным
-# конфигом (обычный/eco) и обновляется Polybar. В Sway композитор
-# свой — Picom и Polybar не трогаем, только показываем уведомление.
+# Picom (конфиг обычный/eco) и Polybar перезапускаются, только если
+# их процессы запущены: в Sway их нет, и скрипт ничего не ломает.
 # ==========================================================
 
 set -u
@@ -78,20 +77,24 @@ if ! powerprofilesctl set "$profile" 2>/dev/null; then
     exit 1
 fi
 
-# Sway: свой композитор, Picom и Polybar здесь не работают.
-if [[ ${XDG_CURRENT_DESKTOP:-} == *[Ss]way* || -S ${SWAYSOCK:-} ]]; then
-    notify-send -u low -a "Power" "Режим: $label" \
-        "power-profiles-daemon: $profile"
-    exit 0
+# Picom и Polybar есть только в X11. Проверяем запущенные процессы:
+# в Sway их нет, поэтому скрипт ничего лишнего не трогает.
+note="power-profiles-daemon: $profile"
+if pgrep -x picom >/dev/null; then
+    pkill -x picom
+    sleep 0.2
+    picom --config "$HOME/.config/picom/$conf" &
+    if [ "$profile" = power-saver ]; then
+        note="анимации и тени отключены"
+    else
+        note="анимации включены"
+    fi
 fi
 
-# BSPWM/X11: анимации и тени задаёт Picom, значок профиля — Polybar.
-pkill -x picom
-sleep 0.2
-picom --config "$HOME/.config/picom/$conf" &
-if [ "$profile" = power-saver ]; then
-    notify-send -u low -a "Power" "Режим: $label" "анимации и тени отключены"
-else
-    notify-send -u low -a "Power" "Режим: $label" "анимации включены"
+notify-send -u low -a "Power" "Режим: $label" "$note"
+
+# Polybar перезапускаем по факту процесса, а не по имени сессии.
+if pgrep -u "$(id -u)" -x polybar >/dev/null &&
+   command -v polybar-msg >/dev/null; then
+    polybar-msg cmd restart 2>/dev/null
 fi
-command -v polybar-msg >/dev/null && polybar-msg cmd restart 2>/dev/null
