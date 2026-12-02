@@ -97,7 +97,7 @@ BSPWM-machineslego/
 ├── docs/                        # command docs and cheatsheets (view with rice-doc <name>)
 ├── screenshots/                 # README previews
 ├── themes/telegram/             # Telegram themes: .tdesktop-palette + .attheme (dark + light)
-├── wallpapers/                  # landscape and portrait wallpapers
+├── wallpapers/                  # 1080p/4K and portrait wallpapers
 ├── RELEASE.md                   # release notes for the current tag (EN + RU)
 ├── TODO.md                      # plans, rejected ideas, limitations
 └── LICENSE                      # MIT
