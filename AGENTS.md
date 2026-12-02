@@ -15,7 +15,6 @@
 | `docs/*.md` | инструкции команд и шпаргалки | просмотр: `rice-doc <имя>` |
 | `scripts/system.sh` | правки в `/etc` (тачпад, NM, крышка) | запуск через `sudo`, бэкап `/etc/dotfiles-backup-*` |
 | `scripts/*.sh` | установка и линковка | запуск вручную |
-| `scripts/*.txt` | списки пакетов | читают `scripts/*.sh` |
 | `screenshots/`, `wallpapers/`, `themes/` | картинки для README, темы Telegram | — |
 | `README.md`, `README.ru.md` | публичная документация; раздел «Ядро проекта» — минимальный набор дотфайлов, без которого сессия и райс не работают | — |
 | `DEVICES.md` | железо, мониторы и ветки конфигов трёх машин (внутренний справочник) | — |
@@ -221,10 +220,10 @@ Picom выбирает профиль по `powerprofilesctl get`: `power-saver`
 
 ## Система
 
-- `install.sh` при наличии батареи пишет `/etc/systemd/logind.conf.d/10-lid-suspend.conf`: закрытие крышки → suspend.
+- `scripts/system.sh` при наличии батареи пишет `/etc/systemd/logind.conf.d/10-lid-suspend.conf`: закрытие крышки → suspend.
 - Аудио — PipeWire + WirePlumber (`pipewire`, `pipewire-audio`, `pipewire-pulse`, `wireplumber`). `pactl` в системе нет: громкость и mute — `wpctl`.
-- `scripts/install.sh` (`power-profiles-daemon`, `flatpak`) читает `install.sh`; TLP при наличии удаляется, чтобы не конфликтовать с PPD.
-- `scripts/install-lamp.sh` — локальный веб-стек по `scripts/install-lamp.sh`: Apache, MariaDB (только `127.0.0.1`), PHP `mod_php`, phpMyAdmin на `http://localhost/phpmyadmin`. Две учётки: `devadmin` (полные права) и `project` (только базы `project_%`). Пароли генерируются и пишутся в `~/.config/webstack/credentials` (`chmod 600`); посмотреть — `scripts/install-lamp.sh --show-passwords`, свои — `--password`, перегенерировать — `--reset-passwords`. Скрипт идемпотентен.
+- `scripts/install.sh` ставит `power-profiles-daemon` и `flatpak` (список `SYSTEM`); TLP при наличии удаляется, чтобы не конфликтовать с PPD.
+- `scripts/install-lamp.sh` — локальный веб-стек: Apache, MariaDB (только `127.0.0.1`), PHP `mod_php`, phpMyAdmin на `http://localhost/phpmyadmin`; список пакетов — внутри скрипта. Две учётки: `devadmin` (полные права) и `project` (только базы `project_%`). Пароли генерируются и пишутся в `~/.config/webstack/credentials` (`chmod 600`); посмотреть — `scripts/install-lamp.sh --show-passwords`, свои — `--password`, перегенерировать — `--reset-passwords`. Скрипт идемпотентен.
 
 ## Устройства
 
