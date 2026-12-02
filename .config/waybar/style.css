@@ -53,7 +53,7 @@ window#waybar.hidden {
     background-color: @bg-alt;
     border-radius: 15px;
     margin: 4px 6px;
-    padding: 0 8px;
+    padding: 0 4px;
 }
 
 /* Модули внутри островков — без своих пилюль: только padding */
