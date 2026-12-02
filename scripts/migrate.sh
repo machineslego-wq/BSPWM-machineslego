@@ -14,11 +14,23 @@ echo "=== migrate: old -> ~/.config, ~/.local ==="
 echo "Repository: $DOTFILES"
 echo ""
 
-echo "[1/2] Removing old symlinks..."
+# Git не переносит ignored-файлы: Fish/Tide, CopyQ, GIMP и btop.log
+# остаются в старом config/. Копируем их в новый .config/ без перезаписи.
+if [ -d "$DOTFILES/config" ]; then
+    echo "[0/3] Merging ignored files from old config/..."
+    cp -an "$DOTFILES/config/." "$DOTFILES/.config/"
+    rm -rf "$DOTFILES/config"
+fi
+if [ -d "$DOTFILES/local" ]; then
+    cp -an "$DOTFILES/local/." "$DOTFILES/.local/"
+    rm -rf "$DOTFILES/local"
+fi
+
+echo "[1/3] Removing old symlinks..."
 bash "$DOTFILES/scripts/unlink.sh"
 
 echo ""
-echo "[2/2] Linking new layout..."
+echo "[2/3] Linking new layout..."
 bash "$DOTFILES/scripts/link.sh" all
 
 echo ""
