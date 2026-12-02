@@ -20,7 +20,7 @@
 
 set -u
 
-WALL="$HOME/BSPWM-machineslego/wallpapers"
+WALL="$HOME/.local/share/dotfiles/wallpapers"
 LAND="$WALL/tokyo-night-girl-landscape.jpg"
 PORT="$WALL/tokyo-night-girl-portrait.jpg"
 

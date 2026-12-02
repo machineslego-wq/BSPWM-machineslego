@@ -14,17 +14,17 @@
 - каталоги повторяют `$HOME`: `.config/<pkg>`, `.local/bin/<cmd>`,
   `.local/share/mc/skins`, в корне — `.bashrc`, `.vimrc`, `.xinitrc`,
   `.xprofile`, `.Xresources`;
-- `scripts/link.sh` линкует всё одной командой, `scripts/unlink.sh` снимает
-  только ссылки внутрь репозитория;
+- `scripts/link.sh [common|bspwm|sway|all]` линкует выбранную группу,
+  `scripts/unlink.sh` снимает только ссылки внутрь репозитория;
 - `scripts/install.sh --common|--bspwm|--sway`: сначала линковка, потом
-  `sudo apt`; `--sway` зовёт `install.sh`;
+  одна команда `sudo apt install`;
 - `system/` удалён, вместо него `scripts/system.sh` (тачпад, drop-in
   NetworkManager, сон по крышке) под `sudo`;
-- `profiles/` и `lib.sh` не нужны: группы — один `case` в `install.sh`,
-  пакеты — строками в `install.sh` и `software.sh`.
+- `profiles/` и `lib.sh` не нужны: группы — константы в `link.sh` и
+  `case` в `install.sh`, пакеты — строками в тех же скриптах;
+- `scripts/migrate.sh` — временный переезд со старой структуры, потом удалить.
 
-Осталось на потом: тонкий клон `sparse-checkout` только для common,
-переименование репозитория и путей обоев.
+Осталось на потом: тонкий клон `sparse-checkout` только для common.
 
 ---
 
@@ -268,7 +268,7 @@
 - [x] **Единая тема** — GTK3/GTK4 (свой CSS поверх `Adwaita-dark`), Qt5/Qt6, GIMP 3, CopyQ, Telegram, Midnight Commander.
 - [x] **Node.js без sudo** — `scripts/install-node.sh` (NodeSource LTS, prefix `~/.npm-global`).
 - [x] **Команды в `~/.local/bin`** — `battery`, `cheatsheet-bspwm`, `dunst-history`, `powermenu`, `power-profile`, `screenshot`, `session-restart`, `wpctl-volume`, `wifi` перенесены из `.config/sxhkd/scripts` и `.config/polybar/scripts`; `link.sh`/`unlink.sh` линкуют их поштучно, PATH выставляют `xinitrc`/`xprofile`. В `.config/sxhkd/scripts` остались только хоткей-хелперы (`flag.sh`, `to-preselect.sh`, `preselect-cancel-all.sh`).
-- [x] **Промпт Bash в пресетах** — `home/bashrc` только выбирает файл по `BASH_PROMPT`; пресеты `tokyo-night` (Debian → папка → git → стрелка), `tokyo-night-minimal` (одна строка, без `git`) и `empty` (шаблон для своей темы) лежат в `.config/bash/themes/`. Заголовок окна перенесён внутрь `prompt_command`, мёртвый блок `force_color_prompt` удалён.
+- [x] **Промпт Bash в пресетах** — `home/bashrc` только выбирает файл по `BASH_PROMPT`; пресеты `tokyo-night` (Debian → папка → git → стрелка), `tokyo-night-minimal` (одна строка, без `git`) и `template` (шаблон для своей темы) лежат в `.config/bash/themes/`. Заголовок окна перенесён внутрь `prompt_command`, мёртвый блок `force_color_prompt` удалён.
 
 ---
 
@@ -334,6 +334,6 @@
 - **`window-height` не парсится с унарным минусом.** Пишем `"0 - window-height"` вручную в `picom.conf`.
 - **Celeron N4120: профиль `performance` в PPD недоступен.** Только `balanced` и `power-saver`.
 - **Dunst показывает уведомления только на мониторе `0`** (`monitor = 0` в `dunstrc`). На мультимониторном ПК это основной экран.
-- **Обои привязаны к каталогу клона.** Пути в `bspwmrc` — `$HOME/BSPWM-machineslego/wallpapers/`.
+- **Обои — через стабильный симлинк.** `~/.local/share/dotfiles/wallpapers/`; имя каталога клона не важно.
 - **Vim — без плагинов.** В `~/.vimrc` только настройки и подсветка: нет LSP, дерева файлов и автодополнения — для этого есть Neovim. Файлы с расширением (`*.yaml`, `*.json`, `*.toml`, `*.css` и т.д.) Vim определяет сам, а имена без расширения (`sxhkdrc`, `bspwmrc`, `dunstrc` и т.п.) перечислены в `augroup dotfiles` вручную.
 - **cliphist режет превью по байтам и может разрезать UTF-8.** `wofi-clipboard` прогоняет список через `iconv -f UTF-8 -t UTF-8 -c`; вместе с глобальным `allow_markup=false` это убирает Pango-предупреждения.

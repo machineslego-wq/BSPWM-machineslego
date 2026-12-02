@@ -21,8 +21,8 @@
 # ==========================================================
 
 # --- Обои ---
-image=$HOME/BSPWM-machineslego/wallpapers/tokyo-night-girl-landscape.jpg
-image=HDMI-A-4:$HOME/BSPWM-machineslego/wallpapers/tokyo-night-girl-portrait.jpg
+image=$HOME/.local/share/dotfiles/wallpapers/tokyo-night-girl-landscape.jpg
+image=HDMI-A-4:$HOME/.local/share/dotfiles/wallpapers/tokyo-night-girl-portrait.jpg
 
 # fill — как `bg ... fill` в sway-display: картинка заполняет
 # экран без полей, лишнее обрезается.

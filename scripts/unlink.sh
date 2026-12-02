@@ -10,10 +10,10 @@ DOTFILES=$(cd "$(dirname "$0")/.." && pwd)
 removed=0
 
 for dst in "$HOME"/.[!.]* "$HOME"/.config/* "$HOME"/.local/bin/* \
-           "$HOME"/.local/share/mc/skins/*; do
+           "$HOME"/.local/share/* "$HOME"/.local/share/mc/skins/*; do
     [ -L "$dst" ] || continue
-    case "$(readlink -f "$dst")" in
-        "$DOTFILES"/*)
+    case "$(readlink -m "$dst")" in
+        "$DOTFILES"|"$DOTFILES"/*)
             rm "$dst"
             echo "  unlink: $dst"
             removed=$((removed + 1))

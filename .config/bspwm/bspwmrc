@@ -148,13 +148,13 @@ if [ "$(hostname)" = "lamer-deb" ]; then
     bspc monitor HDMI-A-3 -d X
     bspc config -m HDMI-A-3 top_padding 0
     # На ПК: горизонтальные обои на основной монитор, вертикальные — на второй
-    feh --output DisplayPort-1 --bg-fill "$HOME/BSPWM-machineslego/wallpapers/tokyo-night-girl-landscape.jpg" \
-        --output HDMI-A-3 --bg-fill "$HOME/BSPWM-machineslego/wallpapers/tokyo-night-girl-portrait.jpg" &
+    feh --output DisplayPort-1 --bg-fill "$HOME/.local/share/dotfiles/wallpapers/tokyo-night-girl-landscape.jpg" \
+        --output HDMI-A-3 --bg-fill "$HOME/.local/share/dotfiles/wallpapers/tokyo-night-girl-portrait.jpg" &
 
 else
     bspc monitor -d I II III IV V VI VII VIII IX X
     # На ноутбуках: только горизонтальные на весь экран
-    feh --bg-fill "$HOME/BSPWM-machineslego/wallpapers/tokyo-night-girl-landscape.jpg" &
+    feh --bg-fill "$HOME/.local/share/dotfiles/wallpapers/tokyo-night-girl-landscape.jpg" &
 fi
 
 # Автоматическое удаление отключенных мониторов и столов на них.

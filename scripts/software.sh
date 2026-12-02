@@ -6,12 +6,11 @@
 # редакторы, медиа, архиваторы и прочее.
 # ==========================================================
 
-PKGS="lazygit ripgrep htop ranger btop micro tty-clock tmux
+PKGS="lazygit ripgrep htop ranger micro tty-clock tmux
     mousepad udiskie nfs-common lxrandr redshift gnome-disk-utility
     strawberry mpv vlc obs-studio nsxiv
     7zip xarchiver zathura zathura-pdf-poppler mupdf
-    gimp inkscape libreoffice libreoffice-gtk3
-    cava easyeffects calf-plugins"
+    gimp inkscape libreoffice libreoffice-gtk3"
 
 echo "=== Installing Additional Software (Установка дополнительного софта) ==="
 sudo -v || { echo "sudo required" >&2; exit 1; }

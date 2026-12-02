@@ -96,7 +96,7 @@ BSPWM-machineslego/
 ├── docs/                        # инструкции команд и шпаргалки (просмотр: rice-doc <имя>)
 ├── screenshots/                 # превью для README
 ├── themes/telegram/             # темы Telegram: .tdesktop-palette + .attheme (тёмная + светлая)
-├── wallpapers/                  # обои 1080p/4K и портретные
+├── wallpapers/                  # обои: landscape и portrait
 ├── RELEASE.md                   # заметки к текущему релизу (EN + RU)
 ├── TODO.md                      # планы, отвергнутые идеи, ограничения
 └── LICENSE                      # MIT
@@ -173,7 +173,7 @@ chmod +x scripts/*.sh
 
 `install.sh` сначала линкует конфиги, потом ставит пакеты. Без флага не запускается: выбор группы обязателен.
 
-- **Только конфиги (без изменений в `/etc`):** `./scripts/link.sh` — линкует всё одной командой, структура повторяет `$HOME`
+- **Только конфиги (без изменений в `/etc`):** `./scripts/link.sh [common|bspwm|sway|all]` — по умолчанию `all`; `common` линкует шелл/редакторы/приложения, `bspwm` и `sway` добавляют свои конфиги
 - **Дополнительный софт:** `./scripts/software.sh`
 - **Node.js / npm:** `./scripts/install-node.sh` (отдельно, см. ниже)
 - **PHP / Composer / Laravel:** `./scripts/install-laravel.sh` (отдельно, см. ниже)
@@ -197,6 +197,8 @@ chmod +x scripts/*.sh
 - `.bashrc`, `.vimrc`, `.xinitrc`, `.xprofile`, `.Xresources` → `~/`
 - `.local/bin/<команда>` → `~/.local/bin/<команда>` — поштучно, чужие файлы в `~/.local/bin` (nvim, tree-sitter) не трогает
 - `.local/share/mc/skins/*.ini` → `~/.local/share/mc/skins/`
+- `./scripts/link.sh common|bspwm|sway` линкует одну группу; команды `.local/bin` и скины MC линкуются всегда
+- `~/.local/share/dotfiles` → корень репозитория, обои не зависят от имени каталога клона
 - выставляет `+x` командам из `.local/bin`, скриптам SXHKD и `bspwmrc`
 - выставляет тему курсора GTK в gsettings (`Bibata-Modern-Ice`, 24) — без этого GTK-приложения рисуют стоковый Adwaita, пока Sway и XWayland показывают Bibata
 - при наличии Flatpak выдаёт override'ы: read-only доступ к `xdg-config/gtk-3.0` и `gtk-4.0` плюс `QT_QPA_PLATFORMTHEME=gtk3`; старые override'ы на `qt5ct`, `qt6ct` и `xdg-data/themes` снимаются
@@ -213,7 +215,7 @@ tide configure
 Мастер настроит стиль, цвета и иконки. `config.fish` уже задаёт цвета Fish в Tokyo Night и алиасы `eza`; для `fastfetch` есть отдельный конфиг для TTY.
 
 **Промпт Bash.**
-`~/.bashrc` подключает пресет из `~/.config/bash/themes/<имя>.bash`; имя задаёт `BASH_PROMPT`, по умолчанию `tokyo-night` (Debian → папка → git → стрелка). Ещё два пресета: `tokyo-night-minimal` (одна строка без вызовов `git`) и `empty` — пустой шаблон с закомментированными примерами для своей темы.
+`~/.bashrc` подключает пресет из `~/.config/bash/themes/<имя>.bash`; имя задаёт `BASH_PROMPT`, по умолчанию `tokyo-night` (Debian → папка → git → стрелка). Ещё два пресета: `tokyo-night-minimal` (одна строка без вызовов `git`) и `template` — пустой шаблон с закомментированными примерами для своей темы.
 
 Сменить насовсем — поправить строку `BASH_PROMPT=` в `~/.bashrc`; примерить на один запуск — `BASH_PROMPT=tokyo-night-minimal bash`. Если файла нет, остаётся стоковый `\u@\h:\w\$`.
 
@@ -250,7 +252,7 @@ tide configure
 - `lamer-deb` (десктоп): `xrandr` выставляет `DisplayPort-1` (основной, 144 Гц) и `HDMI-A-3` (слева, повёрнут), `bspc` раскладывает столы I–IX и X, `feh` ставит landscape и portrait обои.
 - любой другой хост: все 10 столов на одном экране и одни landscape-обои.
 
-Пути захардкожены как `$HOME/BSPWM-machineslego/wallpapers/` — если клонируешь репозиторий в другое место, поправь их. Рамки окон: `#24283b` (обычная), `#6b8dd6` (в фокусе), `#bb9af7` (preselect).
+Пути идут через `~/.local/share/dotfiles/wallpapers/` — имя каталога клона не важно. Рамки окон: `#24283b` (обычная), `#6b8dd6` (в фокусе), `#bb9af7` (preselect).
 
 **Скин Midnight Commander.**
 Установлен в `~/.local/share/mc/skins/tokyo-night.ini`. Переключение: `mc` → `F9` → `Setup` → `Colors` → `tokyo-night`.

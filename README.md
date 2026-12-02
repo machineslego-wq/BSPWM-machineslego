@@ -97,7 +97,7 @@ BSPWM-machineslego/
 ├── docs/                        # command docs and cheatsheets (view with rice-doc <name>)
 ├── screenshots/                 # README previews
 ├── themes/telegram/             # Telegram themes: .tdesktop-palette + .attheme (dark + light)
-├── wallpapers/                  # 1080p/4K and portrait wallpapers
+├── wallpapers/                  # landscape and portrait wallpapers
 ├── RELEASE.md                   # release notes for the current tag (EN + RU)
 ├── TODO.md                      # plans, rejected ideas, limitations
 └── LICENSE                      # MIT
@@ -176,7 +176,7 @@ chmod +x scripts/*.sh
 
 `install.sh` links configs first, then installs packages. No flag means no install: the group is required.
 
-- **Configs only (no `/etc` changes):** `./scripts/link.sh` — links everything in one command; the layout mirrors `$HOME`
+- **Configs only (no `/etc` changes):** `./scripts/link.sh [common|bspwm|sway|all]` — `all` by default; `common` links shell/editors/apps, `bspwm` and `sway` add their configs
 - **Extra software:** `./scripts/software.sh`
 - **Node.js / npm:** `./scripts/install-node.sh` (separate, see below)
 - **PHP / Composer / Laravel:** `./scripts/install-laravel.sh` (separate, see below)
@@ -200,6 +200,8 @@ chmod +x scripts/*.sh
 - `.bashrc`, `.vimrc`, `.xinitrc`, `.xprofile`, `.Xresources` → `~/`
 - `.local/bin/<command>` → `~/.local/bin/<command>` — one link per file, foreign files in `~/.local/bin` (nvim, tree-sitter) stay untouched
 - `.local/share/mc/skins/*.ini` → `~/.local/share/mc/skins/`
+- `./scripts/link.sh common|bspwm|sway` links one group; `.local/bin` commands and MC skins are linked in every mode
+- `~/.local/share/dotfiles` → repository root, so wallpapers do not depend on the clone directory name
 - sets `+x` on `.local/bin` commands, SXHKD scripts, and `bspwmrc`
 - sets the GTK cursor theme in gsettings (`Bibata-Modern-Ice`, 24) — without it GTK apps draw the default Adwaita cursor while Sway and XWayland show Bibata
 - with Flatpak installed, adds overrides: read-only access to `xdg-config/gtk-3.0` and `gtk-4.0`, plus `QT_QPA_PLATFORMTHEME=gtk3`; old `qt5ct`/`qt6ct`/`xdg-data/themes` overrides are removed
@@ -216,7 +218,7 @@ tide configure
 The wizard sets style, colors, and icons. `config.fish` already defines Tokyo Night colors and `eza` aliases; `fastfetch` has a separate TTY config.
 
 **Bash prompt.**
-`~/.bashrc` sources a preset from `~/.config/bash/themes/<name>.bash`; the name comes from `BASH_PROMPT`, default `tokyo-night` (Debian → directory → git → arrow). Two more presets: `tokyo-night-minimal` (a single line with no `git` calls) and `empty` — an empty template with commented examples for writing your own.
+`~/.bashrc` sources a preset from `~/.config/bash/themes/<name>.bash`; the name comes from `BASH_PROMPT`, default `tokyo-night` (Debian → directory → git → arrow). Two more presets: `tokyo-night-minimal` (a single line with no `git` calls) and `template` — an empty template with commented examples for writing your own.
 
 To switch for good, edit the `BASH_PROMPT=` line in `~/.bashrc`; to try it for one shell, run `BASH_PROMPT=tokyo-night-minimal bash`. If the file is missing, the stock `\u@\h:\w\$` stays.
 
@@ -253,7 +255,7 @@ There is no picker. Edit the `feh` calls in `~/.config/bspwm/bspwmrc`:
 - `lamer-deb` (desktop): `xrandr` sets up `DisplayPort-1` (primary, 144 Hz) and `HDMI-A-3` (left, rotated), `bspc` assigns workspaces I–IX and X, and `feh` applies landscape and portrait wallpapers.
 - any other host: all 10 workspaces on one screen and a single landscape wallpaper.
 
-Paths are hardcoded as `$HOME/BSPWM-machineslego/wallpapers/` — if you clone the repo elsewhere, update them. Window borders: `#24283b` (normal), `#6b8dd6` (focused), `#bb9af7` (preselect).
+Paths go through `~/.local/share/dotfiles/wallpapers/` — the clone directory name does not matter. Window borders: `#24283b` (normal), `#6b8dd6` (focused), `#bb9af7` (preselect).
 
 **Midnight Commander skin.**
 Installed to `~/.local/share/mc/skins/tokyo-night.ini`. Switch with `mc` → `F9` → `Setup` → `Colors` → `tokyo-night`.

@@ -46,7 +46,7 @@
 
 `link.sh` перед заменой файлов делает бэкап в `~/.dotfiles-backup-*`; `system.sh` — в `/etc/dotfiles-backup-*`.
 
-**Структура повторяет `$HOME`:** `.config/<pkg>`, `.local/bin/<cmd>`, `.local/share/mc/skins`, в корне — `.bashrc`, `.vimrc`, `.xinitrc`, `.xprofile`, `.Xresources`. Поэтому `scripts/link.sh` линкует всё одной командой, без списков и профилей, а `scripts/unlink.sh` проходит по `$HOME` и снимает только ссылки внутрь репозитория. `install.sh --common|--bspwm|--sway` сначала зовёт `link.sh`, потом ставит пакеты через `sudo apt`.
+**Структура повторяет `$HOME`:** `.config/<pkg>`, `.local/bin/<cmd>`, `.local/share/mc/skins`, в корне — `.bashrc`, `.vimrc`, `.xinitrc`, `.xprofile`, `.Xresources`. `scripts/link.sh` без аргумента линкует всё, с аргументом `common|bspwm|sway` — только конфиги группы (команды `.local/bin` и скины MC линкуются всегда). Группы — константы в самом `link.sh`, отдельных файлов-списков нет. `~/.local/share/dotfiles` — стабильный симлинк на корень репозитория, чтобы обои не зависели от имени каталога. `scripts/unlink.sh` проходит по `$HOME` и снимает только ссылки внутрь репозитория. `install.sh --common|--bspwm|--sway` сначала зовёт `link.sh <группа>`, потом ставит пакеты через `sudo apt`. `scripts/migrate.sh` — временный скрипт переезда со старой структуры, удалить после установки на всех машинах.
 
 ## Правила
 
@@ -193,7 +193,7 @@ Picom выбирает профиль по `powerprofilesctl get`: `power-saver`
 ## Терминал и шелл
 
 - Alacritty: `.config/alacritty/alacritty.toml`, `JetBrainsMono Nerd Font 10`, `opacity = 1` (прозрачность отвергнута), `live_config_reload = true`.
-- Bash-промпт: `.bashrc` только выбирает файл из `.config/bash/themes/` по `BASH_PROMPT` (по умолчанию `tokyo-night`; есть `tokyo-night-minimal` и `empty`). Нет файла — стоковый `PS1`. Применение — `exec bash` или `source ~/.bashrc`.
+- Bash-промпт: `.bashrc` только выбирает файл из `.config/bash/themes/` по `BASH_PROMPT` (по умолчанию `tokyo-night`; есть `tokyo-night-minimal` и `template`). Нет файла — стоковый `PS1`. Применение — `exec bash` или `source ~/.bashrc`.
 - Fish/Tide: `.config/fish/config.fish`; Tide ставится `install.sh`. Сгенерированное в git не коммитить.
 - Алиасы без лаунчера — в `.bashrc` и `.config/fish/config.fish`: `net` (nmtui), `wifi-list`, `wifi-connect[-ask]`, `wifi-on/off`, `bt[-on/-off]`, `pp`/`pp-set bal|eco|perf`, `rh` (`rice-help`).
 - `rice-help` (алиас `rh`) берёт команды из `.local/bin` (только исполняемые) и алиасы из `.bashrc` (описание — комментарий в конце строки). Новый алиас с комментарием появляется сам; `rice-help <слово>` фильтрует.
@@ -246,7 +246,7 @@ Picom выбирает профиль по `powerprofilesctl get`: `power-saver`
 - Hostname-ветки: `.config/bspwm/bspwmrc` и `.config/sway/config` (автозапуск OpenRGB — только `lamer-deb`), `.local/bin/sway-session` (карта столов), `.local/bin/sway-display` (`lamer-deb`).
 - Имена хостов: ПК `lamer-deb`, ноутбук `lx15pro-deb`; нетбук TravelMate — имя снять `hostname`, в конфигах он попадает в ветку по умолчанию. Пользователь везде `nikita`.
 - Имена мониторов: `DisplayPort-1`/`HDMI-A-3` в X11, `DP-2`/`HDMI-A-4` в Sway (в `sway-session`/`~/.cache/sway/workspaces.conf`, `sway-display` и `swaylock`).
-- Обои: пути в `bspwmrc` — `$HOME/BSPWM-machineslego/wallpapers/`; клон в другом каталоге ломает обои. Выборщика нет и не будет.
+- Обои: пути в `bspwmrc` — `~/.local/share/dotfiles/wallpapers/`; имя каталога клона не важно. Выборщика нет и не будет.
 
 ## Устаревшее и служебное
 

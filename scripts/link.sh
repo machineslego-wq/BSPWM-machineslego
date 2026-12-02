@@ -2,13 +2,47 @@
 # =========================================================
 # link.sh — линковка .config/, .local/ и домашних файлов в $HOME
 # =========================================================
-# Каталоги в репозитории повторяют $HOME: .config/<pkg> -> ~/.config/<pkg>,
-# .local/bin/<cmd> -> ~/.local/bin/<cmd>, .bashrc -> ~/.bashrc.
-# Старые файлы уходят в ~/.dotfiles-backup-YYYYMMDD-HHMMSS.
+#   ./scripts/link.sh            всё
+#   ./scripts/link.sh common     шелл, редакторы, приложения, GTK
+#   ./scripts/link.sh bspwm      common + X11-конфиги
+#   ./scripts/link.sh sway       common + Wayland-конфиги
+#
+# Команды .local/bin и скины MC линкуются всегда. Старые файлы
+# уходят в ~/.dotfiles-backup-YYYYMMDD-HHMMSS.
 # =========================================================
 
 DOTFILES=$(cd "$(dirname "$0")/.." && pwd)
 BACKUP="$HOME/.dotfiles-backup-$(date +%Y%m%d-%H%M%S)"
+
+COMMON_CONFIG="bash fish nvim btop cava easyeffects fastfetch copyq newt
+    alacritty gtk-3.0 gtk-4.0"
+BSPWM_CONFIG="bspwm sxhkd polybar picom rofi dunst xdg-desktop-portal"
+SWAY_CONFIG="sway waybar wofi mako foot swaylock swappy xdg-desktop-portal"
+COMMON_HOME=".bashrc .vimrc"
+BSPWM_HOME=".xinitrc .xprofile .Xresources"
+
+case "${1:-all}" in
+    all)
+        configs=$(cd "$DOTFILES/.config" && echo *)
+        home_files="$COMMON_HOME $BSPWM_HOME"
+        ;;
+    common)
+        configs="$COMMON_CONFIG"
+        home_files="$COMMON_HOME"
+        ;;
+    bspwm)
+        configs="$COMMON_CONFIG $BSPWM_CONFIG"
+        home_files="$COMMON_HOME $BSPWM_HOME"
+        ;;
+    sway)
+        configs="$COMMON_CONFIG $SWAY_CONFIG"
+        home_files="$COMMON_HOME"
+        ;;
+    *)
+        echo "Usage: $0 [common|bspwm|sway|all]" >&2
+        exit 1
+        ;;
+esac
 
 link() {
     local src="$1" dst="$2"
@@ -25,9 +59,14 @@ link() {
     echo "  link:   $dst"
 }
 
-# ~/.config/<pkg> — каталогами
-for pkg in "$DOTFILES"/.config/*; do
-    link "$pkg" "$HOME/.config/$(basename "$pkg")"
+# ~/.config/<pkg> — по выбранной группе
+for name in $configs; do
+    link "$DOTFILES/.config/$name" "$HOME/.config/$name"
+done
+
+# Домашние файлы
+for f in $home_files; do
+    link "$DOTFILES/$f" "$HOME/$f"
 done
 
 # ~/.local/bin/<cmd> — поштучно: рядом лежат чужие nvim, tree-sitter, zed
@@ -41,10 +80,8 @@ for skin in "$DOTFILES"/.local/share/mc/skins/*; do
     link "$skin" "$HOME/.local/share/mc/skins/$(basename "$skin")"
 done
 
-# Домашние файлы
-for f in .bashrc .vimrc .xinitrc .xprofile .Xresources; do
-    [ -e "$DOTFILES/$f" ] && link "$DOTFILES/$f" "$HOME/$f"
-done
+# Стабильный путь к репозиторию: обои не зависят от имени каталога.
+link "$DOTFILES" "$HOME/.local/share/dotfiles"
 
 chmod +x "$DOTFILES"/.local/bin/* 2>/dev/null || true
 

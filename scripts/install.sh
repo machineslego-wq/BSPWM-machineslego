@@ -38,7 +38,8 @@ COMMON="libfuse2t64 qt5-gtk-platformtheme qt6-gtk-platformtheme
     thunar gvfs gvfs-backends gvfs-fuse brightnessctl lm-sensors upower pciutils
     jq imagemagick xdg-utils xdg-user-dirs xdg-desktop-portal xdg-desktop-portal-gtk
     lxpolkit libnotify-bin
-    alacritty firefox-esr fish eza curl git wget unzip fastfetch copyq mc vim"
+    alacritty firefox-esr fish eza curl git wget unzip fastfetch copyq mc vim
+    btop cava easyeffects calf-plugins"
 
 BSPWM="xorg xinit xserver-xorg-input-libinput x11-xserver-utils x11-xkb-utils
     bspwm sxhkd polybar rofi dunst picom feh
@@ -53,9 +54,9 @@ SWAY="sway swaybg swayidle swaylock waybar wofi foot
 SYSTEM="power-profiles-daemon flatpak"
 
 case "${1:-}" in
-    --common) PKGS="$COMMON $SYSTEM" ;;
-    --bspwm)  PKGS="$COMMON $BSPWM $SYSTEM" ;;
-    --sway)   PKGS="$COMMON $SWAY $SYSTEM" ;;
+    --common) PKGS="$COMMON $SYSTEM"; LINK=common ;;
+    --bspwm)  PKGS="$COMMON $BSPWM $SYSTEM"; LINK=bspwm ;;
+    --sway)   PKGS="$COMMON $SWAY $SYSTEM"; LINK=sway ;;
     -h|--help) usage; exit 0 ;;
     *) usage >&2; exit 1 ;;
 esac
@@ -67,7 +68,7 @@ echo ""
 
 # 1. Линковка конфигов — до любых установок.
 echo "[1/5] Linking configs..."
-env HOME="$REAL_HOME" bash "$DOTFILES/scripts/link.sh"
+env HOME="$REAL_HOME" bash "$DOTFILES/scripts/link.sh" "$LINK"
 
 # 2. Пользовательские бинарники (без sudo).
 echo "[2/5] Installing Neovim, tree-sitter and font..."
