@@ -46,7 +46,7 @@ super + x
 
 # Выбор режима питания (Super + Alt + P)
 super + alt + p
-    power-profile --menu rofi &
+    power-profile rofi &
 
 # Управление Wi-Fi (Super + Alt + N)
 super + alt + n

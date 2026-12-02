@@ -3,11 +3,10 @@
 # power-profile — Профиль питания: статус для панели и меню
 # ==========================================================
 # Без аргументов — текущий профиль (Polybar опрашивает раз в 60 с).
-# --menu [rofi|wofi] — выбор профиля. Бэкенд можно не указывать:
-#   Sway/Wayland → wofi, иначе → rofi.
+# rofi|wofi — меню выбора профиля, как у wifi/battery/powermenu:
 #
-#   power-profile --menu rofi   # BSPWM, клик по Polybar
-#   power-profile --menu wofi   # Sway
+#   power-profile rofi   # BSPWM, клик по Polybar
+#   power-profile wofi   # Sway
 #
 # В BSPWM после смены профиля Picom перезапускается с нужным
 # конфигом (обычный/eco) и обновляется Polybar. В Sway композитор
@@ -18,18 +17,17 @@ set -u
 
 usage() {
     cat >&2 <<'EOF'
-Использование: power-profile [--menu [rofi|wofi]]
+Использование: power-profile [rofi|wofi]
 
   без аргументов  текущий профиль (для панели)
-  --menu          меню выбора; бэкенд по сессии: wofi в Sway, rofi иначе
-  --menu rofi     меню rofi (BSPWM)
-  --menu wofi     меню wofi (Sway)
+  rofi            меню rofi (BSPWM)
+  wofi            меню wofi (Sway)
 EOF
 }
 
 case "${1:-}" in
     '')           MODE=status ;;
-    --menu)       MODE=menu; BACKEND=${2:-} ;;
+    rofi|wofi)    MODE=menu; BACKEND=$1 ;;
     -h|--help)    usage; exit 0 ;;
     *)            usage; exit 2 ;;
 esac
@@ -44,15 +42,7 @@ if [ "$MODE" = status ]; then
     exit 0
 fi
 
-# Бэкенд меню: явный аргумент важнее автоопределения.
-if [ -z "$BACKEND" ]; then
-    if [[ ${XDG_CURRENT_DESKTOP:-} == *[Ss]way* || -S ${SWAYSOCK:-} ]]; then
-        BACKEND=wofi
-    else
-        BACKEND=rofi
-    fi
-fi
-
+# Бэкенд меню задан аргументом, как в wifi/battery/powermenu.
 case "$BACKEND" in
     rofi)
         menu() {

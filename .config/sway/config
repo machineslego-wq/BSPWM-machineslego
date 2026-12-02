@@ -185,7 +185,7 @@ bindsym --to-code $mod+Alt+n exec wifi wofi
 bindsym --to-code $mod+Alt+b exec battery wofi
 
 # Профиль питания (power-profiles-daemon + wofi).
-bindsym --to-code $mod+Alt+p exec power-profile --menu wofi
+bindsym --to-code $mod+Alt+p exec power-profile wofi
 
 # Telegram (flatpak) через WS-прокси.
 bindsym --to-code $mod+Alt+t exec sh -c 'tg-ws-proxy & sleep 1 && flatpak run org.telegram.desktop'
