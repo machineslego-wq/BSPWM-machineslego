@@ -3,7 +3,7 @@
 Берёт указанную картинку, конвертирует её в PNG (не больше 4K) и ставит
 фоном входа SDDM и экрана блокировки Plasma.
 
-Команда: `local/bin/lock-image` (после `link.sh` — `~/.local/bin/lock-image`).
+Команда: `.local/bin/lock-image` (после `link.sh` — `~/.local/bin/lock-image`).
 
 ## Использование
 

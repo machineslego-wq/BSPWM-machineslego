@@ -4,7 +4,7 @@
 GNOME. Не трогает не-DE софт (GIMP, Inkscape, LibreOffice, OBS, Krita, …),
 дотфайлы и репозиторий. Любой шаг можно откатить.
 
-Команда: `local/bin/kde-migrate` (после `link.sh` — `~/.local/bin/kde-migrate`).
+Команда: `.local/bin/kde-migrate` (после `link.sh` — `~/.local/bin/kde-migrate`).
 Эта документация рядом с командой не линкуется и не исполняется.
 
 ## Что делает
@@ -137,7 +137,7 @@ kde-migrate snapshot --force        # переснять снимок (толь�
 
 ## Что где менять в скрипте
 
-Все наборы — массивы в начале `local/bin/kde-migrate`:
+Все наборы — массивы в начале `.local/bin/kde-migrate`:
 
 | Массив | Что добавлять |
 |---|---|
@@ -164,14 +164,14 @@ kde-migrate snapshot --force        # переснять снимок (толь�
 После правки:
 
 ```bash
-bash -n local/bin/kde-migrate
+bash -n .local/bin/kde-migrate
 kde-migrate install            # dry-run
 kde-migrate status
 ```
 
 ## Порталы, вход и окружение
 
-Все настройки порталов лежат в репозитории, `config/xdg-desktop-portal/`
+Все настройки порталов лежат в репозитории, `.config/xdg-desktop-portal/`
 (этот каталог симлинком подключён к `~/.config/xdg-desktop-portal`):
 
 | Файл | Для кого | Что внутри |
@@ -197,7 +197,7 @@ xdg-desktop-portal выбирает файл по `XDG_CURRENT_DESKTOP`:
 | `/etc/X11/default-display-manager` | текущий DM | нет (перезаписывается) |
 | symlink `/etc/systemd/system/display-manager.service` | sddm ↔ gdm | нет (переключается) |
 
-`~/.xprofile` и `config/gtk-*` не меняются: GTK-приложения под Plasma
+`~/.xprofile` и `.config/gtk-*` не меняются: GTK-приложения под Plasma
 продолжают работать с твоим `gtk.css` и Adwaita-dark. Поэтому
 `kde-config-gtk-style` намеренно **не** устанавливается.
 

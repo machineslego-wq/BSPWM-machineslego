@@ -43,7 +43,7 @@
 ## ✨ Особенности
 
 - **Native Modules First:** Polybar использует стоковые `internal/bspwm`, `internal/xwindow`, `internal/battery`, `internal/backlight`, `internal/network`, `internal/pulseaudio`, `internal/xkeyboard` и `internal/date`. Ноль фоновых bash-циклов; исключение — скрипт статуса Bluetooth: в Polybar 3.7 нет `internal/bluetooth`.
-- **Команды по требованию:** `wifi`, `powermenu`, `battery`, `bluetooth`, `unblock-bt`, `power-profile`, `screenshot`, `wpctl-volume`, `dunst-history`, `session-restart`, `cheatsheet-bspwm` и `rice-help` лежат в `~/.local/bin` (PATH), там же набор Sway (обвязка `sway-cheatsheet {rofi|wofi}`, `sway-display`, `sway-record`, `sway-screenshot`, `sway-session`, меню на wofi — `wofi-clipboard`); `wifi`, `battery` и `powermenu` принимают бэкенд меню аргументом (`wifi wofi`/`battery wofi`/`powermenu wofi` в Sway, `rofi` — в BSPWM); флаги окон — в `config/sxhkd/scripts`. Запускаются по хоткею и сразу завершаются.
+- **Команды по требованию:** `wifi`, `powermenu`, `battery`, `bluetooth`, `unblock-bt`, `power-profile`, `screenshot`, `wpctl-volume`, `dunst-history`, `session-restart`, `cheatsheet-bspwm` и `rice-help` лежат в `~/.local/bin` (PATH), там же набор Sway (обвязка `sway-cheatsheet {rofi|wofi}`, `sway-display`, `sway-record`, `sway-screenshot`, `sway-session`, меню на wofi — `wofi-clipboard`); `wifi`, `battery` и `powermenu` принимают бэкенд меню аргументом (`wifi wofi`/`battery wofi`/`powermenu wofi` в Sway, `rofi` — в BSPWM); флаги окон — в `.config/sxhkd/scripts`. Запускаются по хоткею и сразу завершаются.
 - **Машинные утилиты:** `start-llm` (llama.cpp), `start-comfy` (ComfyUI), `mount-nas` (NFS), `openrgb-i2c-fix`, `sddm-avatar`, `check-hardware`. Docker-команды машинно-специфичны: проверяют демон и печатают справку, если не хватает аргумента. Хелперы Apache — `vhost-add` / `vhost-remove`: создают и удаляют виртуальный хост (интерактивно, через `sudo`, правят `/etc/apache2` и `/etc/hosts`; `apache2` в `requirements/` не входит).
 - **Автоопределение железа:** `polybar/launch.sh` сам находит батарею (`POLYBAR_BAT`), адаптер питания (`POLYBAR_AC`) и карту подсветки (`POLYBAR_BACKLIGHT`) в `/sys/class/…` — имена не захардкожены.
 - **Обои — только `feh`:** никакого скрипта-выборщика, state-файла и превью. Два статичных вызова `feh` в `bspwmrc`: landscape на основной монитор, portrait на повёрнутый. Сменить обои = поправить одну строку.
@@ -54,7 +54,7 @@
 - **Профили питания:** Performance / Balanced / Power Saver через PPD. В `power-saver` Picom автоматически переключается на `picom-eco.conf` — без анимаций и теней.
 - **Единый стиль:** Polybar, Rofi, Dunst, Picom, Alacritty/Foot, Fish, Cava, Btop, CopyQ, Midnight Commander и Telegram оформлены в Tokyo Night. GTK и Qt не перекрашиваются: стоковая `Adwaita-dark` с `color-scheme=prefer-dark`, Qt следует за GTK через платформенную тему `gtk3`.
 - **Workflow:** история буфера (CopyQ в BSPWM, cliphist + wofi в Sway), история уведомлений (Rofi), скриншоты сразу в буфер, мгновенные пометки на скриншоте (swappy) и запись экрана по хоткею (wf-recorder), шпаргалки по хоткеям (Rofi в BSPWM, wofi в Sway), Neovim в стиле базового VS Code со своей шпаргалкой.
-- **Запасной Vim:** обычный `vim` из `apt.txt` без плагинов — подсветка синтаксиса почти для всего, гибридная нумерация (абсолютный номер на строке курсора, относительные вокруг) и постоянная история изменений. Конфиг — `~/.vimrc` (`home/vimrc`).
+- **Запасной Vim:** обычный `vim` из `common.txt` без плагинов — подсветка синтаксиса почти для всего, гибридная нумерация (абсолютный номер на строке курсора, относительные вокруг) и постоянная история изменений. Конфиг — `~/.vimrc` (`.vimrc`).
 - **Стабильность:** автозапуск в `bspwmrc` защищён от дублей через `pgrep`/`pkill`, поэтому `Super + Alt + R` и полный рестарт сессии не плодят процессы.
 - **Несколько машин:** hostname-ветвления в `bspwmrc` (десктоп с двумя мониторами и ноутбуки), но при желании конфиг сводится к одной машине.
 - **Запись экрана и OBS (Sway):** скриншоты по хоткеям снимаются напрямую через `grim`/`slurp`; быстрая запись — `wf-recorder` (`Super + Shift + R` — экран, `Super + Shift + Alt + R` — область, повторное нажатие останавливает), клипы без звука (для записи со звуком — OBS), кодек — `libx264` (VAAPI убран: на Intel не использовался, на AMD был непроверенной веткой). Каждое состояние — уведомление, включая код возврата. Тяжёлая запись и демонстрация экрана — через `xdg-desktop-portal-wlr` + PipeWire; Sway сам экспортирует окружение в systemd/dbus, а `portals.conf` направляет `ScreenCast`/`Screenshot` на `wlr`. OBS должен быть запущен как нативный Wayland-клиент. Аннотации к скриншотам — `swappy` (`Super + Shift + A`), история буфера — `cliphist` (`Super + Shift + V`, последние 100 записей).
@@ -63,7 +63,7 @@
 
 ```text
 BSPWM-machineslego/
-├── config/                      # симлинки в ~/.config/*
+├── .config/                      # симлинки в ~/.config/*
 │   ├── alacritty/               # терминал BSPWM/запасной: палитра Tokyo Night, шрифт 10
 │   ├── bash/themes/             # пресеты промпта: tokyo-night, tokyo-night-minimal
 │   ├── bspwm/bspwmrc            # автозапуск, мониторы, обои, рамки окон
@@ -88,12 +88,12 @@ BSPWM-machineslego/
 │   ├── sxhkd/                   # sxhkdrc + хелперы хоткеев (scripts/)
 │   ├── waybar/                  # config.jsonc + style.css: панель Sway
 │   └── wofi/                    # лаунчер Sway; rofi — в BSPWM
-├── home/                        # симлинки в ~/*: .bashrc, .vimrc, .xinitrc, .xprofile, .Xresources
-├── local/bin/                   # команды в ~/.local/bin: wifi, screenshot, wpctl-volume, ...
-├── local/share/mc/skins/        # скин Midnight Commander
-├── system/etc/                  # копируется в /etc: touchpad, NetworkManager, interfaces
-├── scripts/                     # install.sh, link.sh, unlink.sh, software.sh, install-node.sh, install-laravel.sh, install-lamp.sh, install-sway.sh
-├── requirements/                # списки пакетов: apt.txt, apt-system.txt, software.txt, sway.txt
+├── .bashrc .vimrc .xinitrc      # файлы домашнего каталога
+├── .xprofile .Xresources        #   (симлинки в ~/)
+├── .local/bin/                  # команды в ~/.local/bin: wifi, screenshot, wpctl-volume, ...
+├── .local/share/mc/skins/       # скин Midnight Commander
+├── scripts/                     # link.sh, unlink.sh, install.sh, system.sh, software.sh, install-*.sh
+├── requirements/                # common.txt, bspwm.txt, sway.txt, apt-system.txt, software.txt
 ├── docs/                        # инструкции команд и шпаргалки (просмотр: rice-doc <имя>)
 ├── screenshots/                 # превью для README
 ├── themes/telegram/             # темы Telegram: .tdesktop-palette + .attheme (тёмная + светлая)
@@ -112,7 +112,7 @@ BSPWM-machineslego/
 
 ```text
 BSPWM-machineslego/
-├── config/
+├── .config/
 │   ├── bspwm/bspwmrc               # X11: старт сессии, автозапуск, мониторы, обои, рамки
 │   ├── sxhkd/sxhkdrc               # X11: все горячие клавиши
 │   ├── polybar/
@@ -134,10 +134,9 @@ BSPWM-machineslego/
 │   ├── swaylock/config             # Wayland: экран блокировки
 │   ├── gtk-3.0/                    # GTK3: только settings.ini (сток, тёмное)
 │   ├── gtk-4.0/                    # GTK4: только settings.ini (тёмное через color-scheme)
-├── home/
-│   ├── xinitrc                     # X11: startx → BSPWM, PATH с ~/.local/bin
-│   └── xprofile                    # X11: то же окружение при входе через DM
-├── local/bin/
+├── .xinitrc                        # X11: startx → BSPWM, PATH с ~/.local/bin
+├── .xprofile                       # X11: то же окружение при входе через DM
+├── .local/bin/
 │   ├── sway-session                # Wayland: обёртка запуска — PATH, окружение, карта столов
 │   └── sway-display                # Wayland: мониторы, геометрия, обои
 └── wallpapers/                     # обои, на которые ссылаются bspwmrc и sway-display
@@ -145,12 +144,12 @@ BSPWM-machineslego/
 
 Что сюда не входит и почему:
 
-- `local/bin/*` кроме `sway-session` и `sway-display` — команды по требованию
+- `.local/bin/*` кроме `sway-session` и `sway-display` — команды по требованию
   (`wifi`, `screenshot`, `powermenu`): без них сессия и панель работают, просто
   часть хоткеев ничего не делает.
-- `config/nvim`, `btop`, `cava`, `copyq`, `themes/` — приложения, а не
+- `.config/nvim`, `btop`, `cava`, `copyq`, `themes/` — приложения, а не
   рабочий стол.
-- `scripts/`, `requirements/`, `system/` — установка и системные правки, не рантайм.
+- `scripts/`, `requirements/` — установка и системные правки, не рантайм.
 - Шрифты (JetBrainsMono Nerd Font), иконки (Papirus-Dark) и курсор (Bibata) —
   пакеты, а не дотфайлы; без них райс выглядит сломанно, но сессия стартует.
 
@@ -159,10 +158,10 @@ BSPWM-machineslego/
 - **ОС:** Debian 13 Trixie, **Wayland** (целевая сессия — Sway, BSPWM/X11 остаётся запасной).
 - **Утилиты:** `git`, `sudo`, интернет для первой установки.
 - **Аудио:** PipeWire (`pipewire`, `pipewire-audio`, `pipewire-pulse`, `wireplumber`). Модуль Polybar `internal/pulseaudio` работает через `pipewire-pulse`; скрипт громкости использует `wpctl`.
-- **Шрифты:** JetBrainsMono Nerd Font (ставит `install.sh`), Papirus-Dark и Bibata (ставятся из `apt.txt`).
+- **Шрифты:** JetBrainsMono Nerd Font (ставит `install.sh`), Papirus-Dark и Bibata (ставятся из `common.txt`).
 - **Flatpak:** опционально. Ставится `install.sh` вместе с Flathub; `link.sh` выдаёт Flatpak-приложениям доступ к темам.
 - **Neovim:** `ripgrep` для Telescope (`find_files`, `live_grep`) — есть в `requirements/software.txt`.
-- **Vim:** обычный `vim` из `apt.txt` — запасной редактор для правки конфигов (без плагинов); конфиг — `home/vimrc` → `~/.vimrc`.
+- **Vim:** обычный `vim` из `common.txt` — запасной редактор для правки конфигов (без плагинов); конфиг — `.vimrc` → `~/.vimrc`.
 
 ## 🛠 Установка
 
@@ -170,15 +169,17 @@ BSPWM-machineslego/
 git clone https://github.com/machineslego-wq/BSPWM-machineslego ~/BSPWM-machineslego
 cd ~/BSPWM-machineslego
 chmod +x scripts/*.sh
-./scripts/install.sh
+./scripts/install.sh --sway     # или --bspwm, или --common
 ```
 
-- **Только конфиги (без изменений в `/etc`):** `./scripts/link.sh`
+`install.sh` сначала линкует конфиги, потом ставит пакеты. Без флага не запускается: выбор группы обязателен.
+
+- **Только конфиги (без изменений в `/etc`):** `./scripts/link.sh` — линкует всё одной командой, структура повторяет `$HOME`
 - **Дополнительный софт:** `./scripts/software.sh`
 - **Node.js / npm:** `./scripts/install-node.sh` (отдельно, см. ниже)
 - **PHP / Composer / Laravel:** `./scripts/install-laravel.sh` (отдельно, см. ниже)
 - **Локальный веб-стек:** `./scripts/install-lamp.sh` (Apache + PHP + MariaDB + phpMyAdmin, см. ниже)
-- **Sway (основная сессия):** `./scripts/install-sway.sh` — ставит пакеты из `requirements/sway.txt` поверх базовой установки: шрифты, иконки, платформенная тема Qt `gtk3`, сеть (`nmcli`/`nmtui` из `network-manager`) и звук (`wpctl` из `wireplumber`) приходят из `apt.txt`. Добавляет пользователя в группу `input` (индикаторы Caps/Num Lock в waybar), конфиги не трогает; `--session` дополнительно добавляет сессию в GDM, которая запускает `sway-session` (обёртка с окружением: под Wayland `xinitrc`/`xprofile` не работают). BSPWM при этом не удаляется: он остаётся запасной X11-сессией. Сам Sway настраивается в `config/sway`: только рамки (pixel 2), без отступов, цвета рамок Tokyo Night, терминал `foot` (`config/foot`; `alacritty` — для BSPWM), waybar вместо Polybar, wofi, мониторы и обои — через `sway-display`, а карту столов генерирует `sway-session` по hostname (на ПК 1–7 привязаны к `DP-2`, 8–10 — к `HDMI-A-4`; ноутбукам и нетбукам достаётся пустая карта, и столы создаются на текущем выходе); конфиг Sway подключает её через include, потому что условий по hostname у Sway нет, а карта должна быть известна до создания первых столов, блокировка — `swaylock` (`config/swaylock`: синее кольцо при вводе, оранжевые символы пароля, те же обои, что на рабочем столе), скриншоты — через `sway-screenshot`, меню Wi-Fi, батареи и питания — через `wifi wofi`, `battery wofi`, `powermenu wofi`, уведомления — `mako` (`config/mako`) в стиле `dunst`
+- **Sway (основная сессия):** `./scripts/install.sh --sway` — линкует common и ставит пакеты Sway (`install-sway.sh`, `requirements/sway.txt`): шрифты, иконки, платформенная тема Qt `gtk3`, сеть (`nmcli`/`nmtui` из `network-manager`) и звук (`wpctl` из `wireplumber`) приходят из `common.txt`. Добавляет пользователя в группу `input` (индикаторы Caps/Num Lock в waybar), конфиги не трогает; `--session` дополнительно добавляет сессию в GDM, которая запускает `sway-session` (обёртка с окружением: под Wayland `xinitrc`/`xprofile` не работают). BSPWM при этом не удаляется: он остаётся запасной X11-сессией. Сам Sway настраивается в `.config/sway`: только рамки (pixel 2), без отступов, цвета рамок Tokyo Night, терминал `foot` (`.config/foot`; `alacritty` — для BSPWM), waybar вместо Polybar, wofi, мониторы и обои — через `sway-display`, а карту столов генерирует `sway-session` по hostname (на ПК 1–7 привязаны к `DP-2`, 8–10 — к `HDMI-A-4`; ноутбукам и нетбукам достаётся пустая карта, и столы создаются на текущем выходе); конфиг Sway подключает её через include, потому что условий по hostname у Sway нет, а карта должна быть известна до создания первых столов, блокировка — `swaylock` (`.config/swaylock`: синее кольцо при вводе, оранжевые символы пароля, те же обои, что на рабочем столе), скриншоты — через `sway-screenshot`, меню Wi-Fi, батареи и питания — через `wifi wofi`, `battery wofi`, `powermenu wofi`, уведомления — `mako` (`.config/mako`) в стиле `dunst`
 - **Откат:** `./scripts/unlink.sh`
 - **Запуск:** `sway-session` из TTY или сессия в GDM, добавленная `install-sway.sh --session`; `startx` по-прежнему поднимает запасной BSPWM.
 
@@ -186,18 +187,18 @@ chmod +x scripts/*.sh
 
 ### Что делает `install.sh`
 
-1. **Пользовательский уровень (без sudo):** Neovim AppImage в `~/.local/bin/nvim`, `tree-sitter` CLI ≥ 0.26.1 в `~/.local/bin`, JetBrainsMono Nerd Font в `~/.local/share/fonts`, линковка конфигов через `link.sh`, Fisher + Tide.
-2. **Пакеты (sudo):** всё из `requirements/apt.txt`; при наличии **TLP** он удаляется, чтобы не конфликтовать с `power-profiles-daemon`. Ставятся PPD и Flatpak, подключается Flathub.
-3. **Системные конфиги:** `system/**` копируется в `/etc/**` с бэкапом в `/etc/dotfiles-backup-YYYYMMDD-HHMMSS`.
-4. **Крышка ноутбука:** если есть батарея, пишется `/etc/systemd/logind.conf.d/10-lid-suspend.conf` (`HandleLidSwitch=suspend`); на десктопе шаг пропускается.
+1. **Линковка:** `link.sh` — `.config/`, `.local/` и домашние файлы в `$HOME`.
+2. **Пользовательский уровень (без sudo):** Neovim AppImage в `~/.local/bin/nvim`, `tree-sitter` CLI в `~/.local/bin`, JetBrainsMono Nerd Font в `~/.local/share/fonts`, Fisher + Tide.
+3. **Пакеты (sudo):** `common.txt` + `bspwm.txt` или `sway.txt` (для `--sway` пакеты ставит `install-sway.sh`), плюс `apt-system.txt`.
+4. **Системные правки:** `scripts/system.sh` через `sudo` — тачпад, NetworkManager, сон по крышке.
 
 ### Что делает `link.sh`
 
-- `config/<pkg>` → `~/.config/<pkg>`
-- `home/<file>` → `~/.<file>`
-- `local/bin/<команда>` → `~/.local/bin/<команда>` — поштучно, чужие файлы в `~/.local/bin` (nvim, tree-sitter) не трогает
-- `local/share/mc/skins/*.ini` → `~/.local/share/mc/skins/`
-- выставляет `+x` командам из `local/bin`, скриптам SXHKD и `bspwmrc`
+- `.config/<pkg>` → `~/.config/<pkg>`
+- `.bashrc`, `.vimrc`, `.xinitrc`, `.xprofile`, `.Xresources` → `~/`
+- `.local/bin/<команда>` → `~/.local/bin/<команда>` — поштучно, чужие файлы в `~/.local/bin` (nvim, tree-sitter) не трогает
+- `.local/share/mc/skins/*.ini` → `~/.local/share/mc/skins/`
+- выставляет `+x` командам из `.local/bin`, скриптам SXHKD и `bspwmrc`
 - выставляет тему курсора GTK в gsettings (`Bibata-Modern-Ice`, 24) — без этого GTK-приложения рисуют стоковый Adwaita, пока Sway и XWayland показывают Bibata
 - при наличии Flatpak выдаёт override'ы: read-only доступ к `xdg-config/gtk-3.0` и `gtk-4.0` плюс `QT_QPA_PLATFORMTHEME=gtk3`; старые override'ы на `qt5ct`, `qt6ct` и `xdg-data/themes` снимаются
 
@@ -240,7 +241,7 @@ tide configure
 
 Если адаптер залочен (`bluetoothctl show` → `PowerState: off-blocked`), `bluetoothctl power on` возвращает ошибку — `unblock-bt` снимает rfkill-блок (sudo в терминале, pkexec из хоткея) и включает адаптер.
 
-`nmtui` перекрашен в палитру Tokyo Night: `config/newt/colors` (симлинк `~/.config/newt`) подключается из `~/.bashrc` / `config.fish` двумя переменными. `NEWT_COLORS_FILE` — палитра libnewt (`nmtui`, `whiptail`); `NMT_NEWT_COLORS_FILE` — дополнительные наборы самого nmtui (`badLabel`, `plainLabel`, `disabledButton`, `textboxWithBackground`), которые без этого рисуются светлыми плашками. Цвета заданы именами ANSI, поэтому оттенки берутся из палитры терминала, а фон — штатный, без подложки.
+`nmtui` перекрашен в палитру Tokyo Night: `.config/newt/colors` (симлинк `~/.config/newt`) подключается из `~/.bashrc` / `config.fish` двумя переменными. `NEWT_COLORS_FILE` — палитра libnewt (`nmtui`, `whiptail`); `NMT_NEWT_COLORS_FILE` — дополнительные наборы самого nmtui (`badLabel`, `plainLabel`, `disabledButton`, `textboxWithBackground`), которые без этого рисуются светлыми плашками. Цвета заданы именами ANSI, поэтому оттенки берутся из палитры терминала, а фон — штатный, без подложки.
 
 У компактных кнопок nmtui (`<OK>`, `<Назад>`, `<Изменить>`) libnewt красит кнопку в фокусе цветом `button`, а без фокуса — `compactbutton`: `actbutton` для них не используется. Поэтому акцентная заливка задана у `button`, приглушённая плашка — у `compactbutton`.
 
@@ -275,7 +276,7 @@ sudo systemctl kill -s HUP systemd-logind
 Конфиг на Lua, плагины ставит встроенный `vim.pack` (Neovim 0.12), список — в `lua/plugins.lua`, версии фиксирует `nvim-pack-lock.json`. Первый запуск требует сети: `vim.pack` качает плагины, Mason — LSP-серверы в `~/.local/share/nvim/mason/bin`. Обновление плагинов: `:lua vim.pack.update()` и `:restart`; парсеры Treesitter — `:TSUpdate`. Полная шпаргалка — `rice-doc nvim` (файл `docs/nvim.md`).
 
 **Vim.**
-Запасной редактор без плагинов: `home/vimrc` → `~/.vimrc`. Включены подсветка синтаксиса и `filetype plugin indent on`, гибридная нумерация (на строке курсора — абсолютный номер, вокруг — относительные), постоянная история изменений в `~/.vim/undo`, 4 пробела по умолчанию (2 для json/yaml/html/css/scss/js/ts/vue) и типы файлов для конфигов без расширения (`sxhkdrc`, `bspwmrc`, `xinitrc`, `dunstrc`, `picom*.conf`, `NetworkManager.conf`, `copyq*.conf`, `*.tdesktop-palette`). Цвета берутся из палитры терминала (Tokyo Night в Alacritty), тема не переопределяется. Изменения применяются через `:source ~/.vimrc`.
+Запасной редактор без плагинов: `.vimrc` → `~/.vimrc`. Включены подсветка синтаксиса и `filetype plugin indent on`, гибридная нумерация (на строке курсора — абсолютный номер, вокруг — относительные), постоянная история изменений в `~/.vim/undo`, 4 пробела по умолчанию (2 для json/yaml/html/css/scss/js/ts/vue) и типы файлов для конфигов без расширения (`sxhkdrc`, `bspwmrc`, `xinitrc`, `dunstrc`, `picom*.conf`, `NetworkManager.conf`, `copyq*.conf`, `*.tdesktop-palette`). Цвета берутся из палитры терминала (Tokyo Night в Alacritty), тема не переопределяется. Изменения применяются через `:source ~/.vimrc`.
 
 **Node.js и npm.**
 `./scripts/install-node.sh` подключает NodeSource и ставит LTS. Переменные: `NODE_CHANNEL=lts|current|<major>` (по умолчанию `lts`), `UPDATE_NPM=1` — ещё и `npm@latest`. Глобальные пакеты ставятся в `~/.npm-global` (`prefix` в `~/.npmrc`), PATH добавляют и Fish, и bash. Если стоит NVM, он подключается в конце `~/.bashrc` и может переопределить `node`/`npm`.
@@ -287,22 +288,23 @@ sudo systemctl kill -s HUP systemd-logind
 `./scripts/install-lamp.sh` ставит Apache, MariaDB, PHP (`mod_php`) и phpMyAdmin по списку `requirements/lamp.txt`: Apache на localhost, MariaDB слушает только `127.0.0.1`, phpMyAdmin — `http://localhost/phpmyadmin`. Создаются две учётки: `devadmin` с полными правами (локальная разработка) и `project` — только на базы с префиксом `project_` (может создавать их по маске). Пароли генерируются случайно и сохраняются в `~/.config/webstack/credentials` (`chmod 600`, в git не попадает), в конце скрипт печатает их. Посмотреть позже: `./scripts/install-lamp.sh --show-passwords`; задать свои: `--password '...'`; перегенерировать: `--reset-passwords`. Скрипт идемпотентен — повторный запуск сохраняет базы и пароли.
 
 **Темы.**
-- **GTK3/GTK4:** своего CSS нет. `config/gtk-3.0/settings.ini` и `config/gtk-4.0/settings.ini` задают стоковую `Adwaita-dark`, JetBrainsMono, Papirus-Dark и курсор Bibata. `link.sh` дополнительно выставляет в gsettings `gtk-theme=Adwaita-dark`, `color-scheme=prefer-dark` и курсор: libadwaita (GTK4) понимает только `color-scheme`, а `gtk-theme-name` игнорирует.
+- **GTK3/GTK4:** своего CSS нет. `.config/gtk-3.0/settings.ini` и `.config/gtk-4.0/settings.ini` задают стоковую `Adwaita-dark`, JetBrainsMono, Papirus-Dark и курсор Bibata. `link.sh` дополнительно выставляет в gsettings `gtk-theme=Adwaita-dark`, `color-scheme=prefer-dark` и курсор: libadwaita (GTK4) понимает только `color-scheme`, а `gtk-theme-name` игнорирует.
 - **Qt5/Qt6:** следуют за GTK. `sway-session`, `xinitrc` и `xprofile` выставляют `QT_QPA_PLATFORMTHEME=gtk3`; `qt5-gtk-platformtheme`/`qt6-gtk-platformtheme` читают Adwaita-dark и шрифт из GTK. Своих палитр нет; у VLC остаётся своя тёмная палитра.
-- **CopyQ:** в git только тема Tokyo Night; `copyq.conf`, команды и история остаются локальными (`config/copyq/*` в `.gitignore`). История и геометрия окна в git не попадают.
-- **Cava:** `config/cava/config` — спектр в терминале. 60 fps для мгновенной реакции, `noise_reduction = 20`: подъём без задержки, спад резкий, но плавный. Один моно-спектр по всей ширине — низкие частоты слева, высокие справа; градиент по высоте столбика — синий → голубой → фиолетовый → коралловый. Запуск — `cava` (в Alacritty), конфиг читается при старте.
-- **Btop:** `config/btop/btop.conf` + `config/btop/themes/tokyo-night.theme`. Тема на той же палитре, что Polybar/Waybar: фон `#1a1b26`, текст `#c0caf5`, акцент `#7aa2f7`, приглушённый `#565f89`. Графики CPU и процессов идут синий → фиолетовый → коралловый, температура и диски — зелёный → жёлтый → красный. `color_theme = "tokyo-night"` ищет тему в пользовательском каталоге, системный путь не захардкожен. Запуск — `btop`; конфиг читается при старте.
-- **EasyEffects:** пресеты в `config/easyeffects/output/*.json`. Сервис запускается из `bspwmrc`, если бинарник установлен; для эффектов может понадобиться `calf-plugins` из `requirements/software.txt`.
+- **CopyQ:** в git только тема Tokyo Night; `copyq.conf`, команды и история остаются локальными (`.config/copyq/*` в `.gitignore`). История и геометрия окна в git не попадают.
+- **Cava:** `.config/cava/config` — спектр в терминале. 60 fps для мгновенной реакции, `noise_reduction = 20`: подъём без задержки, спад резкий, но плавный. Один моно-спектр по всей ширине — низкие частоты слева, высокие справа; градиент по высоте столбика — синий → голубой → фиолетовый → коралловый. Запуск — `cava` (в Alacritty), конфиг читается при старте.
+- **Btop:** `.config/btop/btop.conf` + `.config/btop/themes/tokyo-night.theme`. Тема на той же палитре, что Polybar/Waybar: фон `#1a1b26`, текст `#c0caf5`, акцент `#7aa2f7`, приглушённый `#565f89`. Графики CPU и процессов идут синий → фиолетовый → коралловый, температура и диски — зелёный → жёлтый → красный. `color_theme = "tokyo-night"` ищет тему в пользовательском каталоге, системный путь не захардкожен. Запуск — `btop`; конфиг читается при старте.
+- **EasyEffects:** пресеты в `.config/easyeffects/output/*.json`. Сервис запускается из `bspwmrc`, если бинарник установлен; для эффектов может понадобиться `calf-plugins` из `requirements/software.txt`.
 - **Telegram:** темы лежат в `themes/telegram/` — тёмная `tokyo-night.*` (Tokyo Night с оранжевым акцентом) и светлая `tokyo-night-light.*` (Tokyo Night Day, синий акцент). Каждая в двух форматах: `.tdesktop-palette` (Desktop) и `.attheme` (мобильная/legacy). Автоустановки нет, чтобы не ломать пути Flatpak:
   1. скопируй файл в `~/.var/app/org.telegram.desktop/data/TelegramDesktop/tdata/theme/` (Flatpak) или `~/.local/share/TelegramDesktop/tdata/theme/` (обычная версия);
   2. перезапусти Telegram;
   3. **Чат-фон** → **Изменить тему** → `tokyo-night` (или `tokyo-night-light`).
 - **Midnight Commander:** см. скин выше.
 
-**Системные конфиги (`system/etc/`).**
-- `X11/xorg.conf.d/30-touchpad.conf` — libinput: tap-to-click, natural scrolling, clickfinger, two-finger scroll, отключение тачпада при наборе.
-- `NetworkManager/NetworkManager.conf` — `plugins=ifupdown,keyfile` и `managed=true`, чтобы NM не игнорировал интерфейсы из `/etc/network/interfaces`.
-- `network/interfaces` — стандартный `lo` + `source /etc/network/interfaces.d/*`.
+**Системные правки (`sudo ./scripts/system.sh`).**
+- `/etc/X11/xorg.conf.d/30-touchpad.conf` — libinput: tap-to-click, natural scrolling, clickfinger, two-finger scroll, отключение тачпада при наборе.
+- `/etc/NetworkManager/conf.d/90-ifupdown-managed.conf` — drop-in `[ifupdown] managed=true`; сам `/etc/network/interfaces` не перезаписывается.
+- `/etc/systemd/logind.conf.d/10-lid-suspend.conf` — сон при закрытии крышки.
+- Старые файлы — в `/etc/dotfiles-backup-*`.
 
 **Тонирование обоев под палитру** (по желанию, ImageMagick):
 
@@ -318,8 +320,8 @@ convert /path/to/original.jpg -fill "#e1e2e7" -colorize 50% -modulate 120,80,100
 **Порталы Sway (OBS, демонстрация экрана, PipeWire).**
 Порталы запускаются по D-Bus при первом запросе, поэтому `graphical-session.target` им не нужен. Ломается только окружение: у `xdg-desktop-portal-wlr.service` стоит `ConditionEnvironment=WAYLAND_DISPLAY`, а `systemd --user` не знает переменных Sway, пока их туда не импортируют.
 
-- `config/sway/config` при старте выполняет `dbus-update-activation-environment --systemd --all`: в systemd и dbus попадают `WAYLAND_DISPLAY`, `SWAYSOCK`, `DISPLAY`, `XDG_CURRENT_DESKTOP` и переменные тем/курсора из `sway-session`. Проверка: `systemctl --user show-environment | grep WAYLAND`.
-- `config/xdg-desktop-portal/portals.conf` → `~/.config/xdg-desktop-portal/portals.conf`. Направляет `ScreenCast` и `Screenshot` на `wlr`, всё остальное — на `gtk` (это не даёт `xdg-desktop-portal-hyprland` заявить `sway` через `UseIn`).
+- `.config/sway/config` при старте выполняет `dbus-update-activation-environment --systemd --all`: в systemd и dbus попадают `WAYLAND_DISPLAY`, `SWAYSOCK`, `DISPLAY`, `XDG_CURRENT_DESKTOP` и переменные тем/курсора из `sway-session`. Проверка: `systemctl --user show-environment | grep WAYLAND`.
+- `.config/xdg-desktop-portal/portals.conf` → `~/.config/xdg-desktop-portal/portals.conf`. Направляет `ScreenCast` и `Screenshot` на `wlr`, всё остальное — на `gtk` (это не даёт `xdg-desktop-portal-hyprland` заявить `sway` через `UseIn`).
 
 OBS нужно запускать как Wayland-клиент (`QT_QPA_PLATFORM=wayland obs`), иначе он уйдёт в XWayland. Нужен `slurp`.
 
@@ -456,7 +458,7 @@ OBS нужно запускать как Wayland-клиент (`QT_QPA_PLATFORM=
 - **Сон на AMD:** на Ryzen 7000-й серии ноутбук может выключаться вместо сна. Добавь `mem_sleep_default=s2idle` в GRUB, если столкнулся с этим.
 - **Dunst на нескольких мониторах:** уведомления показываются только на мониторе `0` (`monitor = 0` в `dunstrc`).
 - **`window-height` в Picom:** унарный минус не парсится — в правилах пишется `"0 - window-height"` вручную.
-- **Порталы Sway на Debian 13:** `xdg-desktop-portal-wlr` пропускается с `unmet condition check ConditionEnvironment=WAYLAND_DISPLAY`, если окружение Sway не попало в `systemd --user`. Работоспособность держит строка `dbus-update-activation-environment` в `config/sway/config`; `graphical-session.target` остаётся inactive намеренно.
+- **Порталы Sway на Debian 13:** `xdg-desktop-portal-wlr` пропускается с `unmet condition check ConditionEnvironment=WAYLAND_DISPLAY`, если окружение Sway не попало в `systemd --user`. Работоспособность держит строка `dbus-update-activation-environment` в `.config/sway/config`; `graphical-session.target` остаётся inactive намеренно.
 
 ## 🗺 Планы
 

@@ -74,7 +74,7 @@
 | `rice-check` | 2 | 16 | симлинки, `bash -n`, картинки README | **A** |
 | `rice-help` + `rice-doc` | 1,5 | — | обнаружимость команд | **A** |
 | `bspwmrc` | 2 | 48 | оконный менеджер | **must** |
-| `sxhkdrc` + `config/sxhkd/scripts` | 3 | 122 | 42 биндинга | **must** |
+| `sxhkdrc` + `.config/sxhkd/scripts` | 3 | 122 | 42 биндинга | **must** |
 | Polybar (786 строк, 17 модулей) | 9 | 137 | вся панель X11 | **A**, но не наращивать |
 | Picom: база (radius 15, тени, fading) | 2 | 17 | скругления и тени | **A** |
 | Picom: пер-апп анимации (Dunst/Telegram/Firefox) | 3 | — | почти не видно | **D** |
