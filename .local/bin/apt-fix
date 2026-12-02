@@ -1,6 +1,6 @@
 #!/bin/bash
 # ==========================================================
-# apt-fix — Починка APT после 404: сброс списков и обновление
+# apt-fix — Починка APT после 404 и смена ветки Debian
 # ==========================================================
 # Использование: apt-fix [--dry-run] [--yes] [пакет...]
 #
@@ -12,12 +12,21 @@
 #   4. apt-get -f install
 #   5. apt-get install <пакет>, если он указан
 #
-# Не меняет sources.list, не делает purge и autoremove.
+# Смена ветки: впиши нужное кодовое имя в TARGET_SUITE и запусти apt-fix.
+# Скрипт сохранит резервную копию sources.list, заменит имя ветки в
+# строках deb.debian.org/security.debian.org, обновит индексы и запустит
+# apt-get full-upgrade. Сторонние репозитории (Docker, Microsoft,
+# NodeSource) не меняются. После перехода верни TARGET_SUITE="".
+#
+# Не меняет зеркала и не делает purge/autoremove.
 # По умолчанию спрашивает подтверждение; --yes отключает вопросы,
 # --dry-run только печатает шаги.
 # ==========================================================
 
 set -euo pipefail
+
+# Целевая ветка Debian: пусто — только починка; forky — переход на Debian 14.
+TARGET_SUITE="${TARGET_SUITE:-}"
 
 DRY=0
 YES=0
@@ -29,6 +38,8 @@ usage() {
 
 Сбрасывает индексы APT и заново скачивает их, затем чинит
 незавершённые установки и (если указан пакет) ставит его.
+Если задана TARGET_SUITE, заодно переводит sources.list на эту ветку
+и запускает full-upgrade.
 
 Флаги:
   --dry-run, -n   показать шаги, ничего не менять
@@ -36,10 +47,10 @@ usage() {
   -h, --help      эта справка
 
 Примеры:
-  apt-fix                 # сброс кэша и списков + update + fix-broken
-  apt-fix gitg            # то же и установить gitg
-  apt-fix --dry-run gitg  # посмотреть план
-  apt-fix --yes gitg      # без вопросов
+  apt-fix                         # починка после 404
+  apt-fix gitg                    # починка и установка gitg
+  TARGET_SUITE=forky apt-fix      # перейти на Debian 14
+  apt-fix --dry-run gitg          # посмотреть план
 EOF
 }
 
@@ -81,7 +92,46 @@ cache_size() {
     du -sh /var/cache/apt/archives 2>/dev/null | cut -f1 || true
 }
 
+# Файлы, где живут строки Debian. Сторонние репозитории отсеиваются по URI.
+deb_files=()
+[ -f /etc/apt/sources.list ] && deb_files+=(/etc/apt/sources.list)
+while IFS= read -r f; do
+    deb_files+=("$f")
+done < <(
+    find /etc/apt/sources.list.d -maxdepth 1 -type f \
+        \( -name '*.list' -o -name '*.sources' \) \
+        -exec grep -lE 'deb\.debian\.org|security\.debian\.org' {} + 2>/dev/null || true
+)
+
+# Текущая ветка — из первой строки deb/deb-src или из Suites: (deb822).
+current_suite=""
+for f in "${deb_files[@]}"; do
+    current_suite=$(sed -nE \
+        's/^[[:space:]]*deb(-src)?[[:space:]]+[^[:space:]]+[[:space:]]+([^[:space:]]+).*/\2/p' \
+        "$f" | head -n1)
+    [ -n "$current_suite" ] && break
+    current_suite=$(sed -nE \
+        's/^[[:space:]]*Suites:[[:space:]]*([^[:space:],]+).*/\1/p' "$f" | head -n1)
+    [ -n "$current_suite" ] && break
+done
+
+switch=0
+if [ -n "$TARGET_SUITE" ] && [ -n "$current_suite" ] &&
+   [ "$TARGET_SUITE" != "$current_suite" ]; then
+    switch=1
+fi
+
 echo "=== apt-fix: сброс индексов APT ==="
+if [ -n "$current_suite" ]; then
+    if (( switch )); then
+        echo "ветка Debian: $current_suite → $TARGET_SUITE"
+    else
+        echo "ветка Debian: $current_suite"
+    fi
+else
+    echo "ветка Debian: не найдена в sources.list"
+    [ -n "$TARGET_SUITE" ] && echo "TARGET_SUITE=$TARGET_SUITE проигнорирована"
+fi
 echo "индексы: $(lists_count) файлов, $(lists_size)"
 echo "кэш .deb: $(cache_size)"
 
@@ -99,6 +149,13 @@ if (( ! DRY )); then
 
     if (( ! YES )); then
         echo
+        if (( switch )); then
+            echo "ВНИМАНИЕ: sources.list будет переведён с $current_suite"
+            echo "на $TARGET_SUITE, затем запустится full-upgrade — обновится"
+            echo "вся система, часть пакетов может быть удалена."
+            echo "Резервная копия sources.list сохранится рядом с оригиналом."
+            echo
+        fi
         echo "Будут удалены индексы APT и скачанные .deb; установленные"
         echo "пакеты и настройки не затрагиваются."
         read -r -p "Продолжить? [y/N] " ans || die "нет ввода — запусти с --yes"
@@ -109,14 +166,28 @@ if (( ! DRY )); then
     fi
 fi
 
-echo
-echo "1/5. Очищаю кэш скачанных пакетов..."
+step=0
+next() { step=$((step + 1)); printf '\n%s. %s\n' "$step" "$*"; }
+
+# Переписываем только файлы Debian: чужие репозитории остаются как есть.
+if (( switch )); then
+    ts=$(date +%Y%m%d-%H%M%S)
+    next "Перевожу sources.list на $TARGET_SUITE..."
+    for f in "${deb_files[@]}"; do
+        bak="$f.bak.$ts"
+        run "${SUDO[@]}" cp -a "$f" "$bak"
+        echo "  ${f}: $current_suite → $TARGET_SUITE (копия $bak)"
+        run "${SUDO[@]}" sed -i -E "s/\\<$current_suite\\>/$TARGET_SUITE/g" "$f"
+    done
+fi
+
+next "Очищаю кэш скачанных пакетов..."
 run "${SUDO[@]}" apt-get clean
 
-echo "2/5. Удаляю старые индексы..."
+next "Удаляю старые индексы..."
 run "${SUDO[@]}" find /var/lib/apt/lists -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
 
-echo "3/5. Скачиваю свежие индексы..."
+next "Скачиваю свежие индексы..."
 if (( DRY )); then
     printf '+ %s\n' "${SUDO[*]} apt-get -o Acquire::Retries=3 update"
 else
@@ -127,29 +198,41 @@ else
         die "apt update завершился с кодом $rc. Проверь сеть и зеркало; индексы будут скачаны при следующем apt update"
     fi
     if grep -q '404' <<<"$out"; then
+        mirror_suite=${TARGET_SUITE:-$current_suite}
         echo
         echo "ВНИМАНИЕ: в apt update снова есть 404. Похоже, зеркало"
         echo "рассинхронизировано. Попробуй временно другое зеркало:"
-        echo "  echo 'deb http://ftp.de.debian.org/debian trixie main contrib non-free-firmware' \\"
-        echo "    | sudo tee /etc/apt/sources.list.d/trixie-mirror.list"
+        echo "  echo 'deb http://ftp.de.debian.org/debian $mirror_suite main contrib non-free-firmware' \\"
+        echo "    | sudo tee /etc/apt/sources.list.d/$mirror_suite-mirror.list"
         echo "  sudo apt update"
     fi
 fi
 
-echo "4/5. Чиню незавершённые установки..."
 APT_YES=()
 if (( YES )); then
     APT_YES=(-y)
 fi
+
+if (( switch )); then
+    next "Обновляю систему до $TARGET_SUITE (full-upgrade)..."
+    run "${SUDO[@]}" apt-get full-upgrade "${APT_YES[@]}"
+fi
+
+next "Чиню незавершённые установки..."
 run "${SUDO[@]}" apt-get -f install "${APT_YES[@]}"
 
 if (( ${#PKGS[@]} )); then
-    echo "5/5. Устанавливаю: ${PKGS[*]}"
+    next "Устанавливаю: ${PKGS[*]}"
     run "${SUDO[@]}" apt-get install "${APT_YES[@]}" "${PKGS[@]}"
 else
-    echo "5/5. Пакет не указан — установка пропущена."
+    next "Пакет не указан — установка пропущена."
 fi
 
+if (( switch )); then
+    echo
+    echo "Готово. Верни TARGET_SUITE=\"\" в apt-fix, чтобы следующие"
+    echo "запуски были только починкой."
+fi
 echo
 if (( DRY )); then
     echo "DRY-RUN: ничего не изменено."

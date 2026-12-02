@@ -11,6 +11,7 @@
 #   flatpak repair      только с --fix и только --user
 #   systemctl --failed  упавшие системные юниты
 #   journalctl -p 3     ошибки этого загрузa (последние 50, справочно)
+#   ветка Debian        os-release против TARGET_SUITE из apt-fix
 #
 # Использование:
 #   sys-check                    отчёт в stdout
@@ -40,7 +41,7 @@ while (($#)); do
         --fix) fix=1; shift ;;
         --reinstall-missing) reinstall=1; shift ;;
         --journal-quiet) journal_quiet=1; shift ;;
-        -h|--help) sed -n '2,29p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
         *) echo "sys-check: неизвестный аргумент: $1" >&2; exit 2 ;;
     esac
 done
@@ -56,6 +57,19 @@ as_root() {
 out=$(mktemp) || exit 1
 trap 'rm -f "$out"' EXIT
 status=0
+
+# --- 0. ветка Debian ----------------------------------------------------
+# TARGET_SUITE задаётся в apt-fix: пусто — сверять нечего, иначе после
+# переключения os-release должен совпасть с целевой веткой.
+os_suite=$(sed -n 's/^VERSION_CODENAME=//p' /etc/os-release 2>/dev/null | head -n1)
+apt_suite=${TARGET_SUITE:-$(sed -n \
+    's/^TARGET_SUITE="\${TARGET_SUITE:-\(.*\)}"/\1/p' \
+    "$(dirname "$(readlink -f "$0")")/apt-fix" 2>/dev/null | head -n1 || true)}
+suite_note=""
+if [ -n "$apt_suite" ] && [ -n "$os_suite" ] && [ "$apt_suite" != "$os_suite" ]; then
+    suite_note=" (в apt-fix задана $apt_suite — запусти apt-fix)"
+    status=1
+fi
 
 # --- 1. файлы пакетов ---------------------------------------------------
 dpkg_v=$(as_root dpkg -V 2>&1) || true
@@ -128,6 +142,10 @@ mapfile -t missing_pkgs < <(printf '%s\n' "${missing_pkgs[@]:-}" | sed '/^$/d' |
 
 # --- отчёт --------------------------------------------------------------
 {
+    echo "=== ветка Debian ==="
+    echo "${os_suite:-неизвестна}${suite_note}"
+
+    echo
     echo "=== dpkg -V (файлы пакетов) ==="
     [ -n "$dpkg_v" ] && printf '%s\n' "$dpkg_v" || echo "всё на месте"
 

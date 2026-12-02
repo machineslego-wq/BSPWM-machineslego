@@ -70,8 +70,8 @@ your stock GNOME when you do not want it.
 - `scripts/install-lamp.sh` — Apache, MariaDB, PHP and phpMyAdmin on
   `localhost/phpmyadmin`, two database accounts, generated passwords in
   `~/.config/webstack/credentials`.
-- `apt-fix` — repairs APT after 404 errors; `kde-migrate` — reversible
-  GNOME → Plasma migration; `lock-image` — SDDM and KDE lock-screen
+- `apt-fix` — repairs APT after 404 errors and can switch the Debian
+  suite with one variable; `lock-image` — SDDM and KDE lock-screen
   wallpaper.
 - `start-llm` is rewritten on llama.cpp: model slots (GGUF), ROCm/Vulkan,
   an OpenAI-compatible API and a WebUI, with `opencode` configured
@@ -85,8 +85,8 @@ your stock GNOME when you do not want it.
   `rice-help` lists every command and alias and can filter them.
 - `rice-check` verifies symlinks, the commands referenced by the hotkey
   configs, `bash -n` syntax and README images.
-- `AGENTS.md` is now a project map, and `docs/roi.md` estimates what the
-  rice costs in hours and what actually pays off.
+- `AGENTS.md` is now a project map, and `TODO.md` keeps the cost
+  verdicts: what pays off, what stays frozen, what to skip.
 
 ## ⚠️ Migration notes
 
@@ -190,8 +190,8 @@ v1.9.0 — Sway на каждый день
 - `scripts/install-lamp.sh` — Apache, MariaDB, PHP и phpMyAdmin на
   `localhost/phpmyadmin`, две учётки БД, сгенерированные пароли в
   `~/.config/webstack/credentials`.
-- `apt-fix` — починка APT после 404; `kde-migrate` — обратимая миграция
-  GNOME → Plasma; `lock-image` — обои SDDM и экрана блокировки KDE.
+- `apt-fix` — починка APT после 404 и смена ветки Debian одной
+  переменной; `lock-image` — обои SDDM и экрана блокировки KDE.
 - `start-llm` переписан на llama.cpp: слоты моделей (GGUF), ROCm/Vulkan,
   OpenAI-совместимый API и WebUI, `opencode` настраивается отдельно.
 - `install-laravel.sh` и `install-node.sh`: PHP/Composer/Laravel и
@@ -204,8 +204,8 @@ v1.9.0 — Sway на каждый день
   искать по ним.
 - `rice-check` проверяет симлинки, команды из конфигов хоткеев,
   синтаксис `bash -n` и картинки README.
-- `AGENTS.md` стал картой проекта, а `docs/roi.md` оценивает райс в
-  часах: что окупается, а что нет.
+- `AGENTS.md` стал картой проекта, а `TODO.md` хранит выводы о цене:
+  что окупается, что заморожено, что не делать.
 
 ## ⚠️ Что делать при обновлении
 
