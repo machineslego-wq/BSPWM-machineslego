@@ -15,7 +15,7 @@
 | `docs/*.md` | инструкции команд и шпаргалки | просмотр: `rice-doc <имя>` |
 | `scripts/system.sh` | правки в `/etc` (тачпад, NM, крышка) | запуск через `sudo`, бэкап `/etc/dotfiles-backup-*` |
 | `scripts/*.sh` | установка и линковка | запуск вручную |
-| `requirements/*.txt` | списки пакетов | читают `scripts/*.sh` |
+| `scripts/*.txt` | списки пакетов | читают `scripts/*.sh` |
 | `screenshots/`, `wallpapers/`, `themes/` | картинки для README, темы Telegram | — |
 | `README.md`, `README.ru.md` | публичная документация; раздел «Ядро проекта» — минимальный набор дотфайлов, без которого сессия и райс не работают | — |
 | `DEVICES.md` | железо, мониторы и ветки конфигов трёх машин (внутренний справочник) | — |
@@ -38,8 +38,8 @@
 | Настройки GTK | `.config/gtk-3.0/settings.ini`, `.config/gtk-4.0/settings.ini`: Adwaita-dark, шрифт, иконки, курсор |
 | Терминалы | `.config/foot/foot.ini` (Sway, по умолчанию); `.config/alacritty/alacritty.toml` (BSPWM и запасной) |
 | Редакторы | `.config/nvim/`, `.vimrc` |
-| Пакеты | `requirements/common.txt` (общее), `bspwm.txt` (X11), `sway.txt` (Sway), `apt-system.txt` (системное), `software.txt` (опциональное) |
-| Установка и линковка | `scripts/install.sh`, `link.sh`, `unlink.sh`, `software.sh`, `install-node.sh`, `install-laravel.sh`, `install-sway.sh` |
+| Пакеты | списки — в `scripts/install.sh` и `scripts/software.sh` |
+| Установка и линковка | `scripts/install.sh`, `link.sh`, `unlink.sh`, `software.sh`, `install-node.sh`, `install-laravel.sh`, `install-lamp.sh` |
 | Системные правки | `scripts/system.sh` |
 
 **Пакеты называются не как команды:** `nmtui`/`nmcli` → `network-manager`, `bluetoothctl` → `bluez`, `wpctl` → `wireplumber`, `powerprofilesctl` → `power-profiles-daemon`, `lspci` → `pciutils`, `notify-send` → `libnotify-bin`. Отдельного пакета `network-manager-tui` не существует. Neovim AppImage требует `libfuse2t64`.
@@ -144,7 +144,7 @@ Picom выбирает профиль по `powerprofilesctl get`: `power-saver`
 1. Переменные Sway должны попасть в systemd/dbus: в конфиге есть `dbus-update-activation-environment --systemd --all`, но `GDK_BACKEND` и `I3SOCK` из экспорта исключены (`env -u`): с `GDK_BACKEND=wayland,x11` `xdg-desktop-portal-gnome` в следующей GNOME-сессии пишет «Non-compatible display server» и отдаёт только настройки. Проверка: `systemctl --user show-environment | grep WAYLAND_DISPLAY`.
 2. `.config/xdg-desktop-portal/sway-portals.conf`: `default=gtk`, а `ScreenCast`/`Screenshot` — `wlr` (hyprland-портал тоже заявляет `sway`, поэтому выбор явный). `default=wlr` нельзя: остальные функции отвалятся. У GNOME свой `gnome-portals.conf` (`default=gnome`), у BSPWM — `bspwm-portals.conf` (`default=gtk`).
 3. OBS запускать с `QT_QPA_PLATFORM="wayland;xcb"` (как в `sway-session`), иначе он уйдёт в XWayland.
-4. `slurp` нужен порталу для выбора монитора; он в `requirements/sway.txt`.
+4. `slurp` нужен порталу для выбора монитора; он в `scripts/install.sh`.
 5. Смена сессии ломает порталы: generic `xdg-desktop-portal` читает `<desktop>-portals.conf` один раз при старте и остаётся с конфигом прошлой сессии. `.local/bin/session-cleanup` останавливает generic и все бэкенды (gtk/wlr/gnome/kde) и чистит переменные прошлой сессии в systemd: Qt-окружение, `GDK_BACKEND` (с ним `xdg-desktop-portal-gnome` пишет «Non-compatible display server» и отдаёт только настройки), `SWAYSOCK`/`I3SOCK`, `SAL_USE_VCLPLUGIN`, `MOZ_ENABLE_WAYLAND`, Electron и Java. Вызывается только из `powermenu` перед выходом (`powermenu rofi|wofi`). Вручную — `session-cleanup`.
 
 ### Скриншоты, запись, буфер
@@ -158,7 +158,7 @@ Picom выбирает профиль по `powerprofilesctl get`: `power-saver`
 
 - `style.css`: палитра только через `@define-color` в начале файла, в правилах — `@имя`. `:root`/`var()` GTK-CSS не понимает. Группа `group/left` в CSS — **`#left`**, без префикса.
 - Формат модуля допускает **один** плейсхолдер: `"{:L%H:%M  󰃭 %a, %d %b}"`. Локализация — `"locale": "ru_RU.UTF-8"` у модуля (префикс `L` внутри спецификатора).
-- `keyboard-state` читает `/dev/input/event*` через libevdev: пользователь должен быть в группе `input` (её выдаёт `install-sway.sh`), иначе индикаторы Caps/Num/Scroll пустые.
+- `keyboard-state` читает `/dev/input/event*` через libevdev: пользователь должен быть в группе `input` (её выдаёт `install.sh`), иначе индикаторы Caps/Num/Scroll пустые.
 - Звук — `wpctl` (WirePlumber; `pactl` в системе нет). Сеть — `network`: ЛКМ `nm-connection-editor`, ПКМ `wifi rofi`. Трей `icon-size: 16`, островки — `@bg-alt`, панель непрозрачная.
 
 ### Wofi (лаунчер Sway)
@@ -206,7 +206,7 @@ Picom выбирает профиль по `powerprofilesctl get`: `power-saver`
 - **Neovim** (`.config/nvim`): Lua, менеджер — встроенный `vim.pack` (Neovim 0.12), плагины только в `lua/plugins.lua`. Файлы по зонам: `options`, `keymaps` (общие хоткеи), `finder` (telescope), `plugins`, `theme`, `treesitter`, `completion`, `lsp` (LSP-хоткеи вешает `LspAttach`), `explorer`, `git` (git-хунки вешает `on_attach`), `ui` (lualine + which-key). `nvim-pack-lock.json` версионируется, руками не править.
 - Вкладки — это буферы: полоска сверху рисуется lualine (`tabline.buffers`), переключение — `<S-h>`/`<S-l>`, `<leader>fb` или клик. `hidden` не отключён (стоковое поведение Neovim). Сайдбар 32 колонки с `winfixwidth`, файлы открываются справа; `WinClosed` создаёт пустую рабочую область справа.
 - Хоткеи: leader — пробел; `<C-h/j/k/l>` окна, `<leader>e` дерево, `<leader>ff/fg/fb/fh` поиск, `<C-\>` терминал, `<leader>w` сохранить, `<leader>q` `:qa`, LSP: `gd`, `gD`, `gr`, `gi`, `K`, `<leader>ca/rn/f/cd`, `[d`/`]d`; git: `]c`/`[c`, `<leader>gs/gr/gp/gb/gd`. Полный список — `docs/nvim.md`.
-- LSP-серверы (lua_ls, bashls, pyright, ts_ls, clangd, rust_analyzer, jsonls, yamlls, html, cssls, emmet_language_server, intelephense) ставит `mason-lspconfig` при первом запуске (`ensure_installed`); вручную — `:Mason` / `:MasonInstall <имя>`. Telescope ищет через `ripgrep` (`requirements/software.txt`), без `rg` не работают `find_files`/`live_grep`. Treesitter требует `tree-sitter` CLI ≥ 0.26.1 (кладёт `install.sh`). Первый запуск требует сеть: `vim.pack` качает плагины.
+- LSP-серверы (lua_ls, bashls, pyright, ts_ls, clangd, rust_analyzer, jsonls, yamlls, html, cssls, emmet_language_server, intelephense) ставит `mason-lspconfig` при первом запуске (`ensure_installed`); вручную — `:Mason` / `:MasonInstall <имя>`. Telescope ищет через `ripgrep` (`scripts/software.sh`), без `rg` не работают `find_files`/`live_grep`. Treesitter требует `tree-sitter` CLI ≥ 0.26.1 (кладёт `install.sh`). Первый запуск требует сеть: `vim.pack` качает плагины.
 - **Vim** (`.vimrc`): без плагинов, палитра — из терминала. Гибридные номера, `undofile` в `~/.vim/undo`, отступы 4/2/табы по типу файла, `<C-h/j/k/l>` окна, `<Esc>` снимает подсветку поиска. Vim не знает `sxhkdrc`, `bspwmrc`, `dunstrc`, `picom*.conf` — для них в vimrc есть `augroup` с `setlocal filetype`.
 
 ## Приложения
@@ -223,8 +223,8 @@ Picom выбирает профиль по `powerprofilesctl get`: `power-saver`
 
 - `install.sh` при наличии батареи пишет `/etc/systemd/logind.conf.d/10-lid-suspend.conf`: закрытие крышки → suspend.
 - Аудио — PipeWire + WirePlumber (`pipewire`, `pipewire-audio`, `pipewire-pulse`, `wireplumber`). `pactl` в системе нет: громкость и mute — `wpctl`.
-- `requirements/apt-system.txt` (`power-profiles-daemon`, `flatpak`) читает `install.sh`; TLP при наличии удаляется, чтобы не конфликтовать с PPD.
-- `scripts/install-lamp.sh` — локальный веб-стек по `requirements/lamp.txt`: Apache, MariaDB (только `127.0.0.1`), PHP `mod_php`, phpMyAdmin на `http://localhost/phpmyadmin`. Две учётки: `devadmin` (полные права) и `project` (только базы `project_%`). Пароли генерируются и пишутся в `~/.config/webstack/credentials` (`chmod 600`); посмотреть — `scripts/install-lamp.sh --show-passwords`, свои — `--password`, перегенерировать — `--reset-passwords`. Скрипт идемпотентен.
+- `scripts/install.sh` (`power-profiles-daemon`, `flatpak`) читает `install.sh`; TLP при наличии удаляется, чтобы не конфликтовать с PPD.
+- `scripts/install-lamp.sh` — локальный веб-стек по `scripts/install-lamp.sh`: Apache, MariaDB (только `127.0.0.1`), PHP `mod_php`, phpMyAdmin на `http://localhost/phpmyadmin`. Две учётки: `devadmin` (полные права) и `project` (только базы `project_%`). Пароли генерируются и пишутся в `~/.config/webstack/credentials` (`chmod 600`); посмотреть — `scripts/install-lamp.sh --show-passwords`, свои — `--password`, перегенерировать — `--reset-passwords`. Скрипт идемпотентен.
 
 ## Устройства
 

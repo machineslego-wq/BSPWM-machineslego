@@ -45,7 +45,7 @@ Every line of code and every running process must justify its existence. This ru
 
 - **Native Modules First:** Polybar uses stock `internal/bspwm`, `internal/xwindow`, `internal/battery`, `internal/backlight`, `internal/network`, `internal/pulseaudio`, `internal/xkeyboard`, and `internal/date`. Zero background bash loops; the only exception is the Bluetooth status script — Polybar 3.7 has no `internal/bluetooth`.
 - **On-Demand Commands:** `wifi`, `powermenu`, `battery`, `bluetooth`, `unblock-bt`, `power-profile`, `screenshot`, `wpctl-volume`, `dunst-history`, `session-restart`, `cheatsheet-bspwm`, and `rice-help` live in `~/.local/bin` (PATH); the Sway set (`sway-cheatsheet {wofi|rofi}`, `sway-display`, `sway-record`, `sway-screenshot`, `sway-session`, plus the wofi menu `wofi-clipboard`) lives there too; `wifi`, `battery` and `powermenu` take the menu backend as their argument (`wifi wofi`/`battery wofi`/`powermenu wofi` in Sway, `rofi` in BSPWM); window flags — in `.config/sxhkd/scripts`. They run on a hotkey and exit immediately.
-- **Machine Utilities:** `start-llm` (llama.cpp), `start-comfy` (ComfyUI), `mount-nas` (NFS), `openrgb-i2c-fix`, `sddm-avatar`, `check-hardware`. Docker commands are machine-specific; they check for the daemon and print usage when an argument is missing. The Apache helpers `vhost-add` / `vhost-remove` create and delete a virtual host (interactive, need `sudo`, write to `/etc/apache2` and `/etc/hosts`; `apache2` is not in `requirements/`).
+- **Machine Utilities:** `start-llm` (llama.cpp), `start-comfy` (ComfyUI), `mount-nas` (NFS), `openrgb-i2c-fix`, `sddm-avatar`, `check-hardware`. Docker commands are machine-specific; they check for the daemon and print usage when an argument is missing. The Apache helpers `vhost-add` / `vhost-remove` create and delete a virtual host (interactive, need `sudo`, write to `/etc/apache2` and `/etc/hosts`; `apache2` is installed separately).
 - **Hardware Autodetection:** `polybar/launch.sh` finds the battery (`POLYBAR_BAT`), AC adapter (`POLYBAR_AC`), and backlight device (`POLYBAR_BACKLIGHT`) in `/sys/class/…` — no hardcoded names.
 - **Wallpapers — `feh` only:** no picker script, no state file, no previews. Two static `feh` calls in `bspwmrc`: landscape on the main monitor, portrait on the rotated one. Change a wallpaper = edit one line.
 - **Screen locking:** `xss-lock` + `i3lock-fancy` — after 10 minutes idle, with DPMS monitor blanking and proper locking before sleep (`--transfer-sleep-lock`).
@@ -55,7 +55,7 @@ Every line of code and every running process must justify its existence. This ru
 - **Power Profiles:** Performance / Balanced / Power Saver via PPD. In `power-saver` Picom automatically switches to `picom-eco.conf` — no animations, no shadows.
 - **One Consistent Style:** Polybar, Rofi, Dunst, Picom, Alacritty/Foot, Fish, Cava, Btop, CopyQ, Midnight Commander, and Telegram are all themed in Tokyo Night. GTK and Qt are not repainted: stock `Adwaita-dark` with `color-scheme=prefer-dark`, and Qt follows GTK through the `gtk3` platform theme.
 - **Workflow:** clipboard history (CopyQ on BSPWM, cliphist + wofi on Sway), notification history (Rofi), screenshots straight into the clipboard, instant screenshot annotations (swappy), hotkey screen recording (wf-recorder), keybinding cheatsheets (Rofi for BSPWM, wofi for Sway), and a Neovim setup styled after base VS Code with its own cheatsheet.
-- **Stock Vim as a fallback:** plain `vim` from `common.txt` with no plugins — syntax highlighting for nearly everything, hybrid numbering (absolute number on the cursor line, relative around it), and persistent undo. Config: `~/.vimrc` (`.vimrc`).
+- **Stock Vim as a fallback:** plain `vim` from `install.sh` with no plugins — syntax highlighting for nearly everything, hybrid numbering (absolute number on the cursor line, relative around it), and persistent undo. Config: `~/.vimrc` (`.vimrc`).
 - **Stability:** autostart in `bspwmrc` is guarded against duplicates via `pgrep`/`pkill`, so `Super + Alt + R` and a full session restart never spawn extra processes.
 - **Multi-machine:** hostname branches in `bspwmrc` (a dual-monitor desktop and laptops); easy to trim down to a single machine.
 - **Screen capture & OBS (Sway):** hotkey screenshots use `grim`/`slurp` directly; quick recording uses `wf-recorder` (`Super + Shift + R` — full screen, `Super + Shift + Alt + R` — region, pressing again stops) and is silent — use OBS for recording with sound; clips are encoded with `libx264` (VAAPI removed: it was unused on Intel and an untested branch on AMD). Every state is reported by notification, including the exit code. Heavy recording and screen sharing go through `xdg-desktop-portal-wlr` + PipeWire; Sway exports its environment to systemd/dbus on startup, and `portals.conf` routes `ScreenCast`/`Screenshot` to `wlr`. OBS must run as a native Wayland client. Screenshot annotations are handled by `swappy` (`Super + Shift + A`), clipboard history by `cliphist` (`Super + Shift + V`, last 100 entries).
@@ -94,7 +94,6 @@ BSPWM-machineslego/
 ├── .local/bin/                  # commands in ~/.local/bin: wifi, screenshot, wpctl-volume, ...
 ├── .local/share/mc/skins/       # Midnight Commander skin
 ├── scripts/                     # link.sh, unlink.sh, install.sh, system.sh, software.sh, install-*.sh
-├── requirements/                # common.txt, bspwm.txt, sway.txt, apt-system.txt, software.txt
 ├── docs/                        # command docs and cheatsheets (view with rice-doc <name>)
 ├── screenshots/                 # README previews
 ├── themes/telegram/             # Telegram themes: .tdesktop-palette + .attheme (dark + light)
@@ -150,7 +149,7 @@ What is deliberately not here:
   without them, some hotkeys just do nothing.
 - `.config/nvim`, `btop`, `cava`, `copyq`, `themes/` — applications, not
   the desktop itself.
-- `scripts/`, `requirements/` — installation and system tweaks, not
+- `scripts/` — installation and system tweaks, not
   runtime.
 - Fonts (JetBrainsMono Nerd Font), icons (Papirus-Dark) and cursor (Bibata) are
   packages, not dotfiles; without them the rice looks broken, but the session
@@ -161,10 +160,10 @@ What is deliberately not here:
 - **OS:** Debian 13 Trixie, **Wayland** (Sway is the target session; BSPWM/X11 stays as the fallback).
 - **Utilities:** `git`, `sudo`, internet access for the first install.
 - **Audio:** PipeWire (`pipewire`, `pipewire-audio`, `pipewire-pulse`, `wireplumber`). Polybar's `internal/pulseaudio` works through `pipewire-pulse`; the volume script uses `wpctl`.
-- **Fonts:** JetBrainsMono Nerd Font (installed by `install.sh`), Papirus-Dark and Bibata (from `common.txt`).
+- **Fonts:** JetBrainsMono Nerd Font (installed by `install.sh`), Papirus-Dark and Bibata (installed by `install.sh`).
 - **Flatpak:** optional. Installed by `install.sh` together with Flathub; `link.sh` grants Flatpak apps access to the themes.
-- **Neovim:** `ripgrep` for Telescope (`find_files`, `live_grep`) — it is in `requirements/software.txt`.
-- **Vim:** the stock `vim` from `common.txt` — a plugin-free fallback editor for configs; its config is `.vimrc` → `~/.vimrc`.
+- **Neovim:** `ripgrep` for Telescope (`find_files`, `live_grep`) — it is in `scripts/software.sh`.
+- **Vim:** the stock `vim` from `install.sh` — a plugin-free fallback editor for configs; its config is `.vimrc` → `~/.vimrc`.
 
 ## 🛠 Installation
 
@@ -182,9 +181,9 @@ chmod +x scripts/*.sh
 - **Node.js / npm:** `./scripts/install-node.sh` (separate, see below)
 - **PHP / Composer / Laravel:** `./scripts/install-laravel.sh` (separate, see below)
 - **Local web stack:** `./scripts/install-lamp.sh` (Apache + PHP + MariaDB + phpMyAdmin, see below)
-- **Sway (main session):** `./scripts/install.sh --sway` — links common and installs Sway packages (`install-sway.sh`, `requirements/sway.txt`): fonts, icons, the Qt `gtk3` platform theme, network (`nmcli`/`nmtui` from `network-manager`) and audio (`wpctl` from `wireplumber`) come from `common.txt`. Adds your user to the `input` group (Caps/Num Lock indicators in waybar), configs untouched; `--session` also adds a GDM entry that starts `sway-session` (environment wrapper, no `xinitrc`/`xprofile` under Wayland). BSPWM is not removed: it stays the X11 fallback. Sway itself is configured in `.config/sway`: pixel borders only, no gaps, Tokyo Night border colors, `foot` as the terminal (`.config/foot`), waybar instead of Polybar, wofi instead of Rofi, monitors and wallpapers via `sway-display`, while the workspace-to-output map is generated by `sway-session` per host (the PC pins 1–7 to `DP-2` and 8–10 to `HDMI-A-4`; laptops and netbooks get an empty map, so workspaces spread over the current output) and included by the Sway config, because Sway has no hostname conditions and the map must be known before the first workspaces are created, screen locking via `swaylock` (`.config/swaylock`: blue input ring, orange password text, the same wallpapers as the desktop), screenshots via `sway-screenshot`, and the wifi/battery/power menus via `wifi wofi`, `battery wofi`, `powermenu wofi` (wofi styled after Rofi, 15 px rounding); notifications come from `mako` (`.config/mako`) styled after `dunst`
+- **Sway (main session):** `./scripts/install.sh --sway` — links common and installs Sway packages (one `sudo apt install`, list in `scripts/install.sh`): fonts, icons, the Qt `gtk3` platform theme, network (`nmcli`/`nmtui` from `network-manager`) and audio (`wpctl` from `wireplumber`) come from the common set in `install.sh`. Adds your user to the `input` group (Caps/Num Lock indicators in waybar), configs untouched; the GDM entry is written automatically that starts `sway-session` (environment wrapper, no `xinitrc`/`xprofile` under Wayland). BSPWM is not removed: it stays the X11 fallback. Sway itself is configured in `.config/sway`: pixel borders only, no gaps, Tokyo Night border colors, `foot` as the terminal (`.config/foot`), waybar instead of Polybar, wofi instead of Rofi, monitors and wallpapers via `sway-display`, while the workspace-to-output map is generated by `sway-session` per host (the PC pins 1–7 to `DP-2` and 8–10 to `HDMI-A-4`; laptops and netbooks get an empty map, so workspaces spread over the current output) and included by the Sway config, because Sway has no hostname conditions and the map must be known before the first workspaces are created, screen locking via `swaylock` (`.config/swaylock`: blue input ring, orange password text, the same wallpapers as the desktop), screenshots via `sway-screenshot`, and the wifi/battery/power menus via `wifi wofi`, `battery wofi`, `powermenu wofi` (wofi styled after Rofi, 15 px rounding); notifications come from `mako` (`.config/mako`) styled after `dunst`
 - **Rollback:** `./scripts/unlink.sh`
-- **Launch:** `sway-session` from a TTY, or the GDM entry added by `install-sway.sh --session`; `startx` still brings up the BSPWM fallback.
+- **Launch:** `sway-session` from a TTY, or the GDM entry added by `install.sh --sway`; `startx` still brings up the BSPWM fallback.
 
 `install.sh` is idempotent: re-running it does not break what is already installed. `link.sh` can be run at any time — it backs up existing files to `~/.dotfiles-backup-YYYYMMDD-HHMMSS` and re-creates the symlinks.
 
@@ -192,7 +191,7 @@ chmod +x scripts/*.sh
 
 1. **Linking:** `link.sh` — `.config/`, `.local/` and home files into `$HOME`.
 2. **User level (no sudo):** Neovim AppImage to `~/.local/bin/nvim`, `tree-sitter` CLI to `~/.local/bin`, JetBrainsMono Nerd Font to `~/.local/share/fonts`, Fisher + Tide.
-3. **Packages (sudo):** `common.txt` + `bspwm.txt` or `sway.txt` (for `--sway` the packages are installed by `install-sway.sh`), plus `apt-system.txt`.
+3. **Packages (sudo):** one `sudo apt install` with the package list for the chosen profile.
 4. **System tweaks:** `scripts/system.sh` via `sudo` — touchpad, NetworkManager, lid suspend.
 
 ### What `link.sh` does
@@ -288,7 +287,7 @@ A plugin-free fallback editor: `.vimrc` → `~/.vimrc`. Syntax highlighting and 
 `./scripts/install-laravel.sh` installs `php-cli` and the extensions (`mbstring`, `xml`, `curl`, `zip`, `sqlite3`, `intl`, `mysql`), Composer 2 into `~/.local/bin/composer`, and `laravel/installer` globally. The `laravel` binary lives in `~/.config/composer/vendor/bin`, which is usually missing from PATH, so the script adds it for bash and fish (the `composer-global` block). `UPDATE_COMPOSER=1` reinstalls Composer. New project: `laravel new <name>`; alternative: `composer create-project laravel/laravel <name>`.
 
 **Local web stack.**
-`./scripts/install-lamp.sh` installs Apache, MariaDB, PHP (`mod_php`) and phpMyAdmin from `requirements/lamp.txt`: Apache on localhost, MariaDB bound to `127.0.0.1`, phpMyAdmin at `http://localhost/phpmyadmin`. It creates two accounts: `devadmin` with full privileges (local development) and `project` limited to `project_*` databases (and allowed to create them by mask). Passwords are generated randomly and stored in `~/.config/webstack/credentials` (`chmod 600`, never committed), and printed at the end. Show them later with `./scripts/install-lamp.sh --show-passwords`; set your own with `--password '...'`; regenerate with `--reset-passwords`. The script is idempotent: rerunning keeps databases and passwords.
+`./scripts/install-lamp.sh` installs Apache, MariaDB, PHP (`mod_php`) and phpMyAdmin from `scripts/install-lamp.sh`: Apache on localhost, MariaDB bound to `127.0.0.1`, phpMyAdmin at `http://localhost/phpmyadmin`. It creates two accounts: `devadmin` with full privileges (local development) and `project` limited to `project_*` databases (and allowed to create them by mask). Passwords are generated randomly and stored in `~/.config/webstack/credentials` (`chmod 600`, never committed), and printed at the end. Show them later with `./scripts/install-lamp.sh --show-passwords`; set your own with `--password '...'`; regenerate with `--reset-passwords`. The script is idempotent: rerunning keeps databases and passwords.
 
 **Themes.**
 - **GTK3/GTK4:** no custom CSS. `.config/gtk-3.0/settings.ini` and `.config/gtk-4.0/settings.ini` set stock `Adwaita-dark`, JetBrainsMono, Papirus-Dark and the Bibata cursor. `link.sh` also sets `gtk-theme=Adwaita-dark`, `color-scheme=prefer-dark` and the cursor in gsettings: libadwaita (GTK4) only understands `color-scheme`, not `gtk-theme-name`.
@@ -296,7 +295,7 @@ A plugin-free fallback editor: `.vimrc` → `~/.vimrc`. Syntax highlighting and 
 - **CopyQ:** the Tokyo Night theme is tracked; `copyq.conf`, commands and history stay local (`.config/copyq/*` is ignored). History and window geometry never reach git.
 - **Cava:** `.config/cava/config` — a terminal spectrum. 60 fps for instant response, `noise_reduction = 20`: bars rise without delay and fall sharply but smoothly. One mono spectrum across the width — low frequencies on the left, high on the right; the gradient follows bar height — blue → cyan → purple → coral. Run `cava` (in Alacritty); the config is read at startup.
 - **Btop:** `.config/btop/btop.conf` plus `.config/btop/themes/tokyo-night.theme`. The theme uses the same palette as Polybar/Waybar: background `#1a1b26`, text `#c0caf5`, accent `#7aa2f7`, muted `#565f89`. CPU and process graphs run blue → purple → coral, temperature and disk meters green → yellow → red. `color_theme = "tokyo-night"` resolves to the user theme directory, so no system path is hardcoded. Run `btop`; the config is read at startup.
-- **EasyEffects:** presets in `.config/easyeffects/output/*.json`. The service starts from `bspwmrc` if the binary exists; some effects may need `calf-plugins` from `requirements/software.txt`.
+- **EasyEffects:** presets in `.config/easyeffects/output/*.json`. The service starts from `bspwmrc` if the binary exists; some effects may need `calf-plugins` from `scripts/software.sh`.
 - **Telegram:** themes live in `themes/telegram/` — dark `tokyo-night.*` (Tokyo Night with an orange accent) and light `tokyo-night-light.*` (Tokyo Night Day, blue accent). Each comes in two formats: `.tdesktop-palette` (Desktop) and `.attheme` (mobile/legacy). No automated install, to avoid breaking Flatpak paths:
   1. copy the file to `~/.var/app/org.telegram.desktop/data/TelegramDesktop/tdata/theme/` (Flatpak) or `~/.local/share/TelegramDesktop/tdata/theme/` (native);
   2. restart Telegram;

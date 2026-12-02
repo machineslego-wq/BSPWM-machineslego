@@ -4,7 +4,7 @@
 # ==========================================================
 #   ./scripts/install.sh --common   общие дотфайлы
 #   ./scripts/install.sh --bspwm    common + X11
-#   ./scripts/install.sh --sway     common + Wayland (install-sway.sh)
+#   ./scripts/install.sh --sway     common + Wayland
 #
 # Порядок: сначала link.sh, потом sudo apt install.
 # ==========================================================
@@ -25,14 +25,37 @@ usage() {
 
   --common   общие дотфайлы и пакеты (шелл, редакторы, GTK, приложения)
   --bspwm    common + BSPWM/X11
-  --sway     common + Sway (пакеты Sway ставит install-sway.sh)
+  --sway     common + Sway
 EOF
 }
 
+COMMON="libfuse2t64 qt5-gtk-platformtheme qt6-gtk-platformtheme
+    fonts-jetbrains-mono fonts-font-awesome fonts-noto-color-emoji
+    papirus-icon-theme bibata-cursor-theme fontconfig
+    network-manager nm-connection-editor rfkill
+    bluez blueman pavucontrol-qt
+    pipewire pipewire-audio pipewire-pulse wireplumber libspa-0.2-bluetooth
+    thunar gvfs gvfs-backends gvfs-fuse brightnessctl lm-sensors upower pciutils
+    jq imagemagick xdg-utils xdg-user-dirs xdg-desktop-portal xdg-desktop-portal-gtk
+    lxpolkit libnotify-bin
+    alacritty firefox-esr fish eza curl git wget unzip fastfetch copyq mc vim"
+
+BSPWM="xorg xinit xserver-xorg-input-libinput x11-xserver-utils x11-xkb-utils
+    bspwm sxhkd polybar rofi dunst picom feh
+    maim slop scrot i3lock-fancy xclip xss-lock xdotool"
+
+SWAY="sway swaybg swayidle swaylock waybar wofi foot
+    qt6-wayland qtwayland5 mako-notifier
+    grim slurp wl-clipboard swappy wf-recorder cliphist
+    xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk
+    xwayland lxpolkit"
+
+SYSTEM="power-profiles-daemon flatpak"
+
 case "${1:-}" in
-    --common) LISTS=(common) ;;
-    --bspwm)  LISTS=(common bspwm) ;;
-    --sway)   LISTS=(common) ;;
+    --common) PKGS="$COMMON $SYSTEM" ;;
+    --bspwm)  PKGS="$COMMON $BSPWM $SYSTEM" ;;
+    --sway)   PKGS="$COMMON $SWAY $SYSTEM" ;;
     -h|--help) usage; exit 0 ;;
     *) usage >&2; exit 1 ;;
 esac
@@ -74,35 +97,28 @@ if ! fc-list | grep -qi "JetBrainsMono Nerd Font"; then
     fc-cache -f "$REAL_HOME/.local/share/fonts" >/dev/null
 fi
 
-# 3. Пакеты.
+# 3. Пакеты — одной командой.
 echo "[3/5] Installing packages..."
 sudo -v || { echo "sudo required" >&2; exit 1; }
 sudo apt update
+sudo apt install -y $PKGS
 
-install_list() {
-    local file="$1" pkg
-    while IFS= read -r pkg || [ -n "$pkg" ]; do
-        [[ -z "$pkg" || "$pkg" =~ ^# ]] && continue
-        if dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -q 'install ok installed'; then
-            echo "  already: $pkg"
-        else
-            echo "  install: $pkg"
-            sudo apt install -y "$pkg"
-        fi
-    done < "$file"
-}
-
-for list in "${LISTS[@]}" apt-system; do
-    echo "  -> requirements/$list.txt"
-    install_list "$DOTFILES/requirements/$list.txt"
-done
-
-# Sway-пакеты ставит отдельный скрипт (он же добавляет группу input).
+# Sway: группа input для индикаторов Caps/Num Lock и сессия GDM.
 if [ "$1" = --sway ]; then
-    bash "$DOTFILES/scripts/install-sway.sh"
+    sudo usermod -aG input "$REAL_USER"
+    sudo mkdir -p /usr/share/wayland-sessions
+    sudo tee /usr/share/wayland-sessions/sway-session.desktop >/dev/null <<EOF
+[Desktop Entry]
+Name=Sway (dotfiles)
+Comment=Sway with the dotfiles environment
+Exec=$REAL_HOME/.local/bin/sway-session
+Type=Application
+DesktopNames=sway
+EOF
+    sudo chmod 644 /usr/share/wayland-sessions/sway-session.desktop
 fi
 
-# TLP конфликтует с PPD; Flathub и PPD — из apt-system.txt.
+# TLP конфликтует с PPD; Flathub и PPD — из $SYSTEM.
 sudo apt purge -y tlp tlp-rdw 2>/dev/null || true
 sudo rm -f /etc/sudoers.d/tlp
 sudo flatpak remote-add --if-not-exists flathub \

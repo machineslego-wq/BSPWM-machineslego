@@ -1,7 +1,7 @@
 # install-lamp.sh — локальный веб-стек
 
 Apache + PHP (`mod_php`) + MariaDB + phpMyAdmin для локальной разработки.
-Пакеты — `requirements/lamp.txt`, ставит `scripts/install-lamp.sh`.
+Список пакетов — в `scripts/install-lamp.sh`.
 
 ## Запуск
 

@@ -27,10 +27,10 @@
 
 set -euo pipefail
 
-DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
 CRED_DIR="$HOME/.config/webstack"
 CRED_FILE="$CRED_DIR/credentials"
-LAMP_PKGS="$DOTFILES/requirements/lamp.txt"
+LAMP_PKGS="apache2 curl mariadb-server libapache2-mod-php php-mysql php-mbstring php-xml php-curl php-zip php-gd php-intl phpmyadmin"
 
 SHOW=0
 RESET=0
@@ -118,16 +118,8 @@ phpmyadmin phpmyadmin/dbconfig-install boolean false
 phpmyadmin phpmyadmin/reconfigure-webserver multiselect apache2
 EOF
 
-log "-> Устанавливаю пакеты из requirements/lamp.txt..."
-while IFS= read -r pkg || [[ -n $pkg ]]; do
-    [[ -z $pkg || $pkg =~ ^# ]] && continue
-    if dpkg -l 2>/dev/null | grep -q "^ii  $pkg "; then
-        log "   уже стоит: $pkg"
-    else
-        log "   ставлю:    $pkg"
-        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "$pkg"
-    fi
-done < "$LAMP_PKGS"
+log "-> Устанавливаю пакеты: $LAMP_PKGS"
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y $LAMP_PKGS
 
 # ----------------------------------------------------------
 # 2. MariaDB: локальный доступ и учётки

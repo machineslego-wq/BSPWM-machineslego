@@ -11,7 +11,7 @@
 # Использование:
 #   sway-session              из TTY (после логина)
 #   Exec=sway-session         в /usr/share/wayland-sessions/*.desktop
-#                             (ставится: ./scripts/install-sway.sh --session)
+#                             (ставится: ./scripts/install.sh --sway)
 #
 # Все аргументы передаются sway: sway-session -c ~/.config/sway/config
 # ==========================================================
@@ -22,7 +22,7 @@ if [ "$(id -u)" -eq 0 ]; then
 fi
 
 if ! command -v sway >/dev/null 2>&1; then
-    echo "Error: sway не установлен. Запусти ./scripts/install-sway.sh" >&2
+    echo "Error: sway не установлен. Запусти ./scripts/install.sh --sway" >&2
     exit 1
 fi
 

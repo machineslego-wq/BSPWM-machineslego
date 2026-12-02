@@ -4,7 +4,7 @@
 # Основа — стоковый /etc/sway/config, переписанный под райс:
 # те же цвета, отступы и хоткеи, где это осмысленно под Wayland.
 #
-# Запуск: sway-session (TTY) или сессия GDM от install-sway.sh --session.
+# Запуск: sway-session (TTY) или сессия GDM от install.sh --sway.
 # Применение: Super + Escape (reload) или Super + Shift + C.
 # Шпаргалка: Super + / (sway-cheatsheet).
 #

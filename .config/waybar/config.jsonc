@@ -76,7 +76,7 @@
 
     // --- Caps Lock / Num Lock / Scroll Lock ---
     // Состояние читается через libevdev из /dev/input/event*, поэтому
-    // пользователь должен быть в группе input (это делает install-sway.sh).
+    // пользователь должен быть в группе input (это делает install.sh --sway).
     // Иконки: Num — md-numeric (123), Caps — md-keyboard_caps (стрелка
     // вверх, как Shift), Scroll — ↕. Цвета в style.css: у каждого лока
     // свой (@primary / @warning / @secondary), выключенные — @disabled.
