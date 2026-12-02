@@ -34,4 +34,14 @@ echo "[2/3] Linking new layout..."
 bash "$DOTFILES/scripts/link.sh" all
 
 echo ""
+echo "[3/3] Applying CopyQ theme..."
+if command -v copyq >/dev/null 2>&1 && pgrep -x copyq >/dev/null 2>&1; then
+    copyq eval "loadTheme('$DOTFILES/.config/copyq/themes/tokyo-night.ini')" >/dev/null 2>&1 || true
+    echo "  copyq: tokyo-night"
+else
+    echo "  copyq не запущен — тема не применена. Запусти CopyQ и выполни:"
+    echo "    copyq eval \"loadTheme('$DOTFILES/.config/copyq/themes/tokyo-night.ini')\""
+fi
+
+echo ""
 echo "Done. Backups: ~/.dotfiles-backup-*"
