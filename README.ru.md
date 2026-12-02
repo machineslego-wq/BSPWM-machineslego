@@ -35,7 +35,7 @@ cd ~/BSPWM-machineslego
 - `--bspwm` / `--sway` — common + конфиги своей сессии.
 - `install.sh` сначала линкует конфиги, затем одной командой ставит пакеты через `sudo apt`.
 - Только конфиги: `./scripts/link.sh [common|bspwm|sway|all]`.
-- Sway: сессия в GDM или `sway-session`; BSPWM: `startx`.
+- Sway: `./scripts/install-sway-session.sh` добавляет сессию в GDM; BSPWM: `startx`.
 - Обновление: `git pull && ./scripts/link.sh all`.
 - Откат: `./scripts/unlink.sh`; старые файлы — в `~/.dotfiles-backup-*`.
 

@@ -107,16 +107,7 @@ sudo apt install -y $PKGS
 # Sway: группа input для индикаторов Caps/Num Lock и сессия GDM.
 if [ "$1" = --sway ]; then
     sudo usermod -aG input "$REAL_USER"
-    sudo mkdir -p /usr/share/wayland-sessions
-    sudo tee /usr/share/wayland-sessions/sway-session.desktop >/dev/null <<EOF
-[Desktop Entry]
-Name=Sway (dotfiles)
-Comment=Sway with the dotfiles environment
-Exec=$REAL_HOME/.local/bin/sway-session
-Type=Application
-DesktopNames=sway
-EOF
-    sudo chmod 644 /usr/share/wayland-sessions/sway-session.desktop
+    bash "$DOTFILES/scripts/install-sway-session.sh"
 fi
 
 # TLP конфликтует с PPD; Flathub и PPD — из $SYSTEM.
