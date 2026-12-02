@@ -10,7 +10,7 @@ Dotfiles for Debian 13 (Trixie): BSPWM/X11 and Sway/Wayland in the Tokyo Night p
 
 | BSPWM/X11 | Sway/Wayland |
 |---|---|
-| ![BSPWM](screenshots/bspwm.png) | ![Sway](screenshots/sway.png) |
+| ![BSPWM](screenshots/bspwm.webp) | ![Sway](screenshots/sway.webp) |
 
 ## What's inside
 

@@ -10,7 +10,7 @@
 
 | BSPWM/X11 | Sway/Wayland |
 |---|---|
-| ![BSPWM](screenshots/bspwm.png) | ![Sway](screenshots/sway.png) |
+| ![BSPWM](screenshots/bspwm.webp) | ![Sway](screenshots/sway.webp) |
 
 ## Что внутри
 
