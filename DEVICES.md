@@ -23,7 +23,7 @@ Sway/Wayland — направление переезда, тема Tokyo Night. 
 |---|---|---|---|---|---|
 | ПК | `lamer-deb` | самосбор (i5-11600K, RX 7700 XT) | основная машина | Debian 13 GNOME (план — KDE) + Windows 11 Pro | 2: KTC AF24H1 (DP, 1920×1080@144) + ViewSonic VA2445 (HDMI, 1920×1080, повёрнут) |
 | Ноутбук | `lx15pro-deb` | NIPOGI LX15 Pro (Ryzen 5 7430U) | мобильная работа | Debian 13 GNOME + backports; Windows 11 | 1: 15.6" IPS, 1920×1080 |
-| Нетбук | не зафиксирован (`hostname` на месте) | Acer TravelMate B3, по признакам TMB311-31 | первая rice-машина, запасная | Debian 13 + backports (ставился без DE) | 1: 11.6" TN, 1366×768 |
+| Нетбук | `travelmate` | Acer TravelMate B1 TMB118 (C0EA) | первая rice-машина, запасная | Debian 13 + backports (ставился без DE) | 1: 11.6" TN, 1366×768 |
 
 Пользователь на всех трёх — `nikita`, домашний каталог `/home/nikita`.
 Правило: всё, что специфично для ПК, живёт в ветке `lamer-deb`; остальные
@@ -186,15 +186,15 @@ xrandr --fb 3000x1920 \
 - Запас по RAM: вторая планка 4 ГБ; при апгрейде — DDR4-3200 SO-DIMM,
   до 64 ГБ (две планки).
 
-## Нетбук — Acer TravelMate B3 (Celeron N4120)
+## Нетбук — Acer TravelMate B1 TMB118 (Celeron N4120)
 
-Модель по признакам — TravelMate B3 (TMB311-31 / B311-31): 11.6", N4120,
-4 ГБ, 64 ГБ eMMC. Точную модель смотреть `sudo dmidecode -t system` на месте.
+Модель — Acer TravelMate B1 TMB118, конфигурация C0EA: 11.6", N4120,
+4 ГБ, 64 ГБ eMMC.
 
 | Параметр | Значение |
 |---|---|
-| Hostname | не зафиксирован — `hostname` на месте |
-| Модель | Acer TravelMate B3 (по признакам TMB311-31 / B311-31) |
+| Hostname | `travelmate` |
+| Модель | Acer TravelMate B1 TMB118 (C0EA) |
 | CPU | Intel Celeron N4120: Gemini Lake Refresh, 4C/4T, 1.1–2.6 ГГц, кэш 4 МБ, 14 нм, 6 Вт, BGA1090 |
 | iGPU | Intel UHD Graphics 600 |
 | RAM | 4 ГБ DDR4-2400 (1×4 ГБ; платформа поддерживает до 8 ГБ) |
