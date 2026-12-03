@@ -18,6 +18,9 @@ Wine — для 32-битных игр (`wine32:i386`), Steam — потому �
 `steam-libs-i386`. Это тянет заметный объём пакетов. `--steam` ставит
 `steam-installer` из `contrib`.
 
+`winetricks` в Debian 13 тоже лежит в `contrib`. Если `contrib` не
+включён, скрипт ставит upstream-версию в `/usr/local/bin`.
+
 ## Wine
 
 Первый запуск любого `.exe` создаёт префикс `~/.wine`:

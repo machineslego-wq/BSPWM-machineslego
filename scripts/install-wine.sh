@@ -22,9 +22,10 @@ MODE=wine
 DRY=0
 YES=0
 
-WINE_PKGS="wine wine64 wine32:i386 winetricks cabextract p7zip-full
+WINE_PKGS="wine wine64 wine32:i386 cabextract 7zip zenity
     unzip fonts-wine mesa-vulkan-drivers libgl1-mesa-dri"
 STEAM_PKGS="steam-installer mesa-vulkan-drivers libgl1-mesa-dri"
+WINETRICKS_URL="https://raw.githubusercontent.com/Winetricks/winetricks/master/src/winetricks"
 
 usage() {
     sed -n '2,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
@@ -84,6 +85,24 @@ if [ "$MODE" = wine ]; then
     run sudo apt-get install "${APT_YES[@]}" $WINE_PKGS
 else
     run sudo apt-get install "${APT_YES[@]}" $STEAM_PKGS
+fi
+
+# winetricks нет в trixie main, а contrib обычно не включён.
+# Ставим upstream-скрипт в /usr/local/bin.
+if [ "$MODE" = wine ] && ! command -v winetricks >/dev/null 2>&1; then
+    if (( DRY )); then
+        echo '+ install winetricks -> /usr/local/bin/winetricks'
+    else
+        echo "-> Устанавливаю winetricks (upstream)..."
+        tmp=$(mktemp /tmp/winetricks-XXXXXX)
+        if command -v curl >/dev/null 2>&1; then
+            curl -fsSL "$WINETRICKS_URL" -o "$tmp"
+        else
+            wget -qO "$tmp" "$WINETRICKS_URL"
+        fi
+        run sudo install -m 0755 "$tmp" /usr/local/bin/winetricks
+        rm -f "$tmp"
+    fi
 fi
 
 if (( DRY )); then
