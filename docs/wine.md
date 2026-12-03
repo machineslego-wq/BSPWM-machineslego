@@ -18,8 +18,33 @@ Wine — для 32-битных игр (`wine32:i386`), Steam — потому �
 `steam-libs-i386`. Это тянет заметный объём пакетов. `--steam` ставит
 `steam-installer` из `contrib`.
 
-`winetricks` в Debian 13 тоже лежит в `contrib`. Если `contrib` не
-включён, скрипт ставит upstream-версию в `/usr/local/bin`.
+Если `contrib`/`non-free` ещё не подключены, скрипт добавляет их в
+`/etc/apt/sources.list` и делает `apt update`. `winetricks` при этом
+ставится из upstream в `/usr/local/bin`, без зависимости от `contrib`.
+
+## Если `wine32` не ставится
+
+Частая причина — `libxkbcommon0:amd64` из `trixie-backports` (1.13.x),
+а `libxkbcommon0:i386` в trixie только 1.7.0-2. Для multiarch версии
+amd64 и i386 должны совпадать. Для стабильной системы откатить четыре
+пакета:
+
+```bash
+sudo apt install --allow-downgrades \
+  libxkbcommon0=1.7.0-2 \
+  libxkbcommon-dev=1.7.0-2 \
+  libxkbcommon-x11-0=1.7.0-2 \
+  libxkbregistry0=1.7.0-2
+```
+
+Проверить:
+
+```bash
+apt-cache policy libxkbcommon0 libxkbcommon0:i386
+```
+
+Потом снова `./scripts/install-wine.sh`. Включать `trixie-backports`
+ради i386-версии 1.13 не нужно — это менее стабильный путь.
 
 ## Wine
 

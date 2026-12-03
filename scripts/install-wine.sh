@@ -74,12 +74,21 @@ else
     echo "=== Steam + Proton ==="
 fi
 
+# contrib/non-free: winetricks, steam-installer, шрифты.
+if ! grep -qE '^deb(-src)?[[:space:]].*[[:space:]]contrib([[:space:]]|$)' /etc/apt/sources.list 2>/dev/null; then
+    echo "-> Включаю contrib и non-free в sources.list..."
+    run sudo cp /etc/apt/sources.list /etc/apt/sources.list.bak
+    run sudo sed -i -E '/^deb(-src)?[[:space:]]/ s/ main non-free-firmware$/ main contrib non-free non-free-firmware/' /etc/apt/sources.list
+fi
+
 # i386 нужен и Wine (32-битные игры), и Steam (steam-libs-i386).
 if ! dpkg --print-foreign-architectures | grep -qx i386; then
     echo "-> Включаю архитектуру i386..."
     run sudo dpkg --add-architecture i386
-    run sudo apt-get update
 fi
+
+echo "-> Обновляю индексы apt..."
+run sudo apt-get update
 
 if [ "$MODE" = wine ]; then
     run sudo apt-get install "${APT_YES[@]}" $WINE_PKGS
