@@ -96,8 +96,8 @@ else
     run sudo apt-get install "${APT_YES[@]}" $STEAM_PKGS
 fi
 
-# winetricks нет в trixie main, а contrib обычно не включён.
-# Ставим upstream-скрипт в /usr/local/bin.
+# winetricks ставим из upstream, чтобы не зависеть от contrib.
+# Если winetricks уже есть (например, из apt) — не трогаем.
 if [ "$MODE" = wine ] && ! command -v winetricks >/dev/null 2>&1; then
     if (( DRY )); then
         echo '+ install winetricks -> /usr/local/bin/winetricks'
