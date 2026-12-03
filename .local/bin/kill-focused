@@ -1,0 +1,27 @@
+#!/bin/bash
+# ==========================================================
+# kill-focused — принудительно убить процесс активного окна
+# ==========================================================
+# Аналог bspwm `Super+Shift+W` для Sway: SIGKILL процессу
+# focused-окна. Для обычного закрытия остаётся `Super+W`.
+
+set -e
+
+DRY=0
+if [ "${1:-}" = "--dry-run" ]; then
+    DRY=1
+fi
+
+pid=$(swaymsg -t get_tree | jq -r '.. | objects | select(.focused == true) | .pid // empty' | head -n 1)
+
+if [ -z "$pid" ] || [ "$pid" -le 1 ] 2>/dev/null; then
+    echo "kill-focused: не найден PID активного окна" >&2
+    exit 1
+fi
+
+if (( DRY )); then
+    echo "$pid"
+    exit 0
+fi
+
+kill -9 "$pid"

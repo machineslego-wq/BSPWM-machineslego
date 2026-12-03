@@ -47,6 +47,7 @@ cd ~/BSPWM-machineslego
 | `Super + D` | лаунчер (wofi/rofi) |
 | `Super + /` | полная шпаргалка |
 | `Super + W` | закрыть окно |
+| `Super + Shift + W` | убить процесс активного окна |
 | `Super + 1…0` | рабочий стол |
 | `Super + Shift + Q` | меню питания |
 | `Super + Alt + L` | блокировка |

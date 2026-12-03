@@ -265,8 +265,9 @@ bindsym --to-code $mod+Shift+$down move down
 bindsym --to-code $mod+Shift+$up move up
 bindsym --to-code $mod+Shift+$right move right
 
-# Закрыть окно (в bspwm — Super+W).
+# Закрыть окно (в bspwm — Super+W), убить процесс (Super+Shift+W).
 bindsym --to-code $mod+w kill
+bindsym --to-code $mod+Shift+w exec kill-focused
 
 ### Клавиши: столы
 #

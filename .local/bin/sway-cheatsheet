@@ -87,6 +87,7 @@ cat <<EOF | menu
 󰁔 Super + ]                        Следующий стол                 <span foreground="#1a1b26">[стол, workspace, next]</span>
 󰓾 Super + Tab                      Предыдущий стол                <span foreground="#1a1b26">[стол, workspace, back, and, forth]</span>
 󰅖 Super + W                        Закрыть окно                   <span foreground="#1a1b26">[окно, window, close, quit, выход]</span>
+󰅚 Super + Shift + W                Убить процесс                  <span foreground="#1a1b26">[окно, window, kill, force, зависло]</span>
 󰊓 Super + F                        На весь экран                  <span foreground="#1a1b26">[окно, window, fullscreen, развернуть]</span>
 
 <b>󰕰 РАСКЛАДКИ И РАЗМЕРЫ</b>

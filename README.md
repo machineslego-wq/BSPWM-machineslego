@@ -47,6 +47,7 @@ cd ~/BSPWM-machineslego
 | `Super + D` | launcher (wofi/rofi) |
 | `Super + /` | full cheatsheet |
 | `Super + W` | close window |
+| `Super + Shift + W` | kill focused process |
 | `Super + 1…0` | workspace |
 | `Super + Shift + Q` | power menu |
 | `Super + Alt + L` | lock screen |
