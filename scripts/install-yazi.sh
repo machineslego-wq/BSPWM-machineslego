@@ -48,11 +48,13 @@ mkdir -p \
 
 ln -sf "$DOTFILES/.local/bin/yazi-launcher" \
     "$REAL_HOME/.local/bin/yazi-launcher"
+ln -sf "$DOTFILES/.local/bin/wine-exe" \
+    "$REAL_HOME/.local/bin/wine-exe"
 ln -sf "$DOTFILES/.local/share/applications/yazi.desktop" \
     "$REAL_HOME/.local/share/applications/yazi.desktop"
 ln -sf "$DOTFILES/.local/share/icons/hicolor/256x256/apps/yazi.png" \
     "$REAL_HOME/.local/share/icons/hicolor/256x256/apps/yazi.png"
-chmod +x "$DOTFILES/.local/bin/yazi-launcher"
+chmod +x "$DOTFILES/.local/bin/yazi-launcher" "$DOTFILES/.local/bin/wine-exe"
 
 if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database "$REAL_HOME/.local/share/applications" >/dev/null 2>&1 || true

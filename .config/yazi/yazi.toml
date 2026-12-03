@@ -37,7 +37,7 @@ gif = [
     { run = "nsxiv -a %s", desc = "nsxiv (GIF)", orphan = true, for = "unix" },
 ]
 wine = [
-    { run = "wine %s", desc = "Wine", orphan = true, for = "unix" },
+    { run = "wine-exe %s1", desc = "Wine", orphan = true, for = "unix" },
 ]
 
 [open]
