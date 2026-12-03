@@ -14,8 +14,8 @@
 DOTFILES=$(cd "$(dirname "$0")/.." && pwd)
 BACKUP="$HOME/.dotfiles-backup-$(date +%Y%m%d-%H%M%S)"
 
-COMMON_CONFIG="bash fish nvim btop cava easyeffects fastfetch copyq newt
-    alacritty gtk-3.0 gtk-4.0"
+COMMON_CONFIG="bash fish nvim yazi btop cava easyeffects fastfetch copyq newt
+    feh alacritty gtk-3.0 gtk-4.0"
 BSPWM_CONFIG="bspwm sxhkd polybar picom rofi dunst xdg-desktop-portal"
 SWAY_CONFIG="sway waybar wofi mako foot swaylock swappy xdg-desktop-portal"
 COMMON_HOME=".bashrc .vimrc"

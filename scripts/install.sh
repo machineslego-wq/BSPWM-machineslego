@@ -67,11 +67,11 @@ echo "User: $REAL_USER"
 echo ""
 
 # 1. Линковка конфигов — до любых установок.
-echo "[1/5] Linking configs..."
+echo "[1/6] Linking configs..."
 env HOME="$REAL_HOME" bash "$DOTFILES/scripts/link.sh" "$LINK"
 
 # 2. Пользовательские бинарники (без sudo).
-echo "[2/5] Installing Neovim, tree-sitter and font..."
+echo "[2/6] Installing Neovim, tree-sitter and font..."
 mkdir -p "$REAL_HOME/.local/bin" "$REAL_HOME/.local/share/fonts"
 if [ ! -f "$REAL_HOME/.local/bin/nvim" ]; then
     wget -q --show-progress \
@@ -99,7 +99,7 @@ if ! fc-list | grep -qi "JetBrainsMono Nerd Font"; then
 fi
 
 # 3. Пакеты — одной командой.
-echo "[3/5] Installing packages..."
+echo "[3/6] Installing packages..."
 sudo -v || { echo "sudo required" >&2; exit 1; }
 sudo apt update
 sudo apt install -y $PKGS
@@ -117,14 +117,18 @@ sudo flatpak remote-add --if-not-exists flathub \
     https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 sudo systemctl enable --now power-profiles-daemon 2>/dev/null || true
 
-# 4. Системные правки.
-echo "[4/5] System configs..."
+# 4. Yazi — официальный apt-репозиторий и зависимости.
+echo "[4/6] Yazi..."
+bash "$DOTFILES/scripts/install-yazi.sh"
+
+# 5. Системные правки.
+echo "[5/6] System configs..."
 if [ "$1" != --common ]; then
     sudo "$DOTFILES/scripts/system.sh"
 fi
 
-# 5. Fish/Tide.
-echo "[5/5] Fisher and Tide..."
+# 6. Fish/Tide.
+echo "[6/6] Fisher and Tide..."
 fish -c "curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher" 2>/dev/null || true
 fish -c "fisher install IlanCosman/tide@v6" 2>/dev/null || true
 

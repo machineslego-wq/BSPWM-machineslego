@@ -1,0 +1,131 @@
+# Tokyo Night (night) для Yazi.
+# Переопределяет цвета встроенной тёмной темы; иконки остаются штатные.
+
+[mgr]
+cwd             = { fg = "#7aa2f7", bold = true }
+find_keyword    = { fg = "#e0af68", bold = true, italic = true, underline = true }
+find_position   = { fg = "#bb9af7", bg = "reset", bold = true, italic = true }
+symlink_target  = { fg = "#7dcfff", italic = true }
+
+marker_copied   = { fg = "#9ece6a", bg = "#9ece6a" }
+marker_cut      = { fg = "#f7768e", bg = "#f7768e" }
+marker_marked   = { fg = "#7dcfff", bg = "#7dcfff" }
+marker_selected = { fg = "#e0af68", bg = "#e0af68" }
+marker_symbol   = "│"
+
+count_copied    = { fg = "#1a1b26", bg = "#9ece6a", bold = true }
+count_cut       = { fg = "#1a1b26", bg = "#f7768e", bold = true }
+count_selected  = { fg = "#1a1b26", bg = "#e0af68", bold = true }
+
+border_symbol   = "│"
+border_style    = { fg = "#292e42" }
+
+[tabs]
+active    = { fg = "#1a1b26", bg = "#7aa2f7", bold = true }
+inactive  = { fg = "#565f89", bg = "#16161e" }
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+
+[mode]
+normal_main = { fg = "#1a1b26", bg = "#7aa2f7", bold = true }
+normal_alt  = { fg = "#7aa2f7", bg = "#292e42" }
+select_main = { fg = "#1a1b26", bg = "#9ece6a", bold = true }
+select_alt  = { fg = "#9ece6a", bg = "#292e42" }
+unset_main  = { fg = "#1a1b26", bg = "#f7768e", bold = true }
+unset_alt   = { fg = "#f7768e", bg = "#292e42" }
+
+[indicator]
+parent  = { fg = "#565f89" }
+current = { fg = "#1a1b26", bg = "#7aa2f7", bold = true }
+preview = { fg = "#a9b1d6" }
+padding = { open = "", close = "" }
+
+[status]
+overall         = { fg = "#a9b1d6", bg = "#16161e" }
+sep_left        = { open = "", close = "" }
+sep_right       = { open = "", close = "" }
+perm_sep        = { fg = "#565f89" }
+perm_type       = { fg = "#9ece6a" }
+perm_read       = { fg = "#e0af68" }
+perm_write      = { fg = "#f7768e" }
+perm_exec       = { fg = "#7dcfff" }
+progress_label  = { fg = "#c0caf5", bold = true }
+progress_normal = { fg = "#9ece6a", bg = "#16161e" }
+progress_error  = { fg = "#f7768e", bg = "#16161e" }
+
+[which]
+border          = { fg = "#7aa2f7" }
+cols            = 3
+mask            = { bg = "#16161e" }
+cand            = { fg = "#7dcfff" }
+rest            = { fg = "#565f89" }
+desc            = { fg = "#bb9af7" }
+separator       = "  "
+separator_style = { fg = "#565f89" }
+
+[confirm]
+border     = { fg = "#7aa2f7" }
+title      = { fg = "#7aa2f7", bold = true }
+body       = {}
+list       = {}
+btn_yes    = { fg = "#1a1b26", bg = "#9ece6a", bold = true }
+btn_no     = { fg = "#c0caf5" }
+btn_labels = [ "  [Y]es  ", "  (N)o  " ]
+
+[spot]
+border   = { fg = "#7aa2f7" }
+title    = { fg = "#7aa2f7" }
+tbl_col  = { fg = "#7aa2f7" }
+tbl_cell = { fg = "#e0af68", reversed = true }
+
+[notify]
+title_info  = { fg = "#9ece6a" }
+title_warn  = { fg = "#e0af68" }
+title_error = { fg = "#f7768e" }
+icon_info   = ""
+icon_warn   = ""
+icon_error  = ""
+
+[pick]
+border   = { fg = "#7aa2f7" }
+active   = { fg = "#bb9af7", bold = true }
+inactive = {}
+
+[input]
+border   = { fg = "#7aa2f7" }
+title    = { fg = "#7aa2f7" }
+value    = {}
+selected = { fg = "#1a1b26", bg = "#7aa2f7", bold = true }
+
+[cmp]
+border       = { fg = "#7aa2f7" }
+active       = { fg = "#1a1b26", bg = "#7aa2f7", bold = true }
+inactive     = {}
+icon_file    = ""
+icon_folder  = ""
+icon_command = ""
+
+[tasks]
+border  = { fg = "#7aa2f7" }
+title   = {}
+hovered = { fg = "#1a1b26", bg = "#7aa2f7", bold = true }
+
+[help]
+border  = { fg = "#7aa2f7" }
+chord   = { fg = "#7dcfff" }
+action  = {}
+hovered = { fg = "#1a1b26", bg = "#7aa2f7", bold = true }
+
+[filetype]
+rules = [
+    { mime = "**/image/*", fg = "#bb9af7" },
+    { mime = "**/{audio,video}/*", fg = "#ff9e64" },
+    { mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#f7768e" },
+    { mime = "**/application/{pdf,doc,rtf}", fg = "#7dcfff" },
+    { mime = "vfs/{absent,stale}", fg = "#565f89" },
+    { url = "*", is = "orphan", fg = "#1a1b26", bg = "#f7768e" },
+    { url = "*", is = "exec", fg = "#9ece6a" },
+    { url = "*", is = "dummy", fg = "#1a1b26", bg = "#f7768e" },
+    { url = "*/", is = "dummy", fg = "#1a1b26", bg = "#f7768e" },
+    { url = "*/", fg = "#7aa2f7" },
+]

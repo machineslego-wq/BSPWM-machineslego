@@ -6,7 +6,7 @@
 # редакторы, медиа, архиваторы и прочее.
 # ==========================================================
 
-PKGS="lazygit ripgrep htop ranger micro tty-clock tmux
+PKGS="lazygit ripgrep htop micro tty-clock tmux
     mousepad udiskie nfs-common lxrandr redshift gnome-disk-utility
     strawberry mpv vlc obs-studio nsxiv
     7zip xarchiver zathura zathura-pdf-poppler mupdf
