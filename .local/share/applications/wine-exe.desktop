@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Wine
+GenericName=Windows Program Loader
+Comment=Run Windows executables with Wine
+Exec=wine %f
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;application/x-dosexec;
+Terminal=false
+Categories=Utility;

@@ -36,9 +36,13 @@ feh = [
 gif = [
     { run = "nsxiv -a %s", desc = "nsxiv (GIF)", orphan = true, for = "unix" },
 ]
+wine = [
+    { run = "wine %s", desc = "Wine", orphan = true, for = "unix" },
+]
 
 [open]
 prepend_rules = [
+    { url = "*.exe", use = "wine" },
     { mime = "image/gif", use = "gif" },
     { mime = "image/*", use = "feh" },
 ]
