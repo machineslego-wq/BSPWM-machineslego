@@ -15,7 +15,7 @@ DOTFILES=$(cd "$(dirname "$0")/.." && pwd)
 BACKUP="$HOME/.dotfiles-backup-$(date +%Y%m%d-%H%M%S)"
 
 COMMON_CONFIG="bash fish nvim yazi btop cava easyeffects fastfetch copyq newt
-    feh alacritty gtk-3.0 gtk-4.0"
+    feh mimeapps.list alacritty gtk-3.0 gtk-4.0"
 BSPWM_CONFIG="bspwm sxhkd polybar picom rofi dunst xdg-desktop-portal"
 SWAY_CONFIG="sway waybar wofi mako foot swaylock swappy xdg-desktop-portal"
 COMMON_HOME=".bashrc .vimrc"
@@ -79,6 +79,17 @@ done
 for skin in "$DOTFILES"/.local/share/mc/skins/*; do
     link "$skin" "$HOME/.local/share/mc/skins/$(basename "$skin")"
 done
+
+# ~/.local/share/applications/*.desktop
+for app in "$DOTFILES"/.local/share/applications/*.desktop; do
+    [ -f "$app" ] || continue
+    link "$app" "$HOME/.local/share/applications/$(basename "$app")"
+done
+
+# Обновить кэш .desktop, иначе xdg-mime может не увидеть nsxiv-anim.
+if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
+fi
 
 # Стабильный путь к репозиторию: обои не зависят от имени каталога.
 link "$DOTFILES" "$HOME/.local/share/dotfiles"

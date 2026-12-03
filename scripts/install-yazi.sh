@@ -26,7 +26,7 @@ echo 'deb [signed-by=/usr/share/keyrings/yazi-keyring.gpg] https://yazi-rs.githu
 
 sudo apt update
 sudo apt install -y \
-    yazi glow \
+    yazi glow feh nsxiv \
     ffmpegthumbnailer poppler-utils \
     fd-find fzf zoxide bat ripgrep \
     7zip ffmpeg imagemagick jq wl-clipboard xclip

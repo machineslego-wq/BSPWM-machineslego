@@ -1,0 +1,27 @@
+[Default Applications]
+image/x-xcursor=org.xfce.mousepad.desktop
+image/png=feh.desktop
+image/jpeg=feh.desktop
+image/jpg=feh.desktop
+image/webp=feh.desktop
+image/bmp=feh.desktop
+image/tiff=feh.desktop
+image/x-icon=feh.desktop
+image/x-xpixmap=feh.desktop
+image/x-xbitmap=feh.desktop
+image/heic=feh.desktop
+image/gif=nsxiv-anim.desktop
+
+[Added Associations]
+image/x-xcursor=org.xfce.mousepad.desktop;
+image/png=feh.desktop;org.xfce.ristretto.desktop;
+image/jpeg=feh.desktop;org.xfce.ristretto.desktop;
+image/jpg=feh.desktop;
+image/webp=feh.desktop;
+image/bmp=feh.desktop;
+image/tiff=feh.desktop;
+image/x-icon=feh.desktop;
+image/x-xpixmap=feh.desktop;
+image/x-xbitmap=feh.desktop;
+image/heic=feh.desktop;
+image/gif=nsxiv-anim.desktop;feh.desktop;

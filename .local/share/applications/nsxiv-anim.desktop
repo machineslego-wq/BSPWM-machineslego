@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=nsxiv (animated)
+GenericName=Animated Image Viewer
+Comment=View animated GIFs with animation
+Exec=nsxiv -a %f
+MimeType=image/gif;
+Terminal=false
+Categories=Graphics;Viewer;

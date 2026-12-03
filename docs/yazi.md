@@ -73,6 +73,19 @@ Markdown в превью показывается **готовым видом**:
 таблицы и код рендерятся через `glow` (плагин `piper`). Это только
 превью; `Enter` по-прежнему открывает файл в Neovim.
 
+## Картинки
+
+- Обычные картинки (`png`, `jpeg`, `webp`, `bmp`, `tiff`) открываются
+  в **feh** с `--scale-down`.
+- **GIF** открывается в **`nsxiv -a`**: feh не умеет анимацию, он
+  показывает только первый кадр. В превью Yazi GIF тоже статичен —
+  анимация начинается после `Enter`.
+- Это же настроено глобально, вне Yazi: `.config/mimeapps.list` и
+  `.local/share/applications/nsxiv-anim.desktop`.
+
+Если открыть GIF именно в feh, он покажет только первый кадр — это
+ограничение feh, а не настройки.
+
 - На **Sway/foot** Yazi показывает настоящие картинки через Sixel —
   ничего дополнительно настраивать не нужно.
 - На **X11/alacritty** Yazi работает, но настоящие картинки требуют
@@ -95,7 +108,7 @@ Markdown в превью показывается **готовым видом**:
 зависимости:
 
 ```text
-glow ffmpegthumbnailer poppler-utils fd-find fzf zoxide
+glow feh nsxiv ffmpegthumbnailer poppler-utils fd-find fzf zoxide
 bat ripgrep 7zip ffmpeg imagemagick jq wl-clipboard xclip
 ```
 
