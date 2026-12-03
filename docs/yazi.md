@@ -126,6 +126,18 @@ bat ripgrep 7zip ffmpeg imagemagick jq wl-clipboard xclip
 
 `install.sh` вызывает этот скрипт автоматически.
 
+## Меню приложений
+
+`install-yazi.sh` (и обычный `link.sh`) добавляет `Yazi` в меню:
+
+- `.local/share/applications/yazi.desktop`
+- `.local/share/icons/hicolor/256x256/apps/yazi.png`
+- `.local/bin/yazi-launcher`
+
+Иконка появится в rofi/wofi и других XDG-меню. На Sway Yazi
+открывается в `foot`, на X11 — в `alacritty`. Запасной вариант —
+`x-terminal-emulator`.
+
 ## Файлы конфига
 
 | Файл | Что |

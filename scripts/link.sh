@@ -86,9 +86,21 @@ for app in "$DOTFILES"/.local/share/applications/*.desktop; do
     link "$app" "$HOME/.local/share/applications/$(basename "$app")"
 done
 
+# ~/.local/share/icons/hicolor/<size>/apps/*
+for icon in "$DOTFILES"/.local/share/icons/hicolor/*/apps/*; do
+    [ -f "$icon" ] || continue
+    rel=${icon#"$DOTFILES/.local/share/icons/hicolor/"}
+    link "$icon" "$HOME/.local/share/icons/hicolor/$rel"
+done
+
 # Обновить кэш .desktop, иначе xdg-mime может не увидеть nsxiv-anim.
 if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
+fi
+
+# Обновить кэш иконок для меню приложений.
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" >/dev/null 2>&1 || true
 fi
 
 # Стабильный путь к репозиторию: обои не зависят от имени каталога.

@@ -8,6 +8,8 @@
 
 set -euo pipefail
 
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
 if [ -n "${SUDO_USER:-}" ]; then
     REAL_HOME=$(getent passwd "$SUDO_USER" | cut -d: -f6)
 else
@@ -36,6 +38,27 @@ if command -v fdfind >/dev/null 2>&1 && ! command -v fd >/dev/null 2>&1; then
     mkdir -p "$REAL_HOME/.local/bin"
     ln -sf "$(command -v fdfind)" "$REAL_HOME/.local/bin/fd"
     echo "  link: $REAL_HOME/.local/bin/fd -> $(command -v fdfind)"
+fi
+
+# Ярлык в меню приложений: launcher, .desktop и иконка.
+mkdir -p \
+    "$REAL_HOME/.local/bin" \
+    "$REAL_HOME/.local/share/applications" \
+    "$REAL_HOME/.local/share/icons/hicolor/256x256/apps"
+
+ln -sf "$DOTFILES/.local/bin/yazi-launcher" \
+    "$REAL_HOME/.local/bin/yazi-launcher"
+ln -sf "$DOTFILES/.local/share/applications/yazi.desktop" \
+    "$REAL_HOME/.local/share/applications/yazi.desktop"
+ln -sf "$DOTFILES/.local/share/icons/hicolor/256x256/apps/yazi.png" \
+    "$REAL_HOME/.local/share/icons/hicolor/256x256/apps/yazi.png"
+chmod +x "$DOTFILES/.local/bin/yazi-launcher"
+
+if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database "$REAL_HOME/.local/share/applications" >/dev/null 2>&1 || true
+fi
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    gtk-update-icon-cache -f -t "$REAL_HOME/.local/share/icons/hicolor" >/dev/null 2>&1 || true
 fi
 
 if yazi --version >/dev/null 2>&1; then

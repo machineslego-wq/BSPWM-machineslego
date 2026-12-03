@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Yazi
+GenericName=File Manager
+Comment=Terminal file manager
+Exec=yazi-launcher %f
+TryExec=yazi
+Icon=yazi
+Terminal=false
+Categories=System;FileManager;FileTools;
+Keywords=file;manager;terminal;yazi;
+StartupNotify=true
