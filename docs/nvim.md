@@ -157,6 +157,27 @@
 Серверы ставятся через **Mason**: `:Mason` или `Пробел` + `p`, затем `m`.
 Проверка: `:checkhealth lsp`.
 
+## Форматирование
+
+Автоформат при сохранении включён. Вручную — `Пробел` + `l`, затем `f`.
+Выключить/включить автоформат для текущего файла — `Пробел` + `u`, затем `f`.
+
+| Чем | Что форматирует |
+|---|---|
+| **Prettier** | JS/TS/JSX/TSX, JSON/JSON5/JSONC, HTML, Vue, Angular, Handlebars, CSS/SCSS/Less, Markdown/MDX, YAML, GraphQL, **XML, TOML, PHP** |
+| **clang-format** | C/C++, а также C#, Java, CUDA, Proto |
+
+Prettier и плагины к нему стоят глобально через npm. На новой машине:
+
+```bash
+npm i -g prettier @prettier/plugin-xml @prettier/plugin-php prettier-plugin-toml
+```
+
+`clang-format` ставится сам через Mason (`:MasonInstall clang-format`).
+
+Prettier уважает `.gitignore` и `.prettierignore` проекта: файлы из ignore
+не форматируются. Это нормальное поведение, а не поломка.
+
 ## Git
 
 | Что сделать | Что нажать |
