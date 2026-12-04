@@ -49,10 +49,10 @@
             "tray",
             "sway/language",
             "keyboard-state",
-            "power-profiles-daemon",
-            "wireplumber",
             "bluetooth",
             "network",
+            "wireplumber",
+            "power-profiles-daemon",
             "custom/powermenu"
         ]
     },
