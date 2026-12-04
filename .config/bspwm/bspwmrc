@@ -41,9 +41,9 @@ fi
 # Запуск панели Polybar
 "$HOME/.config/polybar/launch.sh" &
 
-# Запуск профиля подсветки OpenRGB tokyo-night (только для ПК lamer-deb)
+# Запуск профиля подсветки OpenRGB default (только для ПК lamer-deb)
 if [ "$(hostname)" = "lamer-deb" ] && command -v openrgb &>/dev/null; then
-    (sleep 3 && openrgb --profile tokyo-night) &
+    (sleep 3 && openrgb --profile default) &
 fi
 
 # Менеджер истории буфера обмена (CopyQ).
