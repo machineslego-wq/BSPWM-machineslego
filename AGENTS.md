@@ -51,10 +51,10 @@
 
 - `sxhkdrc`: команда под хоткеем — 4 пробела (не табы), комментарии отдельной строкой, brace-раскладка работает.
 - Picom: унарный минус не парсится — писать `"0 - window-height"`. `corner-radius 15`; в `picom-eco.conf` тени, fading и анимации выключены.
-- Polybar: `internal/*` где есть; Bluetooth — `custom/script` (`internal/bluetooth` в 3.7 нет). `launch.sh` экспортирует `POLYBAR_BAT`, `POLYBAR_AC`, `POLYBAR_BACKLIGHT`.
+- Polybar: `internal/*` где есть. Bluetooth в BSPWM — `blueman-applet` (трей, настройка устройств); своего модуля и скрипта нет. В Sway — стоковый модуль waybar. `launch.sh` экспортирует `POLYBAR_BAT`, `POLYBAR_AC`, `POLYBAR_BACKLIGHT`.
 - Rofi: размеры в `em`, `fixed-height: true`; число строк передаётся по числу пунктов.
 - Хоткей-хелперы — `.config/sxhkd/scripts/`; команды в конфигах — по короткому имени (PATH дают `.xinitrc`/`.xprofile`).
-- `session-restart` перезапускает sxhkd, polybar, picom, dunst, xss-lock, lxpolkit, copyq и делает `bspc wm -r`.
+- `session-restart` перезапускает sxhkd, polybar, picom, dunst, xss-lock, lxpolkit, copyq, blueman-applet и делает `bspc wm -r`.
 
 ## Sway
 

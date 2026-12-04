@@ -33,8 +33,10 @@ if ! pgrep -x picom > /dev/null; then
     ) &
 fi
 
-# Аплет Bluetooth не нужен: индикатор и вкл/выкл — в Polybar (module/bluetooth).
-# pgrep -x blueman-applet > /dev/null || blueman-applet &
+# Апплет Bluetooth: индикатор в трее, настройка и подключение устройств.
+if command -v blueman-applet >/dev/null 2>&1; then
+    pgrep -x blueman-applet > /dev/null || blueman-applet &
+fi
 
 # Запуск панели Polybar
 "$HOME/.config/polybar/launch.sh" &
