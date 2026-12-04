@@ -42,8 +42,8 @@ padding = { open = "", close = "" }
 
 [status]
 overall         = { fg = "#a9b1d6", bg = "#16161e" }
-sep_left        = { open = "", close = "" }
-sep_right       = { open = "", close = "" }
+sep_left        = { open = "", close = "" }
+sep_right       = { open = "", close = "" }
 perm_sep        = { fg = "#565f89" }
 perm_type       = { fg = "#9ece6a" }
 perm_read       = { fg = "#e0af68" }
