@@ -219,7 +219,7 @@
     // ЛКМ/ПКМ .
     "bluetooth": {
         "format": "{}",
-        "format-disabled": "󰂲 LOCK",
+        "format-disabled": "󰂲 BLK",
         "format-off": "󰂲 OFF",
         "format-on": "󰂯 ON",
         "format-connected": "󰂱 {num_connections}",
