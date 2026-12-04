@@ -219,9 +219,9 @@
     // ЛКМ/ПКМ .
     "bluetooth": {
         "format": "{}",
-        "format-disabled": "󰂲 D",
-        "format-off": "󰂲",
-        "format-on": "󰂯",
+        "format-disabled": "󰂲 LOCK",
+        "format-off": "󰂲 OFF",
+        "format-on": "󰂯 ON",
         "format-connected": "󰂱 {num_connections}",
         "format-no-controller": "",
         "on-click": "bluetoothctl power on",
