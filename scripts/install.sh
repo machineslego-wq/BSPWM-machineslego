@@ -39,7 +39,7 @@ COMMON="libfuse2t64 qt5-gtk-platformtheme qt6-gtk-platformtheme
     jq imagemagick xdg-utils xdg-user-dirs xdg-desktop-portal xdg-desktop-portal-gtk
     lxpolkit libnotify-bin
     alacritty firefox-esr fish eza curl git wget unzip fastfetch copyq mc vim
-    btop cava easyeffects calf-plugins"
+    btop cava easyeffects calf-plugins python3-pylatexenc"
 
 BSPWM="xorg xinit xserver-xorg-input-libinput x11-xserver-utils x11-xkb-utils
     bspwm sxhkd polybar rofi dunst picom feh
