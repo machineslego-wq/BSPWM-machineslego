@@ -1,0 +1,151 @@
+#!/bin/bash
+# ==========================================================
+# a2host — виртуальные хосты Apache2
+# ==========================================================
+# a2host add [домен]       создать (без домена — спросит)
+# a2host remove [домен]    удалить (без домена — выбор из списка)
+# a2host list              список sites-available
+# a2host -h|--help         эта справка
+#
+# Создаёт /etc/hosts, /var/www/html/<домен>, sites-available/<домен>.conf,
+# включает сайт и перезагружает Apache. При удалении каталог сайта
+# удаляется только по подтверждению. Домен проверяется на "..", ведущие
+# "." и "-", а document_root — на выход из /var/www/html.
+# ==========================================================
+
+set -u
+
+HOSTS=/etc/hosts
+AVAILABLE=/etc/apache2/sites-available
+ENABLED=/etc/apache2/sites-enabled
+WWW=/var/www/html
+
+usage() { sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+die() { echo "Ошибка: $*" >&2; exit 1; }
+
+valid() {
+    [[ $1 =~ ^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$ ]] &&
+    [[ $1 != *..* && $1 != .* && $1 != -* ]]
+}
+
+esc() { printf '%s' "$1" | sed 's/\./\\./g'; }
+
+list_hosts() {
+    local i=1 v status
+    mapfile -t hosts < <(
+        find "$AVAILABLE" -maxdepth 1 -type f -name '*.conf' -printf '%f\n' 2>/dev/null |
+        grep -vE '^(000-default|default-ssl)\.conf$' |
+        sed 's/\.conf$//' | sort
+    )
+    ((${#hosts[@]})) || { echo "Виртуальных хостов нет в $AVAILABLE"; return 0; }
+    for v in "${hosts[@]}"; do
+        [ -L "$ENABLED/$v.conf" ] && status=enabled || status=disabled
+        printf '  %2d) %-40s [%s]\n' "$i" "$v" "$status"
+        ((i++))
+    done
+}
+
+pick_host() {
+    list_hosts
+    ((${#hosts[@]})) || exit 0
+    read -r -p "Номер или домен ('q' — выход): " choice
+    case "$choice" in
+        q|Q|"") echo "Отменено."; exit 0 ;;
+    esac
+    if [[ $choice =~ ^[0-9]+$ ]]; then
+        ((choice >= 1 && choice <= ${#hosts[@]})) || die "нет такого номера"
+        domain=${hosts[$((choice - 1))]}
+    else
+        domain=$choice
+    fi
+}
+
+add_host() {
+    domain=${1:-}
+    [ -n "$domain" ] || read -r -p "Домен: " domain
+    [ -n "$domain" ] || die "домен не указан"
+    valid "$domain" || die "недопустимое имя домена: $domain"
+
+    esc_domain=$(esc "$domain")
+    root="$WWW/$domain"
+    conf="$AVAILABLE/$domain.conf"
+    [[ $(realpath -m "$root") == "$WWW"/?* ]] || die "недопустимый путь: $root"
+
+    sudo -v || die "требуются права sudo"
+
+    grep -qE "^127\\.0\\.0\\.1[[:space:]]+$esc_domain([[:space:]]|\$)" "$HOSTS" ||
+        echo "127.0.0.1    $domain" | sudo tee -a "$HOSTS" >/dev/null
+
+    sudo mkdir -p "$root"
+    sudo chown -R www-data:www-data "$root"
+    printf '<!doctype html>\n<title>%s</title>\n<h1>%s works</h1>\n' \
+        "$domain" "$domain" | sudo tee "$root/index.html" >/dev/null
+    sudo chown www-data:www-data "$root/index.html"
+
+    sudo tee "$conf" >/dev/null <<EOF
+<VirtualHost *:80>
+    ServerName $domain
+    ServerAlias www.$domain
+    DocumentRoot $root
+
+    ErrorLog \${APACHE_LOG_DIR}/${domain}_error.log
+    CustomLog \${APACHE_LOG_DIR}/${domain}_access.log combined
+
+    <Directory $root>
+        Options Indexes FollowSymLinks
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+EOF
+
+    sudo a2ensite "$domain.conf" >/dev/null 2>&1 ||
+        die "не удалось включить $domain.conf"
+
+    if sudo apache2ctl configtest; then
+        sudo systemctl reload apache2
+        echo "Готово: http://$domain"
+    else
+        sudo a2dissite "$domain.conf" >/dev/null 2>&1
+        die "конфиг Apache не прошёл проверку; сайт отключён"
+    fi
+}
+
+remove_host() {
+    domain=${1:-}
+    [ -n "$domain" ] || pick_host
+    valid "$domain" || die "недопустимое имя домена: $domain"
+
+    esc_domain=$(esc "$domain")
+    root="$WWW/$domain"
+    conf="$AVAILABLE/$domain.conf"
+    [[ $(realpath -m "$root") == "$WWW"/?* ]] || die "недопустимый путь: $root"
+
+    sudo -v || die "требуются права sudo"
+
+    if [ -f "$conf" ]; then
+        sudo a2dissite "$domain.conf" >/dev/null 2>&1 || true
+        sudo rm -f "$conf"
+    fi
+
+    hosts_re="^127\\.0\\.0\\.1[[:space:]]+$esc_domain([[:space:]]|\$)"
+    if grep -qE "$hosts_re" "$HOSTS"; then
+        sudo sed -i -E "/$hosts_re/d" "$HOSTS"
+    fi
+
+    read -r -p "Удалить $root? [y/N]: " answer
+    if [[ $answer =~ ^[Yy]$ ]]; then
+        [[ $(realpath -m "$root") == "$WWW"/?* ]] && sudo rm -rf "$root"
+    fi
+
+    sudo systemctl reload apache2
+    echo "Готово: $domain удалён."
+}
+
+case "${1:-}" in
+    add) shift; add_host "$@" ;;
+    remove|rm) shift; remove_host "$@" ;;
+    list|ls) list_hosts ;;
+    -h|--help|help|"") usage ;;
+    *) usage >&2; exit 2 ;;
+esac

@@ -36,6 +36,16 @@ Apache + PHP (`mod_php`) + MariaDB + phpMyAdmin для локальной раз
 - phpMyAdmin ставится с `dbconfig-install=false` и cookie-auth — входить учётками выше.
 - Страницы Apache по умолчанию — `http://localhost`.
 
+## Виртуальные хосты
+
+```bash
+a2host add example.local       # создать
+a2host remove example.local    # удалить
+a2host list                    # список
+```
+
+Без аргумента `add` спросит домен, `remove` покажет список и предложит выбор.
+
 ## Проверка
 
 ```bash
