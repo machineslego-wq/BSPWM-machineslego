@@ -19,8 +19,9 @@
 #     waybar, вместо sxhkd — сам Sway, вместо i3lock-fancy — swaylock.
 # ==============================================================================
 
-### Переменные
-#
+# ==============================================================================
+#                               --- ПЕРЕМЕННЫЕ ---
+# ==============================================================================
 # Logo-клавиша — Super; для Alt использовать Mod1.
 set $mod Mod4
 # Направления на домашнем ряду, как в Vim.
@@ -34,8 +35,9 @@ set $term foot
 # было: set $menu wofi --show drun
 set $menu wofi --show drun
 
-### Оформление окон
-#
+# ==============================================================================
+#                            --- ОФОРМЛЕНИЕ ОКОН ---
+# ==============================================================================
 # pixel 2 — у окна только рамка 2 px, без заголовка (border_width в bspwm).
 default_border pixel 2
 default_floating_border pixel 2
@@ -65,8 +67,9 @@ mouse_warping none
 # Перетаскивание плавающих окон: $mod + ЛКМ, ресайз: $mod + ПКМ.
 floating_modifier $mod normal
 
-### Устройства ввода
-#
+# ==============================================================================
+#                            --- УСТРОЙСТВА ВВОДА ---
+# ==============================================================================
 # Раскладка US/RU с переключением по Caps Lock — как setxkbmap в bspwmrc.
 # Shift+Caps Lock при этом включает и выключает сам Caps Lock.
 # Все хоткеи ниже объявлены с --to-code: Sway переводит keysym в keycode
@@ -92,8 +95,9 @@ input "type:touchpad" {
 # Курсор тот же, что выставляет sway-session.
 seat seat0 xcursor_theme Bibata-Modern-Ice 24
 
-### Столы на мониторах
-#
+# ==============================================================================
+#                           --- СТОЛЫ НА МОНИТОРАХ ---
+# ==============================================================================
 # Карта столов зависит от хоста, а условий по hostname в конфиге Sway нет:
 # поэтому файл готовит sway-session до запуска Sway и подключает его здесь.
 # Это важно и по времени: `workspace <n> output <выход>` действует только
@@ -103,8 +107,9 @@ seat seat0 xcursor_theme Bibata-Modern-Ice 24
 # пуст — работают значения Sway по умолчанию (столы на текущем выходе).
 include ~/.cache/sway/workspaces.conf
 
-### Автозапуск
-#
+# ==============================================================================
+#                               --- АВТОЗАПУСК ---
+# ==============================================================================
 # Окружение сессии → systemd/dbus. От этого зависят порталы (ScreenCast,
 # Screenshot) и dbus-активируемые сервисы: у xdg-desktop-portal-wlr стоит
 # ConditionEnvironment=WAYLAND_DISPLAY, без переменной бэкенд не стартует.
@@ -155,8 +160,9 @@ exec pgrep -x swayidle >/dev/null || swayidle -w \
 # появиться в /dev после старта сессии.
 exec_always pgrep -x openrgb >/dev/null || sh -c '[ "$(hostname)" = "lamer-deb" ] && command -v openrgb >/dev/null && { sleep 3; openrgb --profile default; }'
 
-### Клавиши: запуск приложений
-#
+# ==============================================================================
+#                       --- КЛАВИШИ: ЗАПУСК ПРИЛОЖЕНИЙ ---
+# ==============================================================================
 # Терминал (foot; alacritty — запасной).
 bindsym --to-code $mod+Return exec $term
 
@@ -194,8 +200,9 @@ bindsym --to-code $mod+Alt+t exec sh -c 'tg-ws-proxy & sleep 1 && flatpak run or
 # было: bindsym --to-code $mod+Shift+v exec rofi-clipboard
 bindsym --to-code $mod+Shift+v exec wofi-clipboard
 
-### Клавиши: конфиг, блокировка, выход
-#
+# ==============================================================================
+#                   --- КЛАВИШИ: КОНФИГ, БЛОКИРОВКА, ВЫХОД ---
+# ==============================================================================
 # Перечитать конфиг (аналог pkill -USR1 -x sxhkd).
 bindsym --to-code $mod+Escape reload
 bindsym --to-code $mod+Shift+c reload
@@ -212,8 +219,9 @@ bindsym --to-code $mod+Shift+e exec swaynag -t warning \
     -m 'Выйти из Sway? Сессия Wayland завершится.' \
     -B 'Да, выйти' 'swaymsg exit'
 
-### Клавиши: скриншоты
-#
+# ==============================================================================
+#                           --- КЛАВИШИ: СКРИНШОТЫ ---
+# ==============================================================================
 # Super+F1..F4 как в bspwm: экран / окно / задержка / монитор.
 bindsym --to-code $mod+F1 exec sway-screenshot full
 bindsym --to-code $mod+F3 exec sway-screenshot delayed
@@ -228,14 +236,16 @@ bindsym --to-code $mod+Shift+a exec sway-screenshot annotate
 # Print — весь экран.
 bindsym --to-code --locked Print exec sway-screenshot full
 
-### Клавиши: запись экрана
-#
+# ==============================================================================
+#                         --- КЛАВИШИ: ЗАПИСЬ ЭКРАНА ---
+# ==============================================================================
 # wf-recorder: повторное нажатие останавливает запись.
 bindsym --to-code $mod+Shift+r exec sway-record full
 bindsym --to-code $mod+Shift+Alt+r exec sway-record region
 
-### Клавиши: звук и яркость
-#
+# ==============================================================================
+#                        --- КЛАВИШИ: ЗВУК И ЯРКОСТЬ ---
+# ==============================================================================
 # Звук — .local/bin/wpctl-volume (wpctl, OSD через mako).
 bindsym --to-code --locked XF86AudioRaiseVolume exec wpctl-volume up
 bindsym --to-code --locked XF86AudioLowerVolume exec wpctl-volume down
@@ -243,8 +253,9 @@ bindsym --to-code --locked XF86AudioMute exec wpctl-volume mute
 bindsym --to-code --locked XF86MonBrightnessUp exec brightnessctl set 5%+
 bindsym --to-code --locked XF86MonBrightnessDown exec brightnessctl set 5%-
 
-### Клавиши: фокус и перемещение окон
-#
+# ==============================================================================
+#                   --- КЛАВИШИ: ФОКУС И ПЕРЕМЕЩЕНИЕ ОКОН ---
+# ==============================================================================
 # Фокус: стрелки и h/j/k/l.
 bindsym --to-code $mod+Left focus left
 bindsym --to-code $mod+Down focus down
@@ -269,8 +280,9 @@ bindsym --to-code $mod+Shift+$right move right
 bindsym --to-code $mod+w kill
 bindsym --to-code $mod+Shift+w exec sway-kill-focused
 
-### Клавиши: столы
-#
+# ==============================================================================
+#                             --- КЛАВИШИ: СТОЛЫ ---
+# ==============================================================================
 # Переключить стол.
 bindsym --to-code $mod+1 workspace number 1
 bindsym --to-code $mod+2 workspace number 2
@@ -300,8 +312,9 @@ bindsym --to-code $mod+bracketleft workspace prev_on_output
 bindsym --to-code $mod+bracketright workspace next_on_output
 bindsym --to-code $mod+Tab workspace back_and_forth
 
-### Клавиши: раскладки, полноэкранный, скретчпад
-#
+# ==============================================================================
+#              --- КЛАВИШИ: РАСКЛАДКИ, ПОЛНОЭКРАННЫЙ, СКРЕТЧПАД ---
+# ==============================================================================
 # «Тайловый» режим: переключение horizontal/vertical.
 bindsym --to-code $mod+t layout toggle split
 
@@ -324,8 +337,9 @@ bindsym --to-code $mod+f fullscreen toggle
 bindsym --to-code $mod+Shift+minus move scratchpad
 bindsym --to-code $mod+minus scratchpad show
 
-### Режим изменения размера
-#
+# ==============================================================================
+#                        --- РЕЖИМ ИЗМЕНЕНИЯ РАЗМЕРА ---
+# ==============================================================================
 mode "resize" {
     bindsym --to-code $left resize shrink width 10px
     bindsym --to-code $down resize grow height 10px
@@ -342,8 +356,9 @@ mode "resize" {
 }
 bindsym --to-code $mod+r mode "resize"
 
-### Остальное — из системных drop-in'ов
-#
+# ==============================================================================
+#                  --- ОСТАЛЬНОЕ — ИЗ СИСТЕМНЫХ DROP-IN'ОВ ---
+# ==============================================================================
 # /etc/sway/config.d/50-systemd-user.conf прокидывает WAYLAND_DISPLAY и
 # SWAYSOCK в systemd/dbus — без него порталы не видят сессию.
 # Стокового bar { ... } (swaybar) нет: его роль играет waybar (exec выше).
