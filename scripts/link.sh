@@ -14,7 +14,7 @@
 DOTFILES=$(cd "$(dirname "$0")/.." && pwd)
 BACKUP="$HOME/.dotfiles-backup-$(date +%Y%m%d-%H%M%S)"
 
-COMMON_CONFIG="bash fish nvim yazi btop cava easyeffects fastfetch copyq newt
+COMMON_CONFIG="bash fish nvim yazi btop cava easyeffects fastfetch
     feh mimeapps.list alacritty gtk-3.0 gtk-4.0"
 BSPWM_CONFIG="bspwm sxhkd polybar picom rofi dunst xdg-desktop-portal"
 SWAY_CONFIG="sway waybar wofi mako foot swaylock swappy xdg-desktop-portal"
@@ -59,8 +59,14 @@ link() {
     echo "  link:   $dst"
 }
 
-# ~/.config/<pkg> — по выбранной группе
+# ~/.config/<pkg> — по выбранной группе.
+# Если каталога нет в репозитории (локальный конфиг вроде copyq),
+# не создаём битый симлинк.
 for name in $configs; do
+    if [ ! -e "$DOTFILES/.config/$name" ]; then
+        echo "  skip:   .config/$name (нет в репозитории)" >&2
+        continue
+    fi
     link "$DOTFILES/.config/$name" "$HOME/.config/$name"
 done
 
