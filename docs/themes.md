@@ -45,6 +45,17 @@ GTK и Qt не перекрашиваются — там стоковая `Adwai
   `#e0af68` (предупреждение), красный `#f7768e` (ошибка), фиолетовый
   `#bb9af7` (вторичный), cyan `#7dcfff` (ссылки/инфо).
 
+## Telegram: обои в теме
+
+- `themes/telegram/*.attheme` — Android. Обои вшиты в файл: строка `WPS` +
+  JPEG после неё, высокие `1080x1920`.
+- `themes/telegram/*.tdesktop-theme` — Telegram Desktop. ZIP с
+  `colors.tdesktop-theme` и широким `background.jpg` `1920x1080`.
+- `themes/telegram/*.tdesktop-palette` — только цвета, без обоев; удобно
+  для правки палитры.
+
+После изменения темы её нужно импортировать в Telegram заново.
+
 ## Скругления и анимации
 
 Подход разный, потому что разный композитор.
