@@ -11,7 +11,7 @@
 # Использование:
 #   sway-session              из TTY (после логина)
 #   Exec=sway-session         в /usr/share/wayland-sessions/*.desktop
-#                             (ставится: ./scripts/install-sway-session.sh)
+#                             (ставится: ./scripts/install-session.sh --sway)
 #
 # Все аргументы передаются sway: sway-session -c ~/.config/sway/config
 # ==========================================================

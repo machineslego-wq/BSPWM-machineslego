@@ -104,15 +104,14 @@ sudo -v || { echo "sudo required" >&2; exit 1; }
 sudo apt update
 sudo apt install -y $PKGS
 
-# Sway: группа input для индикаторов Caps/Num Lock и сессия GDM.
+# Sway: группа input для индикаторов Caps/Num Lock.
 if [ "$1" = --sway ]; then
     sudo usermod -aG input "$REAL_USER"
-    bash "$DOTFILES/scripts/install-sway-session.sh"
 fi
 
-# BSPWM: сессия для LightDM/GDM3/SDDM (один файл в /usr/share/xsessions).
-if [ "$1" = --bspwm ]; then
-    bash "$DOTFILES/scripts/install-bspwm-session.sh"
+# Сессия Sway/BSPWM в дисплей-менеджере.
+if [ "$1" = --sway ] || [ "$1" = --bspwm ]; then
+    bash "$DOTFILES/scripts/install-session.sh" "$1"
 fi
 
 # TLP конфликтует с PPD; Flathub и PPD — из $SYSTEM.

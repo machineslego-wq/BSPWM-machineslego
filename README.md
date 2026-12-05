@@ -35,7 +35,7 @@ cd ~/BSPWM-machineslego
 - `--bspwm` / `--sway` — common + the configs for that session.
 - `install.sh` links configs first, then installs packages with one `sudo apt` command.
 - Configs only: `./scripts/link.sh [common|bspwm|sway|all]`.
-- Sway/BSPWM sessions: `./scripts/install-sway-session.sh` / `./scripts/install-bspwm-session.sh` add an entry to the display manager (LightDM, GDM3, SDDM); pick the `(…-session)` item. `startx` uses the same wrapper.
+- Sway/BSPWM sessions: `./scripts/install-session.sh --sway|--bspwm|--both` adds an entry to the display manager (LightDM, GDM3, SDDM); pick the `(…-session)` item. `startx` uses the same wrapper.
 - Update: `git pull && ./scripts/link.sh all`.
 - Rollback: `./scripts/unlink.sh`; old files go to `~/.dotfiles-backup-*`.
 

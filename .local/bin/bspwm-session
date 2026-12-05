@@ -11,7 +11,7 @@
 # Использование:
 #   bspwm-session             из startx (~/.xinitrc) или DM
 #   Exec=bspwm-session        в /usr/share/xsessions/bspwm-session.desktop
-#                             (ставится: ./scripts/install-bspwm-session.sh)
+#                             (ставится: ./scripts/install-session.sh --bspwm)
 #
 # Все аргументы передаются bspwm: bspwm-session -c ...
 # ==========================================================

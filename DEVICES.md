@@ -128,7 +128,7 @@ xrandr --fb 3000x1920 \
 ### Столы
 
 - BSPWM: `I–IX` на `DisplayPort-1`, `X` на `HDMI-A-3` (`config/bspwm/bspwmrc`).
-- Sway: 1–7 → `DP-2`, 8–10 → `HDMI-A-4`; карта генерируется в
+- Sway: 1–9 → `DP-2`, 10 → `HDMI-A-4`; карта генерируется в
   `~/.cache/sway/workspaces.conf` из `local/bin/sway-session`.
 - Стартовый фокус — стол 1 (`exec swaymsg workspace number 1` в конфиге Sway).
 
@@ -222,7 +222,7 @@ xrandr --fb 3000x1920 \
 |---|---|---|
 | Hostname / ветка | отдельная ветка `lamer-deb` | общая ветка по умолчанию |
 | `config/bspwm/bspwmrc` | `xrandr`: `DisplayPort-1` + повёрнутый `HDMI-A-3`; столы I–IX / X | else: 10 столов на одном мониторе, landscape-обои |
-| `local/bin/sway-session` | карта 1–7 → `DP-2`, 8–10 → `HDMI-A-4` | пустой `~/.cache/sway/workspaces.conf` |
+| `local/bin/sway-session` | карта 1–9 → `DP-2`, 10 → `HDMI-A-4` | пустой `~/.cache/sway/workspaces.conf` |
 | `local/bin/sway-display` | режим 144 Гц, поворот и позиции, два фона | `output * bg` на каждый выход |
 | `config/sway/config` | общий, hostname-условий нет; `exec swaymsg workspace number 1` | то же |
 | Backports | выключены (Docker, стабильность) | включены |
