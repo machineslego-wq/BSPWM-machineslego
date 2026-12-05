@@ -1,0 +1,88 @@
+#!/bin/bash
+# ==========================================================
+# bspwm-session — Запуск BSPWM с окружением из дотфайлов
+# ==========================================================
+# Одна точка входа для startx и всех дисплей-менеджеров:
+# выставляет PATH, темы Qt/GTK, курсор, переменные XDG-сессии,
+# префикс меню KDE, применяет ~/.Xresources и прокидывает
+# окружение в systemd/dbus. Отдельный файл под LightDM, GDM3
+# или SDDM не нужен: все они читают /usr/share/xsessions.
+#
+# Использование:
+#   bspwm-session             из startx (~/.xinitrc) или DM
+#   Exec=bspwm-session        в /usr/share/xsessions/bspwm-session.desktop
+#                             (ставится: ./scripts/install-bspwm-session.sh)
+#
+# Все аргументы передаются bspwm: bspwm-session -c ...
+# ==========================================================
+
+if [ "$(id -u)" -eq 0 ]; then
+    echo "Error: BSPWM нельзя запускать от root." >&2
+    exit 1
+fi
+
+if ! command -v bspwm >/dev/null 2>&1; then
+    echo "Error: bspwm не установлен. Запусти ./scripts/install.sh --bspwm" >&2
+    exit 1
+fi
+
+if [ -z "${DISPLAY:-}" ]; then
+    echo "Error: DISPLAY не задан. Запускай через DM или startx." >&2
+    exit 1
+fi
+
+if [ "${XDG_SESSION_TYPE:-}" = "wayland" ]; then
+    echo "Error: ты в Wayland-сессии. BSPWM запускается только в X11." >&2
+    exit 1
+fi
+
+# --- PATH: команды из ~/.local/bin (powermenu, power-profile, wifi) ---
+export PATH="$HOME/.local/bin:$HOME/.npm-global/bin:$PATH"
+
+# --- Идентификация X11-сессии ---
+export XDG_CURRENT_DESKTOP=bspwm
+export XDG_SESSION_TYPE=x11
+export XDG_SESSION_DESKTOP=bspwm
+export DESKTOP_SESSION=bspwm
+
+# --- Меню приложений для KDE-софта ---
+# Dolphin и другие KF6-приложения ищут $XDG_MENU_PREFIX + applications.menu.
+# В Debian файл есть только как plasma-applications.menu, поэтому без
+# префикса список «Открыть с помощью» пуст. Задаём его только внутри
+# BSPWM: в XFCE этот префикс ломает меню, глобально его быть не должно.
+export XDG_MENU_PREFIX=plasma-
+
+# --- Курсор ---
+export XCURSOR_THEME=Bibata-Modern-Ice
+export XCURSOR_SIZE=24
+
+# --- Qt и LibreOffice ---
+# Qt следует за GTK: берёт Adwaita-dark из ~/.config/gtk-3.0/settings.ini.
+export QT_QPA_PLATFORMTHEME=gtk3
+export SAL_USE_VCLPLUGIN=gtk3
+
+# --- Ресурсы X11 ---
+if command -v xrdb >/dev/null 2>&1; then
+    xrdb -merge "$HOME/.Xresources" 2>/dev/null || true
+fi
+
+# --- systemd/dbus ---
+# Нужно порталам и dbus-сервисам: иначе DISPLAY/XAUTHORITY и тема
+# не видны приложениям, запущенным через systemd --user.
+# XDG_MENU_PREFIX сюда не импортируем: он нужен только процессам
+# внутри сессии, а в systemd/dbus пережил бы выход и мог бы
+# испортить меню следующей сессии (например, XFCE).
+if command -v systemctl >/dev/null 2>&1; then
+    systemctl --user import-environment DISPLAY XAUTHORITY 2>/dev/null || true
+fi
+if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+    dbus-update-activation-environment --systemd \
+        DISPLAY XAUTHORITY \
+        XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_DESKTOP \
+        DESKTOP_SESSION QT_QPA_PLATFORMTHEME \
+        2>/dev/null || true
+fi
+
+# exec заменяет процесс обёртки на bspwm: при выходе из WM сессия
+# завершается корректно, без висящего промежуточного процесса.
+exec bspwm "$@"

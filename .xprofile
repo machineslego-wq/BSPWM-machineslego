@@ -1,9 +1,8 @@
-export PATH="$HOME/.local/bin:$PATH"
-# Qt следует за GTK (Adwaita-dark): платформенная тема gtk3.
-export QT_QPA_PLATFORMTHEME=gtk3
-# KDE-приложениям (Dolphin) вне Plasma нужен файл меню: KServiceGroup ищет
-# $XDG_MENU_PREFIX + applications.menu, в Debian он есть только как
-# plasma-applications.menu. Без префикса список «Открыть с помощью» пуст.
-export XDG_MENU_PREFIX=plasma-
-export XCURSOR_THEME=Bibata-Modern-Ice
-export XCURSOR_SIZE=24
+# ==========================================================
+# xprofile — оставлен для совместимости с дисплей-менеджерами
+# ==========================================================
+# Окружение BSPWM перенесено в ~/.local/bin/bspwm-session.
+# Этот файл больше ничего не экспортирует, чтобы XDG_MENU_PREFIX=plasma-
+# и QT_QPA_PLATFORMTHEME=gtk3 не попадали в XFCE и другие сессии,
+# если DM решит прочитать ~/.xprofile.
+# ==========================================================

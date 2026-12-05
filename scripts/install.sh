@@ -110,6 +110,11 @@ if [ "$1" = --sway ]; then
     bash "$DOTFILES/scripts/install-sway-session.sh"
 fi
 
+# BSPWM: сессия для LightDM/GDM3/SDDM (один файл в /usr/share/xsessions).
+if [ "$1" = --bspwm ]; then
+    bash "$DOTFILES/scripts/install-bspwm-session.sh"
+fi
+
 # TLP конфликтует с PPD; Flathub и PPD — из $SYSTEM.
 sudo apt purge -y tlp tlp-rdw 2>/dev/null || true
 sudo rm -f /etc/sudoers.d/tlp
