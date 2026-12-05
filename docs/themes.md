@@ -48,9 +48,11 @@ GTK и Qt не перекрашиваются — там стоковая `Adwai
 ## Telegram: обои в теме
 
 - `themes/telegram/*.attheme` — Android. Обои вшиты в файл: строка `WPS` +
-  JPEG после неё, высокие `1080x1920`.
+  JPEG после неё, высокие `1080x1920`: тёмная — `tokyo-night-girl-portrait`,
+  светлая — day-версия.
 - `themes/telegram/*.tdesktop-theme` — Telegram Desktop. ZIP с
-  `colors.tdesktop-theme` и широким `background.jpg` `1920x1080`.
+  `colors.tdesktop-theme` и широким `background.jpg` `1920x1080`: тёмная —
+  `tokyo-night-girl-landscape`, светлая — day-версия.
 - `themes/telegram/*.tdesktop-palette` — только цвета, без обоев; удобно
   для правки палитры.
 
