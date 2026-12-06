@@ -56,6 +56,8 @@
 
 # Fisher/Tide генерируют эти файлы автоматически
 /.config/fish/fish_variables
+# Временные файлы fishd (остаются при падении/выходе демона universal-переменных)
+/.config/fish/fishd.*
 /.config/fish/conf.d/_tide_*.fish
 /.config/fish/functions/
 /.config/fish/completions/
