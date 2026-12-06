@@ -32,6 +32,9 @@ set -u
 
 SERVER=llama
 PORT=8080
+BIND="${BIND:-0.0.0.0}"                    # 0.0.0.0 — доступ из LAN; BIND=127.0.0.1 — только localhost
+LAN_IP=$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{print $7; exit}')
+[ -n "$LAN_IP" ] || LAN_IP=$(hostname -I 2>/dev/null | awk '{print $1}')
 FLAVOR="${FLAVOR:-vulkan}"                 # vulkan (~0.5 ГБ) | rocm (~18 ГБ)
 SOURCE="${SOURCE:-auto}"                   # auto | ollama | pull | build
 IMAGE="${IMAGE:-ghcr.io/ggml-org/llama.cpp:server-$FLAVOR}"
@@ -41,7 +44,7 @@ CONFIG_DIR="$HOME/llm_config"
 PRESETS="$CONFIG_DIR/presets.ini"
 OC_DIR="$HOME/.config/opencode"
 API="http://127.0.0.1:$PORT"
-STACK_REV="2026-11-llm-v7"
+STACK_REV="2026-12-llm-v8"
 VRAM_LIMIT="${VRAM_LIMIT:-10800}"          # MiB из ~12272
 
 # --- загрузки моделей (curl) ---
@@ -75,7 +78,7 @@ usage() {
     cat << 'EOF'
 Использование: start-llm [--setup|--models|--list|--status|--stop|--logs|--check|--bench|--tune|--opencode|--recreate|--update|--vulkan|--rocm|--ollama|--build|--hf-mirror|--cleanup-old]
 
-  (без флагов)   быстрый запуск llama-server (http://127.0.0.1:8080)
+  (без флагов)   быстрый запуск llama-server (WebUI в LAN + http://127.0.0.1:8080)
   --setup [..]   с нуля: preflight + образ + модели + запуск (opencode отдельно)
   --models [..]  скачать GGUF через curl с докачкой (default: coder chat fast reason)
   --list         слоты: скачано/размер/репозиторий
@@ -153,7 +156,8 @@ init_gpu_args() {
 
 llama_env_ok() { local e
     e=$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$SERVER" 2>/dev/null)
-    grep -qx "STACK_REV=$STACK_REV" <<<"$e" && grep -qx "LLAMA_IMAGE=$IMAGE" <<<"$e"; }
+    grep -qx "STACK_REV=$STACK_REV" <<<"$e" && grep -qx "LLAMA_IMAGE=$IMAGE" <<<"$e" \
+        && grep -qx "LLAMA_BIND=$BIND" <<<"$e"; }
 has_flag() { grep -q -- "$1" <<<"$LLAMA_HELP"; }
 
 wait_for_llama() { local i; for i in $(seq 1 60); do
@@ -613,6 +617,7 @@ set_ncmoe() { awk -v a="[$1]" -v v="$2" '
     {print}' "$PRESETS" > "$PRESETS.tmp" && mv "$PRESETS.tmp" "$PRESETS"; }
 
 ensure_server() { stop_port_conflicts
+    running comfyui && warn "comfyui запущен и держит VRAM: тяжёлый слот может не влезть (docker stop comfyui)"
     mkdir -p "$MODELS_DIR" "$CONFIG_DIR"
     ensure_image
     [ -f "$PRESETS" ] || generate_presets
@@ -641,8 +646,8 @@ ensure_server() { stop_port_conflicts
     docker run -d --name "$SERVER" "${GPU_ARGS[@]}" "${RUN_ENTRY[@]}" "${RUN_ENV[@]}" \
         --log-opt max-size=20m --log-opt max-file=3 \
         -v "$MODELS_DIR":/models:ro -v "$CONFIG_DIR":/config:ro \
-        -p "127.0.0.1:$PORT:8080" --restart unless-stopped \
-        -e "STACK_REV=$STACK_REV" -e "LLAMA_IMAGE=$IMAGE" "$IMAGE" "${sargs[@]}" >/dev/null \
+        -p "$BIND:$PORT:8080" --restart unless-stopped \
+        -e "STACK_REV=$STACK_REV" -e "LLAMA_IMAGE=$IMAGE" -e "LLAMA_BIND=$BIND" "$IMAGE" "${sargs[@]}" >/dev/null \
         || die "не удалось создать контейнер $SERVER"; }
 
 tune() { local alias="${1:-coder}" k best u start
@@ -831,7 +836,8 @@ setup_all() {
         echo "llama-server работает."
         echo "opencode: конфиг не трогаю. Показать: start-llm --opencode | записать: start-llm --opencode --write"
         echo
-        echo "WebUI: http://127.0.0.1:$PORT   API: $API/v1"
+        echo "WebUI: http://$LAN_IP:$PORT (LAN)   http://127.0.0.1:$PORT (локально)"
+        echo "API:   http://$LAN_IP:$PORT/v1"
         echo "Дальше: start-llm --bench ${1:-coder}  |  start-llm --tune ${1:-coder}"
     else
         echo "Сервер не поднялся — смотри: start-llm --logs"
@@ -884,8 +890,9 @@ if running "$SERVER"; then
         echo "Внимание: сервер не отвечает, смотрите: start-llm --logs"
     fi
     echo
-    echo "WebUI:      http://127.0.0.1:$PORT"
-    echo "OpenAI API: $API/v1"
+    echo "WebUI:      http://$LAN_IP:$PORT (LAN)   http://127.0.0.1:$PORT (локально)"
+    echo "OpenAI API: http://$LAN_IP:$PORT/v1"
+    [ "$BIND" = "0.0.0.0" ] || echo "Внимание: BIND=$BIND — из LAN не открыт"
     echo "Пресеты:    $PRESETS"
     echo "Слоты:      start-llm --list   |   opencode: start-llm --opencode"
 else
