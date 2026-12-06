@@ -42,7 +42,7 @@
         "modules": ["backlight", "clock", "battery"]
     },
 
-    // Справа: трей, Caps Lock, раскладка, питание, сеть, звук, выход
+    // Справа: трей, раскладка, сеть, звук, профиль питания, выход
     "group/right": {
         "orientation": "horizontal",
         "modules": [
