@@ -43,7 +43,7 @@ cd ~/BSPWM-machineslego
 
 | Клавиши | Действие |
 |---|---|
-| `Super + Return` | терминал (kitty везде; foot и alacritty — запасные) |
+| `Super + Return` | терминал (foot в Sway, alacritty в BSPWM) |
 | `Super + D` | лаунчер (wofi/rofi) |
 | `Super + /` | полная шпаргалка |
 | `Super + W` | закрыть окно |

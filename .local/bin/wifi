@@ -5,8 +5,7 @@
 # Использование: wifi {rofi|wofi}
 # Меню: включить/выключить адаптер, подключиться к сети, скрытая
 # сеть, хотспот вкл/выкл. Пароль спрашивается в терминале
-# (kitty, запасные — foot в Wayland и alacritty в X11), если nmcli
-# его не знает.
+# (foot в Wayland, alacritty в X11), если nmcli его не знает.
 # ==========================================================
 
 set -u
@@ -41,12 +40,9 @@ case "${1:-}" in
         ;;
 esac
 
-# Пароль спрашивается в kitty; foot (Wayland) и alacritty (X11) —
-# запасные, если kitty не установлен.
+# Пароль: foot в Wayland, alacritty в X11 (foot не умеет X11).
 term() {
-    if command -v kitty >/dev/null 2>&1; then
-        kitty --class wifi -e "$@"
-    elif [ "${XDG_SESSION_TYPE:-}" = wayland ]; then
+    if [ "${XDG_SESSION_TYPE:-}" = wayland ]; then
         foot --app-id wifi -e "$@"
     else
         alacritty --class wifi -e "$@"

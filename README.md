@@ -43,7 +43,7 @@ cd ~/BSPWM-machineslego
 
 | Keys | Action |
 |---|---|
-| `Super + Return` | terminal (kitty everywhere; foot and alacritty are the spares) |
+| `Super + Return` | terminal (foot on Sway, alacritty on BSPWM) |
 | `Super + D` | launcher (wofi/rofi) |
 | `Super + /` | full cheatsheet |
 | `Super + W` | close window |
