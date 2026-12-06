@@ -48,7 +48,7 @@
         "modules": [
             "tray",
             "sway/language",
-            "keyboard-state",
+            // "keyboard-state",  // выключено: индикаторы Caps/Num не смотрим
             "bluetooth",
             "network",
             "wireplumber",
@@ -75,6 +75,8 @@
     },
 
     // --- Caps Lock / Num Lock / Scroll Lock ---
+    // Сейчас модуль отключён (закомментирован в group/right).
+    // Вернуть: раскомментировать "keyboard-state" в списке модулей.
     // Состояние читается через libevdev из /dev/input/event*, поэтому
     // пользователь должен быть в группе input (это делает install.sh --sway).
     // Иконки: Num — md-numeric (123), Caps — md-keyboard_caps (стрелка
