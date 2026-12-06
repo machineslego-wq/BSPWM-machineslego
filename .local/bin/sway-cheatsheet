@@ -35,7 +35,7 @@ esac
 cat <<EOF | menu
 <b>󰒓 СИСТЕМА И ЗАПУСК</b>
 󰌌 Super + /                        Шпаргалка                      <span foreground="#1a1b26">[помощь, хелп, help, клавиши]</span>
-󰆍 Super + Return                   Терминал (foot)                <span foreground="#1a1b26">[консоль, cmd, shell, terminal]</span>
+󰆍 Super + Return                   Терминал (kitty)               <span foreground="#1a1b26">[консоль, cmd, shell, terminal]</span>
 󰀻 Super + D                        Лаунчер (wofi)                 <span foreground="#1a1b26">[меню, пуск, запуск, search]</span>
 󰈹 Super + B                        Браузер (Firefox)              <span foreground="#1a1b26">[браузер, интернет, web, firefox]</span>
 󰨞 Super + V                        Редактор (VS Code)             <span foreground="#1a1b26">[код, редактор, vscode, ide]</span>
@@ -44,7 +44,7 @@ cat <<EOF | menu
 󰖩 Super + Alt + N                  Wi-Fi (wofi)                   <span foreground="#1a1b26">[сеть, wifi, интернет, хотспот, nmcli]</span>
 󰁹 Super + Alt + B                  Батарея: заряд и здоровье      <span foreground="#1a1b26">[батарея, заряд, battery, здоровье, энергия]</span>
  Super + Alt + T                  Telegram (flatpak) + Proxy     <span foreground="#1a1b26">[телеграм, чат, messenger, прокси, proxy]</span>
-󰔏 Super + X                        Датчики (alacritty)                 <span foreground="#1a1b26">[датчики, сенсоры, нагрев, sensors, watch]</span>
+󰔏 Super + X                        Датчики (kitty)                <span foreground="#1a1b26">[датчики, сенсоры, нагрев, sensors, watch]</span>
 󰑓 Super + Escape                   Перечитать конфиг Sway         <span foreground="#1a1b26">[рестарт, конфиг, reload, reload]</span>
 󰑓 Super + Shift + C                Перечитать конфиг Sway         <span foreground="#1a1b26">[рестарт, конфиг, reload, reload]</span>
 

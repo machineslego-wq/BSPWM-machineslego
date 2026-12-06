@@ -31,8 +31,8 @@ configuration {
 
     /* Терминал для режима `run` (когда Rofi запускает команды
        с флагом `-terminal`). У нас используется редко, но
-       пусть будет alacritty — на случай `rofi -show run`. */
-    terminal: "alacritty";
+       пусть будет kitty — на случай `rofi -show run`. */
+    terminal: "kitty";
 
     /* Основной шрифт. JetBrainsMono Nerd Font обязателен —
        без него иконки не отрисуются (покажутся квадратики). */

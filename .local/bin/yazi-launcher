@@ -1,11 +1,17 @@
 #!/bin/bash
 # ==========================================================
-# yazi-launcher — Yazi в подходящем терминале
+# yazi-launcher — Yazi в терминале
 # ==========================================================
-# Wayland: foot, иначе alacritty; запасной — x-terminal-emulator.
+# Основной — kitty (работает и в X11, и в Wayland). Запасные:
+# foot (Wayland, картинки через Sixel), alacritty (X11, без
+# картинок), x-terminal-emulator.
 # Принимает путь из меню приложений или файлового менеджера.
 
 set -e
+
+if command -v kitty >/dev/null 2>&1; then
+    exec kitty -e yazi "$@"
+fi
 
 if [ -n "${WAYLAND_DISPLAY:-}" ] && command -v foot >/dev/null 2>&1; then
     exec foot -e yazi "$@"
@@ -19,4 +25,4 @@ if command -v x-terminal-emulator >/dev/null 2>&1; then
     exec x-terminal-emulator -e yazi "$@"
 fi
 
-exec foot -e yazi "$@"
+exec kitty -e yazi "$@"

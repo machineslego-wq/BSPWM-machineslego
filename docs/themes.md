@@ -7,7 +7,7 @@
 ## Где палитра живёт
 
 С 2.0 цвета и оформление остались только у статических конфигов
-приложений: alacritty, bash, fish, bspwm, sway, swaylock, foot, wofi,
+приложений: kitty, foot, alacritty, bash, fish, bspwm, sway, swaylock, wofi,
 rofi, waybar, polybar, mako, dunst, nvim, cava. Плюс сопутствующие темы,
 которые не про Sway-UI: btop, Midnight Commander, CopyQ, Telegram, newt.
 GTK и Qt не перекрашиваются — там стоковая `Adwaita-dark` и тёмный

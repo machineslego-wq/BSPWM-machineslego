@@ -15,7 +15,7 @@
 ## Что внутри
 
 - **Две сессии:** Sway — основная, BSPWM — рабочая запасная.
-- **Общие дотфайлы:** bash, fish, nvim, alacritty, GTK, btop, cava, fastfetch.
+- **Общие дотфайлы:** bash, fish, nvim, kitty, alacritty, GTK, btop, cava, fastfetch.
 - **Команды по требованию:** `.local/bin` — `wifi`, `battery`, `powermenu`, `screenshot`, `sway-*`, `wpctl-volume` и другие.
 - **Тема одна:** Tokyo Night; GTK и Qt — стоковые `Adwaita-dark`, без своих CSS и палитр.
 
@@ -43,7 +43,7 @@ cd ~/BSPWM-machineslego
 
 | Клавиши | Действие |
 |---|---|
-| `Super + Return` | терминал (foot в Sway, alacritty в BSPWM) |
+| `Super + Return` | терминал (kitty везде; foot и alacritty — запасные) |
 | `Super + D` | лаунчер (wofi/rofi) |
 | `Super + /` | полная шпаргалка |
 | `Super + W` | закрыть окно |

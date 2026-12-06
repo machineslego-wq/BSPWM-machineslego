@@ -42,7 +42,7 @@ super + Escape
 
 # Датчики через терминал (Super + X)
 super + x
-    alacritty -e watch -n 1 sensors
+    kitty -e watch -n 1 sensors
 
 # Выбор режима питания (Super + Alt + P)
 super + alt + p
@@ -65,9 +65,9 @@ super + alt + h
 # ЗАПУСК ПРИЛОЖЕНИЙ (Быстрый доступ)
 # ==============================================================================
 
-# Терминал Alacritty (Super + Return)
+# Терминал kitty (Super + Return); foot и alacritty — запасные
 super + Return
-    alacritty
+    kitty
 
 # Файловый менеджер Thunar (Super + E)
 super + e

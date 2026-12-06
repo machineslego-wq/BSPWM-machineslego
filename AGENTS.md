@@ -43,9 +43,9 @@
 
 - GTK/Qt: только `settings.ini` с `Adwaita-dark`; своего CSS и палитр нет.
 - Polybar не наращивать модулями; Picom — только база (radius 15, тени, fading), без пер-апп анимаций.
-- Статические конфиги `rofi`, `wofi`, `dunst`, `mako`, `foot`, `alacritty`, `newt`, `swappy`, `swaylock` — не трогать без причины.
+- Статические конфиги `rofi`, `wofi`, `dunst`, `mako`, `kitty`, `foot`, `alacritty`, `newt`, `swappy`, `swaylock` — не трогать без причины.
 - `cava`, `btop`, `copyq` (локально), `local/share/mc`, `themes/telegram` — дешёвые данные, не код.
-- Палитра дублируется в 15 компонентах осознанно: генератор отвергнут.
+- Палитра дублируется в 16 компонентах осознанно: генератор отвергнут.
 
 ## BSPWM / X11
 
@@ -65,7 +65,7 @@
 - **Порталы:** `portals.conf` — `default=gtk`, `ScreenCast`/`Screenshot` → `wlr`; `gnome-portals.conf` и `kde-portals.conf` нужны для своих сессий, **не удалять**.
 - Waybar: палитра через `@define-color`, один плейсхолдер в формате, `keyboard-state` требует группу `input`.
 - Wofi: видимый фон — `#outer-box`; `dynamic_lines=false`; markup выключен, кроме шпаргалки.
-- Mako: `on-button-left=dismiss`; OSD громкости — через `category`/`progress-color`; foot — терминал Sway, alacritty — запасной.
+- Mako: `on-button-left=dismiss`; OSD громкости — через `category`/`progress-color`; kitty — терминал по умолчанию во всех сессиях, foot — запасной в Sway, alacritty — в X11.
 
 ## GTK, Qt, Flatpak
 

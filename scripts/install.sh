@@ -38,7 +38,7 @@ COMMON="libfuse2t64 qt5-gtk-platformtheme qt6-gtk-platformtheme
     thunar gvfs gvfs-backends gvfs-fuse brightnessctl lm-sensors upower pciutils
     jq imagemagick xdg-utils xdg-user-dirs xdg-desktop-portal xdg-desktop-portal-gtk
     lxpolkit libnotify-bin
-    alacritty firefox-esr fish eza curl git wget unzip fastfetch copyq mc vim
+    alacritty kitty firefox-esr fish eza curl git wget unzip fastfetch copyq mc vim
     btop cava easyeffects calf-plugins python3-pylatexenc"
 
 BSPWM="xorg xinit xserver-xorg-input-libinput x11-xserver-utils x11-xkb-utils

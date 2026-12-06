@@ -15,7 +15,7 @@ Dotfiles for Debian 13 (Trixie): BSPWM/X11 and Sway/Wayland in the Tokyo Night p
 ## What's inside
 
 - **Two sessions:** Sway is the main one, BSPWM is the working fallback.
-- **Shared dotfiles:** bash, fish, nvim, alacritty, GTK, btop, cava, fastfetch.
+- **Shared dotfiles:** bash, fish, nvim, kitty, alacritty, GTK, btop, cava, fastfetch.
 - **On-demand commands:** `.local/bin` — `wifi`, `battery`, `powermenu`, `screenshot`, `sway-*`, `wpctl-volume` and others.
 - **One theme:** Tokyo Night; GTK and Qt stay stock `Adwaita-dark`, with no custom CSS or palettes.
 
@@ -43,7 +43,7 @@ cd ~/BSPWM-machineslego
 
 | Keys | Action |
 |---|---|
-| `Super + Return` | terminal (foot on Sway, alacritty on BSPWM) |
+| `Super + Return` | terminal (kitty everywhere; foot and alacritty are the spares) |
 | `Super + D` | launcher (wofi/rofi) |
 | `Super + /` | full cheatsheet |
 | `Super + W` | close window |
