@@ -131,15 +131,18 @@
     },
 
     // --- Профиль питания ---
+    // Иконки + подпись: один значок без текста читается неоднозначно.
+    // perf — fa-bolt (U+F0E7), eco — md-leaf (U+F032A),
+    // balanced — md-scale_balance (весы, U+F05D1).
     "power-profiles-daemon": {
         "format": "{icon}",
         "tooltip": true,
         "tooltip-format": "Профиль: {profile}\nДрайвер: {driver}",
         "format-icons": {
-            "performance": "󰓅 PERF",
-            "balanced": "󰒓 BAL",
-            "power-saver": "󰾆 ECO",
-            "default": "󰒓"
+            "performance": " PERF",
+            "balanced": "󰗑 BAL",
+            "power-saver": "󰌪 ECO",
+            "default": "󰗑"
         }
     },
 
@@ -147,8 +150,8 @@
     "network": {
         "interval": 3,
         "format-wifi": "{icon} {essid}",
-        "format-ethernet": "󰈀 {ifname}",
-        "format-linked": "󰈀 {ifname}",
+        "format-ethernet": "󰈀",
+        "format-linked": "󰈀",
         "format-disconnected": "󰤮",
         "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
         "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ifname} · {ipaddr}",
@@ -216,12 +219,13 @@
 
     // --- Bluetooth ---
     // Стоковый модуль waybar слушает DBus BlueZ.
-    // ЛКМ/ПКМ .
+    // Значок + число подключённых устройств; цвет: выкл — @disabled,
+    // подключён — @primary (style.css). ЛКМ/ПКМ — включить/выключить.
     "bluetooth": {
         "format": "{}",
-        "format-disabled": "󰂲 BLK",
-        "format-off": "󰂲 OFF",
-        "format-on": "󰂯 ON",
+        "format-disabled": "󰂲",
+        "format-off": "󰂲",
+        "format-on": "󰂯",
         "format-connected": "󰂱 {num_connections}",
         "format-no-controller": "",
         "on-click": "bluetoothctl power on",
