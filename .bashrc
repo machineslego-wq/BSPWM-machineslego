@@ -55,7 +55,7 @@ fi
 # --- Prompt ---
 # Пресеты промпта: ~/.config/bash/themes/<имя>.bash
 # Сменить: поправить BASH_PROMPT ниже или запустить `BASH_PROMPT=<имя> bash`.
-BASH_PROMPT="${BASH_PROMPT:-tokyo-night}"
+BASH_PROMPT="${BASH_PROMPT:-tokyo-night-minimal}"
 if [ -r "$HOME/.config/bash/themes/$BASH_PROMPT.bash" ]; then
     . "$HOME/.config/bash/themes/$BASH_PROMPT.bash"
 else
