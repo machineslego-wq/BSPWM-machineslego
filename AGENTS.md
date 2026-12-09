@@ -65,7 +65,37 @@
 - **Порталы:** `portals.conf` — `default=gtk`, `ScreenCast`/`Screenshot` → `wlr`; `gnome-portals.conf` и `kde-portals.conf` нужны для своих сессий, **не удалять**.
 - Waybar: палитра через `@define-color`, один плейсхолдер в формате, `keyboard-state` требует группу `input`.
 - Wofi: видимый фон — `#outer-box`; `dynamic_lines=false`; markup выключен, кроме шпаргалки.
-- Mako: `on-button-left=dismiss`; OSD громкости — через `category`/`progress-color`; foot — терминал Sway, alacritty — X11; `config/kitty` лежит запасным и не используется (на Celeron N4120 старт ~1 с).
+- Mako: `on-button-left=dismiss`; OSD громкости — через `category`/`progress-color`; foot — терминал Sway, alacritty — X11 (Wayland тоже умеет нативно); `config/kitty` лежит запасным и не используется (на Celeron N4120 старт ~1,6 с).
+
+## Терминалы
+
+Замеры на `travelmate` (Celeron N4120, 4 ГБ, Wayland) — самой слабой машине.
+Старт — медиана 7 запусков `терминал -e /bin/true` (exec → выход); RSS —
+медиана 3 замеров через 3 с после `-e sleep`, сумма по дереву процессов.
+`DISPLAY` убран, чтобы всё шло через Wayland. foot — CPU-рендер, остальные — GPU.
+
+| Терминал | Версия | Старт | RSS | Установлено | Сессии | Фичи |
+|---|---:|---:|---:|---:|---|---|
+| foot | 1.21.0 | 85 мс | 20 МиБ | 0,7 МиБ | Wayland | sixel; без вкладок/сплитов/лигатур |
+| rio | 0.5.32* | 177 мс | 79 МиБ | 23 МиБ | Wayland **или** X11 | вкладки, сплиты, sixel, kitty graphics, iTerm2 |
+| alacritty | 0.15.1 | 225 мс | 96 МиБ | 8,7 МиБ | Wayland + X11 | без вкладок/сплитов/картинок/лигатур |
+| ghostty | 1.4.0* | 1480 мс | 172 МиБ | 35 МиБ | Wayland + X11 | вкладки, сплиты, лигатуры, kitty graphics |
+| kitty | 0.41.1 | 1618 мс | 144 МиБ | 22,5 МиБ | Wayland + X11 | вкладки, сплиты, лигатуры, kitty graphics |
+
+\* В Debian 13 нет. Rio — wayland-.deb с GitHub; на X11 не запускается, для
+BSPWM нужна отдельная x11-сборка. Ghostty — community-.deb для trixie: в
+зависимостях нет `libgtk4-layer-shell0`, просит неверсионированный
+`libgtk4-layer-shell.so`, «из коробки» не стартует. Ghostty из AppImage:
+1785 мс / 123 МиБ.
+
+**Вывод.** Универсального (одна сборка Wayland + X11), лёгкого и
+kitty-подобного терминала в trixie нет. Rio — лучший в классе kitty по
+скорости и весу, но не универсален по сборке и не пакетирован. Ghostty
+универсален, но на Celeron 1,5 с и 172 МиБ — не легче kitty. Практично без
+сторонних пакетов: foot в Sway, alacritty в X11, вкладки/сплиты — tmux,
+картинки yazi — sixel в foot; kitty — только ради её протоколов/лигатур.
+Ptyxis/BlackBox (VTE) и Konsole (Qt) в trixie универсальны, но это не
+GPU-класс kitty; замеров не делал. Дефолты пока не меняются.
 
 ## GTK, Qt, Flatpak
 
