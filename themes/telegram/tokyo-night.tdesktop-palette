@@ -1,7 +1,7 @@
 // ==========================================================
 // Tokyo Night Palette for Telegram Desktop
 // Accent: Blue (#7aa2f7); selected: violet (#bb9af7)
-// Read checks: green (#9ece6a); unread: orange (#ff9e64)
+// Checks: blue (#7aa2f7); unread: orange (#ff9e64)
 // ==========================================================
 
 // THEME EDITOR SERVICE INFO START
@@ -149,7 +149,7 @@ dialogsDraftFg: #f7768ed9;
 dialogsVerifiedIconBg: #7aa2f7;
 dialogsVerifiedIconFg: #1a1b26;
 dialogsSendingIconFg: #565f89;
-dialogsSentIconFg: #9ece6a;
+dialogsSentIconFg: #7aa2f7;
 dialogsUnreadBg: #ff9e64;
 dialogsUnreadBgMuted: #3b4261;
 dialogsUnreadFg: #1a1b26;
@@ -164,7 +164,7 @@ dialogsDraftFgOver: #f7768e;
 dialogsVerifiedIconBgOver: #89b4ff;
 dialogsVerifiedIconFgOver: #1a1b26; 
 dialogsSendingIconFgOver: #565f89; 
-dialogsSentIconFgOver: #9ece6a;
+dialogsSentIconFgOver: #89b4ff;
 dialogsUnreadBgOver: #ffb37b;
 dialogsUnreadBgMutedOver: #565f89;
 dialogsUnreadFgOver: #1a1b26; 
@@ -178,7 +178,7 @@ dialogsDraftFgActive: #ff8fa8;
 dialogsVerifiedIconBgActive: #c0caf5; 
 dialogsVerifiedIconFgActive: #292e42; 
 dialogsSendingIconFgActive: #a9b1d6; 
-dialogsSentIconFgActive: #9ece6a;
+dialogsSentIconFgActive: #89b4ff;
 dialogsUnreadBgActive: #ff9e64; 
 dialogsUnreadBgMutedActive: #565f89; 
 dialogsUnreadFgActive: #1a1b26; 
@@ -209,7 +209,7 @@ historyFileNameInFg: #c0caf5;
 historyFileNameInFgSelected: #1a1b26;
 historyFileNameOutFg: #c0caf5;
 historyFileNameOutFgSelected: #1a1b26;
-historyOutIconFg: #9ece6a;
+historyOutIconFg: #7aa2f7;
 historyOutIconFgSelected: #1a1b26; 
 historyIconFgInverted: #c0caf5b2; 
 historySendingOutIconFg: #a9b1d6; 
