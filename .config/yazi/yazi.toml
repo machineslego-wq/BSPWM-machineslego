@@ -36,6 +36,12 @@ feh = [
 gif = [
     { run = "nsxiv -a %s", desc = "nsxiv (GIF)", orphan = true, for = "unix" },
 ]
+mpv = [
+    { run = "mpv --no-terminal %s", desc = "mpv", orphan = true, for = "unix" },
+]
+vlc = [
+    { run = "vlc %s", desc = "VLC", orphan = true, for = "unix" },
+]
 wine = [
     { run = "wine-exe %s1", desc = "Wine", orphan = true, for = "unix" },
 ]
@@ -43,6 +49,7 @@ wine = [
 [open]
 prepend_rules = [
     { url = "*.exe", use = "wine" },
+    { mime = "video/*", use = [ "mpv", "vlc" ] },
     { mime = "image/gif", use = "gif" },
     { mime = "image/*", use = "feh" },
 ]
