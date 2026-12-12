@@ -1,0 +1,223 @@
+#!/bin/bash
+# ==========================================================
+# zapret — Установка, обновление и управление zapret (DPI bypass)
+# ==========================================================
+# Обёртка над Sergeydigl3/zapret-discord-youtube-linux: готовые
+# стратегии Flowseal, nfqws и systemd-сервис. Официальный zapret2
+# сюда не входит: это отдельный движок nfqws2.
+#
+# Использование:
+#   zapret install          клонировать и скачать зависимости
+#   zapret update           git pull и обновить стратегии
+#   zapret start|stop|restart
+#   zapret status           каталог, стратегия, сервис и nfqws
+#   zapret tune [youtube]   авто-подбор стратегии
+#   zapret menu             интерактивное меню service.sh
+#   zapret strategies       список стратегий
+#   zapret logs             journalctl по сервису
+#   zapret remove           удалить сервис (каталог остаётся)
+#
+# Каталог можно переопределить: ZAPRET_DIR=/path zapret status
+# ==========================================================
+
+set -u
+
+ZAPRET_DIR="${ZAPRET_DIR:-$HOME/.local/share/zapret-linux}"
+REPO_URL="https://github.com/Sergeydigl3/zapret-discord-youtube-linux.git"
+
+usage() {
+    sed -n '5,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+}
+
+die() { echo "Ошибка: $*" >&2; exit 1; }
+info() { printf '\033[38;2;122;162;247m→\033[0m %s\n' "$*"; }
+
+installed() {
+    [ -x "$ZAPRET_DIR/service.sh" ]
+}
+
+require_installed() {
+    installed || die "zapret не установлен в $ZAPRET_DIR — запусти: zapret install"
+}
+
+require_config() {
+    [ -f "$ZAPRET_DIR/conf.env" ] || \
+        die "нет conf.env — сначала выбери стратегию: zapret tune или zapret menu"
+}
+
+run() {
+    (cd "$ZAPRET_DIR" && "$@")
+}
+
+service_unit() {
+    (cd "$ZAPRET_DIR" && source src/lib/constants.sh && printf '%s\n' "$SERVICE_NAME")
+}
+
+ensure_deps() {
+    local pkgs=()
+
+    command -v git >/dev/null 2>&1 || pkgs+=(git)
+    command -v curl >/dev/null 2>&1 || pkgs+=(curl)
+    if ! command -v nft >/dev/null 2>&1 && ! command -v iptables >/dev/null 2>&1; then
+        pkgs+=(nftables)
+    fi
+
+    ((${#pkgs[@]})) || return 0
+    echo "Не хватает: ${pkgs[*]}"
+
+    if [ -f /etc/debian_version ] && command -v apt-get >/dev/null 2>&1; then
+        if [ "$(id -u)" -eq 0 ]; then
+            apt-get update && apt-get install -y "${pkgs[@]}"
+        else
+            printf 'Установить через sudo apt? [y/N] '
+            read -r answer || return 1
+            case "$answer" in
+                y|Y|д|Д) sudo apt-get update && sudo apt-get install -y "${pkgs[@]}" ;;
+                *) die "установи вручную: sudo apt install ${pkgs[*]}" ;;
+            esac
+        fi
+    else
+        die "установи вручную: ${pkgs[*]}"
+    fi
+}
+
+cmd_install() {
+    ensure_deps || die "не удалось установить зависимости"
+
+    if [ -d "$ZAPRET_DIR/.git" ]; then
+        info "уже установлен: $ZAPRET_DIR"
+        run git pull --ff-only || die "git pull не удался"
+    elif [ -e "$ZAPRET_DIR" ]; then
+        die "$ZAPRET_DIR существует, но это не git-репозиторий"
+    else
+        mkdir -p "$(dirname "$ZAPRET_DIR")" || die "не создать $(dirname "$ZAPRET_DIR")"
+        info "клонирую в $ZAPRET_DIR"
+        git clone "$REPO_URL" "$ZAPRET_DIR" || die "git clone не удался"
+    fi
+
+    info "скачиваю nfqws и стратегии"
+    run ./service.sh download-deps --default || die "download-deps не удался"
+
+    echo
+    echo "Установлено в $ZAPRET_DIR"
+    echo "Дальше:"
+    echo "  zapret tune      — автоматически подобрать стратегию"
+    echo "  zapret menu      — выбрать вручную"
+    echo "  zapret start     — запустить сервис"
+}
+
+cmd_update() {
+    require_installed
+    info "обновляю репозиторий"
+    run git pull --ff-only || die "git pull не удался"
+    info "обновляю nfqws и стратегии"
+    run ./service.sh download-deps --default || die "download-deps не удался"
+    echo
+    echo "Обновлено. Перезапустить: zapret restart"
+}
+
+cmd_start() {
+    require_installed
+    require_config
+    run ./service.sh service start
+}
+
+cmd_stop() {
+    require_installed
+    run ./service.sh service stop
+}
+
+cmd_restart() {
+    require_installed
+    require_config
+    run ./service.sh service restart
+}
+
+cmd_status() {
+    echo "Каталог: $ZAPRET_DIR"
+    if ! installed; then
+        echo "Состояние: не установлен"
+        echo "Установка: zapret install"
+        return 1
+    fi
+
+    echo "Версия:   $(git -C "$ZAPRET_DIR" rev-parse --short HEAD 2>/dev/null || echo '?')"
+    if [ -f "$ZAPRET_DIR/conf.env" ]; then
+        echo "Конфиг:"
+        grep -E '^(interface|strategy|gamefilter)' "$ZAPRET_DIR/conf.env" | sed 's/^/  /'
+    else
+        echo "Конфиг:   нет conf.env (выбери стратегию: zapret tune / zapret menu)"
+    fi
+
+    echo "Сервис:"
+    run ./service.sh service status || true
+
+    echo "Процессы:"
+    pgrep -a nfqws || echo "  nfqws не запущен"
+}
+
+cmd_tune() {
+    require_installed
+    case "${1:-}" in
+        youtube|yt)
+            # auto_tune_youtube.sh устарел: пишет gamefilter=false вместо
+            # gamefiltertcp/gamefilterudp. Гоняем общий auto_tune по доменам.
+            (cd "$ZAPRET_DIR" && printf 'www.youtube.com youtu.be\nN\n' | ./auto_tune.sh)
+            ;;
+        "")
+            run ./auto_tune.sh
+            ;;
+        *)
+            die "usage: zapret tune [youtube]"
+            ;;
+    esac
+}
+
+cmd_menu() {
+    require_installed
+    run ./service.sh
+}
+
+cmd_strategies() {
+    require_installed
+    run ./service.sh strategy list
+}
+
+cmd_logs() {
+    require_installed
+    command -v journalctl >/dev/null 2>&1 || die "нет journalctl"
+    local unit
+    unit=$(service_unit) || die "не удалось определить имя сервиса"
+    case "$unit" in
+        *.service) ;;
+        *) unit="$unit.service" ;;
+    esac
+    journalctl -u "$unit" -n 100 -f
+}
+
+cmd_remove() {
+    require_installed
+    run ./service.sh service remove
+    echo "Сервис удалён. Каталог остался: $ZAPRET_DIR"
+}
+
+case "${1:-}" in
+    install)   cmd_install ;;
+    update)    cmd_update ;;
+    start)     cmd_start ;;
+    stop)      cmd_stop ;;
+    restart)   cmd_restart ;;
+    status)    cmd_status ;;
+    tune)      shift; cmd_tune "$@" ;;
+    menu)      cmd_menu ;;
+    strategies) cmd_strategies ;;
+    logs)      cmd_logs ;;
+    remove)    cmd_remove ;;
+    -h|--help|help|"") usage ;;
+    *)
+        echo "Неизвестная команда: $1" >&2
+        echo
+        usage >&2
+        exit 2
+        ;;
+esac

@@ -100,6 +100,7 @@ ghostty — community-.deb для trixie. Ghostty из AppImage: 1785 мс / 123
 - CopyQ — локальный, в репозиторий не входит; `cava`, `btop`, `easyeffects` — конфиги в репозитории.
 - Отдельные установщики, не часть `install.sh`: `install-lamp`, `install-laravel`, `install-node`, `install-npm`, `install-wine`, `install-yazi`, `install-zram`, `install-cockpit`, `install-printer`.
 - `a2host` заменяет старые `vhost-add`/`vhost-remove`; `bspwm-session`/`sway-session` ставятся `install-session.sh`.
+- DPI-bypass — `local/bin/zapret`: обёртка над Sergeydigl3/zapret-discord-youtube-linux (install/update/start/stop/restart/status/tune/logs), каталог `~/.local/share/zapret-linux`, документация `docs/zapret.md`.
 
 ## Проверка
 
