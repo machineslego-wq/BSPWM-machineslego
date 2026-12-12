@@ -23,6 +23,8 @@ Tokyo Night palette themselves stay.
 - Package lists live as strings in `install.sh` and `software.sh`;
   `requirements/` and `system/` are gone. `system.sh` writes the `/etc`
   drop-ins directly.
+- The `newt` palette is linked in `common` again (nmtui/whiptail), and
+  the empty `feh` theme file is gone.
 - `migrate.sh`, `migrate`, `kde-migrate` and the `roi` docs are gone.
   `apt-fix` can switch the Debian suite instead.
 
@@ -142,6 +144,8 @@ Night остаются.
   обоям всё равно, как называется каталог клона.
 - Списки пакетов — строки в `install.sh` и `software.sh`; `requirements/`
   и `system/` удалены. `system.sh` пишет drop-in'ы в `/etc` напрямую.
+- Палитра `newt` снова линкуется в `common` (nmtui/whiptail), а пустой
+  файл темы `feh` удалён.
 - `migrate.sh`, `migrate`, `kde-migrate` и доки `roi` удалены. Ветку
   Debian теперь переключает `apt-fix`.
 
