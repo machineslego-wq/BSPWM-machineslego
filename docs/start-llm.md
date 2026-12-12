@@ -2,6 +2,10 @@
 
 RX 7700 XT 12 ГБ (gfx1101) · i5-11600K 6c/12t · 32 ГБ DDR4-3600 · Debian 13 · Docker
 
+> На ноутбуке без дискретной GPU тот же скрипт работает в CPU-режиме:
+> добавь `--cpu` (`start-llm --cpu ...`). ПК без этого флага — как раньше,
+> на Vulkan/ROCm. Подробности — в §17.
+
 ## 0. Что это и что НЕ трогает
 
 Один контейнер `llama` с `llama-server` в **router mode**: модели лежат GGUF-файлами
@@ -78,6 +82,9 @@ start-llm --tune coder             # подобрать n-cpu-moe (comfy ост�
 Если `ghcr.io` отдаёт 1 КБ/с — см. §9. По умолчанию тянется **Vulkan-образ (~0.5 ГБ)**,
 а не ROCm (~18 ГБ). ROCm включается флагом `--rocm` (быстрее prefill, но в 36 раз больше качать).
 
+Для ноутбука без дискретной GPU: `start-llm --cpu --check` →
+`start-llm --cpu --models fast` → `start-llm --cpu`. Подробности — §17.
+
 ---
 
 ## 4. Команды
@@ -89,7 +96,7 @@ start-llm --tune coder             # подобрать n-cpu-moe (comfy ост�
 | `start-llm --models [слоты\|all]` | скачать GGUF, пересобрать presets.ini |
 | `start-llm --list` | таблица слотов: скачано / размер / репозиторий |
 | `start-llm --check` | preflight-диагностика |
-| `start-llm --status` | контейнер + статусы моделей + VRAM |
+| `start-llm --status` | контейнер + статусы моделей + VRAM/CPU |
 | `start-llm --stop` | остановить контейнер `llama` |
 | `start-llm --logs [-f]` | логи (`-f` — следить) |
 | `start-llm --bench [слот]` | замер prompt/gen t/s + VRAM |
@@ -106,6 +113,7 @@ start-llm --tune coder             # подобрать n-cpu-moe (comfy ост�
 |---|---|
 | `--vulkan` | образ ~0.5 ГБ через зеркала (по умолчанию) |
 | `--rocm` | образ ~18 ГБ, быстрее prefill |
+| `--cpu` | CPU-образ llama.cpp, без `/dev/dri`/`/dev/kfd`; отдельный `presets-cpu.ini` |
 | `--ollama` / `--reuse` | взять `llama-server` из локального `ollama/ollama:rocm` (0 ГБ) |
 | `--build` | собрать Vulkan-образ локально из github (ghcr не нужен) |
 | `--hf-mirror` | модели через hf-mirror.com |
@@ -393,6 +401,8 @@ pkill -TERM -f 'docker pull'
 | В образе нет router-mode | `--build` (свежая сборка из master) |
 | 128k контекст «тормозит» | prefill 128k токенов — минуты; контекст дан с запасом, чтобы задача доходила до конца, а не чтобы постоянно работать на всю длину |
 | Модель не грузится после смены ctx | замеры в §6: свободно меньше ~2 ГБ → `ctx-size` вдвое ниже или KV в `q8_0` |
+| CPU-режим: модель не влезает / очень медленно | `start-llm --cpu --models fast` или `chat`; `coder`/`gemma`/`reason` для CPU слишком тяжёлые |
+| `--tune` в CPU-режиме | не нужен: это VRAM-тюнинг для GPU; CPU работает с `presets-cpu.ini` |
 
 ---
 
@@ -470,3 +480,95 @@ cd ~/проект && opencode      # работать
 - **`gemma`** — были баги llama.cpp с тул-коллами и повторами на высоком контексте;
   как daily/ревью хорош, как агент — с осторожностью.
 - Цифры скорости в §5 — ориентиры для этой машины, не гарантии. Меряйте `--bench`.
+
+---
+
+## 17. Ноутбук: CPU-режим (`--cpu`)
+
+Флаг `--cpu` переключает только текущий запуск: образ, аргументы Docker
+и пресеты. ПК без этого флага работает ровно как раньше — тот же
+`presets.ini`, Vulkan/ROCm и проверки GPU. Список моделей и загрузка
+не меняются: `--models` качает те же слоты.
+
+### Подготовка
+
+Docker всё равно нужен; GPU-группы и `/dev/dri` — нет:
+
+```bash
+sudo apt install -y docker.io curl
+sudo systemctl enable --now docker
+sudo usermod -aG docker "$USER"
+# перелогиниться
+```
+
+Проверка CPU-режима:
+
+```bash
+start-llm --cpu --check
+```
+
+Скрипт проверит CPU, AVX2/AVX-512, RAM, swap и диск, но не будет
+требовать GPU и `/dev/kfd`.
+
+### Первый запуск
+
+```bash
+start-llm --cpu --models fast   # ~3 ГБ, для смоук-теста
+start-llm --cpu                 # образ server + контейнер + WebUI
+```
+
+Дальше можно добавить `chat`:
+
+```bash
+start-llm --cpu --models chat
+```
+
+На 16–20 ГБ RAM ориентируйся на `fast` (4B) и `chat` (9B). `reason`
+(20B) — впритык и медленно, `coder`/`coder30`/`gemma` (18–23 ГБ) —
+либо не влезут, либо будут почти не рабочими. Это ограничение CPU/RAM,
+а не скрипта.
+
+### Что меняется в пресетах
+
+CPU-режим пишет отдельный файл:
+
+```text
+~/llm_config/presets-cpu.ini
+```
+
+ПК-файл `presets.ini` не трогается. В CPU-пресетах:
+
+- `n-gpu-layers = 0`;
+- `threads`/`threads-batch` — по числу физических ядер;
+- без `n-cpu-moe` и speculative MTP (`spec-type`/`spec-draft-*`);
+- `flash-attn = off`;
+- контекст 16k для тяжёлых MoE и 32k для 4–9B;
+- `load-on-startup` выключен, чтобы сервер не грузил тяжёлую модель сразу.
+
+Поэтому `--tune` в CPU-режиме отключается: VRAM и `n-cpu-moe` там нет.
+
+### opencode и переключение
+
+```bash
+start-llm --cpu --opencode --write
+```
+
+В конфиге провайдер будет называться `llama.cpp (CPU)`, а лимиты
+контекста — соответствовать CPU-пресетам.
+
+Переключение между режимами:
+
+```bash
+start-llm --vulkan    # вернуться на GPU (ПК)
+start-llm --cpu       # снова CPU (ноут)
+```
+
+Контейнер пересоздаётся сам: в нём отличается `LLAMA_IMAGE` и
+`LLAMA_CPU`. Обновление CPU-образа:
+
+```bash
+start-llm --cpu --update
+```
+
+Если Docker на ноутбуке не нужен — это уже не `--cpu`, а отдельный
+native-режим без контейнера; в текущем скрипте его нет.

@@ -1,6 +1,6 @@
 #!/bin/bash
 # ==========================================================
-# start-llm — Локальная LLM: llama.cpp (ROCm/Vulkan) + opencode: запуск, модели, статус, тюнинг
+# start-llm — Локальная LLM: llama.cpp (ROCm/Vulkan/CPU) + opencode: запуск, модели, статус, тюнинг
 # ==========================================================
 # Использование:
 #   start-llm              быстрый запуск llama-server (API + WebUI)
@@ -19,6 +19,7 @@
 #   start-llm --update     обновить образ
 #   start-llm --vulkan     маленький образ ~0.5 ГБ (по умолчанию)
 #   start-llm --rocm       полный ROCm-образ ~18 ГБ
+#   start-llm --cpu        CPU-образ llama.cpp (ноутбук, без GPU)
 #   start-llm --ollama     взять llama-server из локального ollama-образа (0 ГБ)
 #   start-llm --build      собрать Vulkan-образ локально (ghcr не нужен)
 #   start-llm --hf-mirror  качать модели сначала с hf-mirror.com
@@ -35,8 +36,11 @@ PORT=8080
 BIND="${BIND:-0.0.0.0}"                    # 0.0.0.0 — доступ из LAN; BIND=127.0.0.1 — только localhost
 LAN_IP=$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{print $7; exit}')
 [ -n "$LAN_IP" ] || LAN_IP=$(hostname -I 2>/dev/null | awk '{print $1}')
-FLAVOR="${FLAVOR:-vulkan}"                 # vulkan (~0.5 ГБ) | rocm (~18 ГБ)
+FLAVOR="${FLAVOR:-vulkan}"                 # vulkan (~0.5 ГБ) | rocm (~18 ГБ) | cpu
 SOURCE="${SOURCE:-auto}"                   # auto | ollama | pull | build
+CPU="${CPU:-0}"                            # 1 — CPU-режим (--cpu), 0 — GPU как раньше
+CPU_THREADS="${CPU_THREADS:-$(lscpu -p=Core 2>/dev/null | awk '!/^#/ && NF' | sort -u | wc -l)}"
+[ "${CPU_THREADS:-0}" -gt 0 ] 2>/dev/null || CPU_THREADS=$(nproc 2>/dev/null || echo 4)
 IMAGE="${IMAGE:-ghcr.io/ggml-org/llama.cpp:server-$FLAVOR}"
 OLLAMA_IMAGE="${OLLAMA_IMAGE:-ollama/ollama:rocm}"
 MODELS_DIR="$HOME/llm_models"
@@ -71,21 +75,22 @@ NAMES=(ornith coder coder-std gemma coder30 reason creative chat fast-unc fim fa
 PRIMARY_ORDER=(coder coder-std coder30 gemma chat creative fast reason ornith chat-unc fast-unc fim)
 DEFAULT_MODELS=(coder chat fast reason)
 GPU_ARGS=(); RUN_ENTRY=(); RUN_ENV=(); LLAMA_HELP=""; IMAGE_READY=0
+FORCE_PULL=0                               # --update: тянуть образ даже если он уже есть
 WRITE_OC=0                                 # --opencode: печать в stdout; запись только с --write
 SG_LOG=""; CHILD_PGID=""; CARD=""
 
 usage() {
     cat << 'EOF'
-Использование: start-llm [--setup|--models|--list|--status|--stop|--logs|--check|--bench|--tune|--opencode|--recreate|--update|--vulkan|--rocm|--ollama|--build|--hf-mirror|--cleanup-old]
+Использование: start-llm [--setup|--models|--list|--status|--stop|--logs|--check|--bench|--tune|--opencode|--recreate|--update|--vulkan|--rocm|--cpu|--ollama|--build|--hf-mirror|--cleanup-old]
 
   (без флагов)   быстрый запуск llama-server (WebUI в LAN + http://127.0.0.1:8080)
   --setup [..]   с нуля: preflight + образ + модели + запуск (opencode отдельно)
   --models [..]  скачать GGUF через curl с докачкой (default: coder chat fast reason)
   --list         слоты: скачано/размер/репозиторий
-  --status       контейнер + модели + VRAM
+  --status       контейнер + модели + VRAM/CPU
   --stop         остановить сервер
   --logs [-f]    логи (-f = следить)
-  --check        preflight: GPU, группы, диск, swap, параметры сети
+  --check        preflight: GPU/CPU, группы, диск, swap, параметры сети
   --bench [слот] замер tg/pp
   --tune [слот]  автоподбор n-cpu-moe (только MoE)
   --opencode     показать конфиг opencode в stdout (файлы не трогает)
@@ -94,6 +99,7 @@ usage() {
   --update       обновить образ
   --vulkan       образ ~0.5 ГБ (по умолчанию)
   --rocm         образ ~18 ГБ (быстрее prefill)
+  --cpu          CPU-образ llama.cpp (для ноутбука без GPU)
   --ollama       llama-server из локального ollama-образа, 0 ГБ
   --build        локальная сборка Vulkan (без ghcr)
   --hf-mirror    модели сначала с hf-mirror.com
@@ -123,6 +129,7 @@ die() { echo "Ошибка: $*" >&2; exit 1; }
 warn() { echo "[!] $*" >&2; }
 exists() { [ -n "$(docker ps -aq -f "name=^${1}$")" ]; }
 running() { [ -n "$(docker ps -q -f "name=^${1}$")" ]; }
+server_is_cpu() { docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$SERVER" 2>/dev/null | grep -qx 'LLAMA_CPU=1'; }
 mb() { echo $(( ${1:-0} / 1048576 )); }
 
 on_stop() {
@@ -146,6 +153,7 @@ vram() { if [ -n "$CARD" ] && [ -r "$CARD/device/mem_info_vram_used" ]; then
 
 init_gpu_args() {
     GPU_ARGS=(--security-opt seccomp=unconfined --ipc=host)
+    (( CPU )) && return 0
     [ -e /dev/dri ] && GPU_ARGS+=(--device=/dev/dri)
     [ -e /dev/kfd ] && GPU_ARGS+=(--device=/dev/kfd)
     local g gid
@@ -157,7 +165,8 @@ init_gpu_args() {
 llama_env_ok() { local e
     e=$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$SERVER" 2>/dev/null)
     grep -qx "STACK_REV=$STACK_REV" <<<"$e" && grep -qx "LLAMA_IMAGE=$IMAGE" <<<"$e" \
-        && grep -qx "LLAMA_BIND=$BIND" <<<"$e"; }
+        && grep -qx "LLAMA_BIND=$BIND" <<<"$e" \
+        && { (( ! CPU )) || grep -qx "LLAMA_CPU=1" <<<"$e"; }; }
 has_flag() { grep -q -- "$1" <<<"$LLAMA_HELP"; }
 
 wait_for_llama() { local i; for i in $(seq 1 60); do
@@ -179,7 +188,7 @@ check_disk() { local root avail
     root=$(docker info --format '{{.DockerRootDir}}' 2>/dev/null || echo /var/lib/docker)
     avail=$(df -Pk "$root" | awk 'NR==2{print $4}')
     if [ "${avail:-0}" -lt 10485760 ]; then
-        warn "на $root свободно $((avail/1048576)) ГБ — мало даже для Vulkan"
+        warn "на $root свободно $((avail/1048576)) ГБ — мало для образа"
     elif [ "$FLAVOR" = rocm ] && [ "${avail:-0}" -lt 31457280 ]; then
         warn "на $root свободно $((avail/1048576)) ГБ; ROCm-образ ~18 ГБ — впритык"
     fi; }
@@ -188,23 +197,36 @@ preflight() {
     command -v docker >/dev/null || die "Docker не установлен (sudo apt install docker.io)"
     docker info >/dev/null 2>&1 || die "Docker не запущен или нет доступа (группа docker + перелогин)"
     command -v curl >/dev/null || die "нужен curl (sudo apt install curl)"
-    [ -e /dev/dri ] || die "нет /dev/dri — проверь firmware-amd-graphics"
-    [ -e /dev/kfd ] || warn "нет /dev/kfd — ROCm не заработает (Vulkan не требует)"
-    local g
-    for g in video render; do
-        id -nG "$USER" | grep -qw "$g" || warn "$USER не в группе $g (sudo usermod -aG $g $USER + перелогин)"
-    done
-    detect_card
-    [ -n "$CARD" ] && echo "GPU: $CARD, VRAM used $(vram) MiB" || warn "VRAM в sysfs не найден"
+    if (( CPU )); then
+        local mem_gb
+        mem_gb=$(awk '/MemTotal/{printf "%d", $2/1048576}' /proc/meminfo)
+        echo "CPU: $CPU_THREADS threads, RAM ${mem_gb} ГБ"
+        grep -qw avx2 /proc/cpuinfo || warn "нет AVX2 — CPU-инференс будет очень медленным"
+        grep -qw avx512f /proc/cpuinfo || warn "нет AVX-512 — это нормально, но чуть медленнее"
+        (( mem_gb < 16 )) && warn "меньше 16 ГБ RAM: большие MoE-модели не влезут"
+    else
+        [ -e /dev/dri ] || die "нет /dev/dri — проверь firmware-amd-graphics"
+        [ -e /dev/kfd ] || warn "нет /dev/kfd — ROCm не заработает (Vulkan не требует)"
+        local g
+        for g in video render; do
+            id -nG "$USER" | grep -qw "$g" || warn "$USER не в группе $g (sudo usermod -aG $g $USER + перелогин)"
+        done
+        detect_card
+        [ -n "$CARD" ] && echo "GPU: $CARD, VRAM used $(vram) MiB" || warn "VRAM в sysfs не найден"
+    fi
     local swap=$(( $(grep SwapTotal /proc/meminfo | tr -dc 0-9) / 1048576 ))
     (( swap > 0 )) || warn "swap=0 — при 20+ ГБ весов риск OOM (sudo apt install zram-tools)"
-    running comfyui && warn "comfyui запущен — не грузи тяжёлые модели и не запускай --tune"
+    if (( ! CPU )) && running comfyui; then
+        warn "comfyui запущен — не грузи тяжёлые модели и не запускай --tune"
+    fi
     check_disk
     mkdir -p "$MODELS_DIR"
     local avail=$(( $(df -Pk "$MODELS_DIR" | awk 'NR==2{print $4}') / 1048576 ))
     (( avail < 30 )) && warn "на $MODELS_DIR свободно ${avail} ГБ (надо ~30+)"
     echo "Образ: $SOURCE / $FLAVOR → $IMAGE"
-    if docker image inspect "$OLLAMA_IMAGE" >/dev/null 2>&1; then
+    if (( CPU )); then
+        echo "CPU-образ: GPU, /dev/dri и /dev/kfd не нужны"
+    elif docker image inspect "$OLLAMA_IMAGE" >/dev/null 2>&1; then
         echo "Локальный бинарь: есть → доступен --ollama (0 ГБ)"
     else
         echo "Локальный бинарь: нет → доступны --vulkan / --rocm / --build"
@@ -278,6 +300,7 @@ speed_guard() {   # $1=метр $2=цель, далее команда; 99=ме�
 
 # ---------- образ ----------
 try_ollama() {
+    (( CPU )) && return 1
     if ! docker image inspect "$OLLAMA_IMAGE" >/dev/null 2>&1; then
         warn "образ $OLLAMA_IMAGE не найден локально (удалён через --cleanup-old?)"
         return 1
@@ -294,19 +317,20 @@ try_ollama() {
     echo "ОК: llama-server (llama.cpp) из локального образа. Ollama-сервер не используется."
     return 0; }
 
-pull_via_mirrors() { local f p cand host rc
+pull_via_mirrors() { local f p cand host rc tag
     for f in "$@"; do
+        tag="server-$f"; [ "$f" = cpu ] && tag="server"
         for p in "${MIRRORS[@]}"; do
             host="${p%%/*}"
             if ! curl -s -o /dev/null --max-time 6 "https://$host/v2/"; then
                 warn "$host недоступен — пропуск"; continue
             fi
-            cand="$p/ggml-org/llama.cpp:server-$f"
+            cand="$p/ggml-org/llama.cpp:$tag"
             echo "→ $cand"
             LABEL="$host"
             speed_guard meter_pull - docker pull "$cand"; rc=$?
             if (( rc == 0 )); then
-                IMAGE="ghcr.io/ggml-org/llama.cpp:server-$f"; FLAVOR="$f"
+                IMAGE="ghcr.io/ggml-org/llama.cpp:$tag"; FLAVOR="$f"
                 docker tag "$cand" "$IMAGE"
                 [ "$cand" != "$IMAGE" ] && docker rmi "$cand" >/dev/null 2>&1
                 echo "Образ получен: $IMAGE"; return 0
@@ -346,8 +370,12 @@ EOF
 ensure_image() {
     [ "$IMAGE_READY" = 1 ] && return 0
     init_gpu_args
-    if [ "$SOURCE" != build ] && docker image inspect "$IMAGE" >/dev/null 2>&1; then
+    if [ "$SOURCE" != build ] && (( ! FORCE_PULL )) &&
+       docker image inspect "$IMAGE" >/dev/null 2>&1; then
         IMAGE_READY=1; return 0
+    fi
+    if (( CPU )) && [ "$SOURCE" = ollama ]; then
+        die "CPU-режим не использует ollama/rocm: убери --ollama"
     fi
     if [ "$SOURCE" = auto ] || [ "$SOURCE" = ollama ]; then
         if try_ollama; then IMAGE_READY=1; return 0; fi
@@ -355,8 +383,15 @@ ensure_image() {
     fi
     if [ "$SOURCE" != build ]; then
         check_disk
-        if pull_via_mirrors "$FLAVOR" vulkan; then IMAGE_READY=1; return 0; fi
+        if (( CPU )); then
+            if pull_via_mirrors cpu; then IMAGE_READY=1; return 0; fi
+        elif pull_via_mirrors "$FLAVOR" vulkan; then
+            IMAGE_READY=1; return 0
+        fi
         warn "зеркала медленные/недоступны — пробую локальную сборку"
+    fi
+    if (( CPU )); then
+        die "CPU-образ не получен: проверь сеть или повтори start-llm --cpu --update"
     fi
     if build_vulkan; then IMAGE_READY=1; return 0; fi
     die "образ не получен: start-llm --build или PULL_MIN_MB=1 start-llm"; }
@@ -448,7 +483,24 @@ pull_models() {
     generate_presets; }
 
 generate_presets() { mkdir -p "$CONFIG_DIR"; local tmp="$PRESETS.tmp" n=0 t mm
-    cat > "$tmp" <<'EOF'
+    if (( CPU )); then
+        cat > "$tmp" <<EOF
+version = 1
+[*]
+jinja = true
+flash-attn = off
+threads = $CPU_THREADS
+threads-batch = $CPU_THREADS
+n-gpu-layers = 0
+parallel = 1
+batch-size = 512
+ubatch-size = 256
+cache-ram = 1024
+repeat-penalty = 1.0
+; CPU: без n-cpu-moe и speculative MTP; контекст урезан под RAM ноутбука.
+EOF
+    else
+        cat > "$tmp" <<'EOF'
 version = 1
 [*]
 jinja = true
@@ -467,6 +519,7 @@ repeat-penalty = 1.0
 ; замените q8_0 на f16, но тогда ctx-size придётся снизить вдвое.
 ; Больше контекста = дольше prefill, поэтому агентные MoE держим на 64k.
 EOF
+    fi
     for t in "${NAMES[@]}"; do
         present "$t" || continue
         mm=$(find "$MODELS_DIR/$t" -maxdepth 2 -type f -name '*mmproj*.gguf' 2>/dev/null | sort | head -1)
@@ -608,7 +661,25 @@ S
         } >> "$tmp"
         n=$((n+1))
     done
-    mv "$tmp" "$PRESETS"; echo "presets.ini: моделей $n"; }
+    if (( CPU )); then
+        awk '
+        /^\[/ { sec=$0 }
+        /^load-on-startup = / { next }
+        /^n-cpu-moe = / { next }
+        /^; 64k тут не влезает/ { next }
+        /^; контекст — поднимите n-cpu-moe/ { next }
+        /^spec-type = / { next }
+        /^spec-draft-/ { next }
+        /^ctx-size = / {
+            if (sec ~ /^\[(coder|coder-std|coder30|ornith|gemma|reason)\]$/)
+                print "ctx-size = 16384"
+            else
+                print "ctx-size = 32768"
+            next
+        }
+        { print }' "$tmp" > "$tmp.cpu" && mv "$tmp.cpu" "$tmp"
+    fi
+    mv "$tmp" "$PRESETS"; echo "$(basename "$PRESETS"): моделей $n"; }
 
 set_ncmoe() { awk -v a="[$1]" -v v="$2" '
     $0==a {insec=1; print; next}
@@ -617,7 +688,9 @@ set_ncmoe() { awk -v a="[$1]" -v v="$2" '
     {print}' "$PRESETS" > "$PRESETS.tmp" && mv "$PRESETS.tmp" "$PRESETS"; }
 
 ensure_server() { stop_port_conflicts
-    running comfyui && warn "comfyui запущен и держит VRAM: тяжёлый слот может не влезть (docker stop comfyui)"
+    if (( ! CPU )) && running comfyui; then
+        warn "comfyui запущен и держит VRAM: тяжёлый слот может не влезть (docker stop comfyui)"
+    fi
     mkdir -p "$MODELS_DIR" "$CONFIG_DIR"
     ensure_image
     [ -f "$PRESETS" ] || generate_presets
@@ -638,7 +711,7 @@ ensure_server() { stop_port_conflicts
     fi
     LLAMA_HELP=$(docker run --rm "${GPU_ARGS[@]}" "${RUN_ENTRY[@]}" "${RUN_ENV[@]}" "$IMAGE" --help 2>&1 || true)
     has_flag --models-preset || die "образ $IMAGE без router-mode: start-llm --build"
-    local sargs=(--host 0.0.0.0 --port 8080 --models-preset /config/presets.ini --models-max 1)
+    local sargs=(--host 0.0.0.0 --port 8080 --models-preset "/config/$(basename "$PRESETS")" --models-max 1)
     has_flag --models-memory-margin && sargs+=(--models-memory-margin 512)
     has_flag --sleep-idle-seconds   && sargs+=(--sleep-idle-seconds 1800)
     has_flag --metrics              && sargs+=(--metrics)
@@ -647,10 +720,14 @@ ensure_server() { stop_port_conflicts
         --log-opt max-size=20m --log-opt max-file=3 \
         -v "$MODELS_DIR":/models:ro -v "$CONFIG_DIR":/config:ro \
         -p "$BIND:$PORT:8080" --restart unless-stopped \
-        -e "STACK_REV=$STACK_REV" -e "LLAMA_IMAGE=$IMAGE" -e "LLAMA_BIND=$BIND" "$IMAGE" "${sargs[@]}" >/dev/null \
+        -e "STACK_REV=$STACK_REV" -e "LLAMA_IMAGE=$IMAGE" -e "LLAMA_BIND=$BIND" \
+        -e "LLAMA_CPU=$CPU" "$IMAGE" "${sargs[@]}" >/dev/null \
         || die "не удалось создать контейнер $SERVER"; }
 
 tune() { local alias="${1:-coder}" k best u start
+    if (( CPU )) || server_is_cpu; then
+        die "CPU-режим: --tune не нужен, VRAM и n-cpu-moe здесь нет"
+    fi
     running "$SERVER" || die "сервер не запущен (start-llm)"
     running comfyui && die "останови comfyui перед тюнингом VRAM"
     present "$alias" || die "слот $alias не скачан"
@@ -683,21 +760,34 @@ bench() { local m="${1:-coder}"
 d=json.load(sys.stdin); t=d.get("timings") or {}
 print("prompt: %.1f t/s | gen: %.1f t/s" % (t.get("prompt_per_second",0), t.get("predicted_per_second",0)))' 2>/dev/null \
         || warn "не удалось снять timings (смотри start-llm --logs)"
-    detect_card; echo "VRAM used: $(vram) MiB"; }
+    if (( CPU )) || server_is_cpu; then
+        echo "CPU: $CPU_THREADS threads"
+    else
+        detect_card; echo "VRAM used: $(vram) MiB"
+    fi; }
 
 oc_primary() { local p
     for p in "${PRIMARY_ORDER[@]}"; do present "$p" && { echo "$p"; return 0; }; done
     return 1; }
 
 # только печать в stdout — ничего не пишет на диск (можно `start-llm --opencode > cfg.json`)
-oc_json() { local primary t entries="" ctx img reason
+oc_json() { local primary t entries="" ctx img reason provider="llama.cpp (RX 7700 XT)" cpu_mode=$CPU
+    server_is_cpu && cpu_mode=1
+    (( cpu_mode )) && provider="llama.cpp (CPU)"
     primary=$(oc_primary) || die "нет моделей для opencode (start-llm --models)"
     for t in "${NAMES[@]}"; do present "$t" || continue
-        case "$t" in
-            coder|coder-std|coder30|ornith|gemma) ctx=65536 ;;
-            chat|chat-unc|creative|fast|fast-unc) ctx=131072 ;;
-            *) ctx=32768 ;;
-        esac
+        if (( cpu_mode )); then
+            case "$t" in
+                coder|coder-std|coder30|ornith|gemma|reason) ctx=16384 ;;
+                *) ctx=32768 ;;
+            esac
+        else
+            case "$t" in
+                coder|coder-std|coder30|ornith|gemma) ctx=65536 ;;
+                chat|chat-unc|creative|fast|fast-unc) ctx=131072 ;;
+                *) ctx=32768 ;;
+            esac
+        fi
         case "$t" in chat|fast|chat-unc|fast-unc|gemma) img='["text","image"]';; *) img='["text"]';; esac
         case "$t" in coder|coder-std|ornith|chat|gemma|reason|creative) reason=',"compatibility":{"reasoningField":"reasoning_content"}';; *) reason='';; esac
         entries+="\"$t\":{\"name\":\"$t\",\"capabilities\":{\"tools\":true,\"input\":$img,\"output\":[\"text\"]},\"limit\":{\"context\":$ctx,\"output\":16384}$reason},"
@@ -715,7 +805,7 @@ oc_json() { local primary t entries="" ctx img reason
   ],
   "providers": {
     "local": {
-      "name": "llama.cpp (RX 7700 XT)",
+      "name": "$provider",
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": { "baseURL": "$API/v1", "headerTimeout": 600000 },
       "models": { ${entries%,} }
@@ -813,7 +903,11 @@ show_status() {
 try: d=json.load(sys.stdin)
 except Exception: sys.exit(0)
 for m in d.get("data",[]): print("  %-10s %s" % (m.get("id","?"), (m.get("status") or {}).get("value","?")))' 2>/dev/null || true
-        detect_card; echo; echo "VRAM used: $(vram) MiB"
+        if (( CPU )) || server_is_cpu; then
+            echo; echo "CPU: $CPU_THREADS threads"
+        else
+            detect_card; echo; echo "VRAM used: $(vram) MiB"
+        fi
     fi; }
 
 stop_all() { running "$SERVER" && { echo "Останавливаю $SERVER..."; docker stop "$SERVER" >/dev/null; }; }
@@ -851,10 +945,11 @@ docker info >/dev/null 2>&1 || die "Docker не запущен"
 ARGS=()
 while [ $# -gt 0 ]; do
     case "$1" in
-        --ollama|--reuse) SOURCE=ollama; shift ;;
-        --vulkan)  FLAVOR=vulkan; IMAGE="ghcr.io/ggml-org/llama.cpp:server-vulkan"; SOURCE=pull; shift ;;
-        --rocm)    FLAVOR=rocm;   IMAGE="ghcr.io/ggml-org/llama.cpp:server-rocm";   SOURCE=pull; shift ;;
-        --build)   SOURCE=build; shift ;;
+        --ollama|--reuse) CPU=0; SOURCE=ollama; shift ;;
+        --vulkan)  CPU=0; FLAVOR=vulkan; IMAGE="ghcr.io/ggml-org/llama.cpp:server-vulkan"; SOURCE=pull; shift ;;
+        --rocm)    CPU=0; FLAVOR=rocm;   IMAGE="ghcr.io/ggml-org/llama.cpp:server-rocm";   SOURCE=pull; shift ;;
+        --cpu)     CPU=1; FLAVOR=cpu;    IMAGE="ghcr.io/ggml-org/llama.cpp:server";        SOURCE=pull; shift ;;
+        --build)   CPU=0; SOURCE=build; shift ;;
         --hf-mirror) HF_HOSTS=("https://hf-mirror.com" "https://huggingface.co"); shift ;;
         --write|-w) WRITE_OC=1; shift ;;
         --image)   shift; [ $# -ge 1 ] || die "--image требует ref"; IMAGE="$1"; SOURCE=pull; shift ;;
@@ -862,6 +957,7 @@ while [ $# -gt 0 ]; do
     esac
 done
 set -- ${ARGS[@]+"${ARGS[@]}"}
+(( CPU )) && PRESETS="$CONFIG_DIR/presets-cpu.ini"
 
 case "${1:-}" in
     "")            ;;
@@ -876,7 +972,7 @@ case "${1:-}" in
     --tune)        shift; tune "${1:-coder}"; exit 0 ;;
     --opencode)    if (( WRITE_OC )); then write_opencode; else show_opencode; fi; exit 0 ;;
     --recreate)    docker rm -f "$SERVER" >/dev/null 2>&1 || true ;;
-    --update)      SOURCE=pull; IMAGE_READY=0; ensure_image; docker rm -f "$SERVER" >/dev/null 2>&1 || true ;;
+    --update)      SOURCE=pull; IMAGE_READY=0; FORCE_PULL=1; ensure_image; docker rm -f "$SERVER" >/dev/null 2>&1 || true ;;
     --cleanup-old) cleanup_old; exit 0 ;;
     *)             usage; exit 1 ;;
 esac
