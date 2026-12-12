@@ -26,7 +26,7 @@ Tokyo Night palette themselves stay.
   drop-ins directly.
 - The `newt` palette is linked in `common` again (nmtui/whiptail), and
   the empty `feh` theme file is gone.
-- `./menu.sh` is the interactive front door: a DOTFILES banner,
+- `./dotfiles-manager.sh` is the interactive front door: a DOTFILES banner,
   numbered actions and a separate menu for the optional installers.
 - `migrate`, `kde-migrate` and the `roi` docs are gone. The small
   `scripts/migrate.sh` replaces the old migration helper: it fixes live
@@ -154,7 +154,7 @@ Night остаются.
   и `system/` удалены. `system.sh` пишет drop-in'ы в `/etc` напрямую.
 - Палитра `newt` снова линкуется в `common` (nmtui/whiptail), а пустой
   файл темы `feh` удалён.
-- `./menu.sh` — интерактивный вход: баннер DOTFILES, пункты по
+- `./dotfiles-manager.sh` — интерактивный вход: баннер DOTFILES, пункты по
   номерам и отдельное меню дополнительных установщиков.
 - `migrate`, `kde-migrate` и доки `roi` удалены. Небольшой
   `scripts/migrate.sh` заменяет старый помощник миграции: чинит живые

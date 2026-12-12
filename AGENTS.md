@@ -12,7 +12,7 @@
 | `local/bin/<cmd>` | команда в PATH, симлинк `~/.local/bin/<cmd>` |
 | `local/share/mc/skins/*.ini` | скин Midnight Commander |
 | `.bashrc`, `.vimrc`, `.xinitrc`, `.xprofile`, `.Xresources` | домашние файлы |
-| `menu.sh` | интерактивное меню: линковка, установка, миграция |
+| `dotfiles-manager.sh` | интерактивное меню: линковка, установка, миграция |
 | `scripts/` | `install.sh`, `link.sh`, `unlink.sh`, `migrate.sh`, `system.sh`, `software.sh`, `install-*` |
 | `docs/` | инструкции (`rice-doc <имя>`) |
 | `wallpapers/`, `screenshots/`, `themes/` | обои, превью README, темы Telegram |
