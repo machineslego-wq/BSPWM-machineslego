@@ -3,8 +3,8 @@
 The cleanup release promised after v1.9.0. The repo now mirrors `$HOME`
 one-to-one, the installer is a single `apt` command, and everything that
 did not earn its maintenance cost is gone: the `theme` switch, `rice-check`,
-`migrate.sh`, `requirements/`, `system/`, the Quickshell experiment, the
-CopyQ config and the custom GTK/Qt palettes. The sessions, menus and the
+`requirements/`, `system/`, the Quickshell experiment, the CopyQ config and
+the custom GTK/Qt palettes. The sessions, menus and the
 Tokyo Night palette themselves stay.
 
 ## 🧹 Repository layout
@@ -26,9 +26,11 @@ Tokyo Night palette themselves stay.
   drop-ins directly.
 - The `newt` palette is linked in `common` again (nmtui/whiptail), and
   the empty `feh` theme file is gone.
-- `scripts/menu.sh` is the interactive front door: a DOTFILES banner,
+- `./menu.sh` is the interactive front door: a DOTFILES banner,
   numbered actions and a separate menu for the optional installers.
-- `migrate.sh`, `migrate`, `kde-migrate` and the `roi` docs are gone.
+- `migrate`, `kde-migrate` and the `roi` docs are gone. The small
+  `scripts/migrate.sh` replaces the old migration helper: it fixes live
+  symlinks and returns local `GIMP`/`qt6ct` data to `~/.config`.
   `apt-fix` can switch the Debian suite instead.
 
 ## 🖥 Sessions and startup
@@ -92,9 +94,11 @@ Tokyo Night palette themselves stay.
 
 ## ⚠️ Migration
 
-- The old paths (`config/`, `local/`, `home/`) and the old commands are
-  gone. Run `git pull && ./scripts/link.sh all`; `unlink.sh` first if a
-  real file blocks a link.
+- The old layouts (`config/` + `home/` + `local/`, then `.config/` +
+  `.local/`) are gone. On those machines run `git pull` and then
+  `./scripts/migrate.sh`: it removes old links, returns local
+  `GIMP`/`qt6ct` data to `~/.config` and relinks the current structure.
+  `--dry-run` shows the plan first.
 - `./scripts/install-sway.sh` was replaced by
   `./scripts/install-session.sh --sway`. `./scripts/install.sh --sway`
   still does the full install.
@@ -114,7 +118,7 @@ Tokyo Night palette themselves stay.
 ```bash
 cd ~/BSPWM-machineslego
 git pull origin main
-./scripts/link.sh all
+./scripts/migrate.sh          # old layout; on a fresh clone use link.sh all
 ```
 
 Then reload the session: `swaymsg reload` or `bspc wm -r`, and restart
@@ -128,8 +132,8 @@ waybar/mako after a config change. For a new machine use
 Релиз-уборка, обещанный после v1.9.0. Репозиторий теперь один в один
 повторяет `$HOME`, установщик — одна команда `apt`, а всё, что не
 окупало поддержку, удалено: переключатель `theme`, `rice-check`,
-`migrate.sh`, `requirements/`, `system/`, эксперимент с Quickshell,
-конфиг CopyQ и свои палитры GTK/Qt. Сессии, меню и сама палитра Tokyo
+`requirements/`, `system/`, эксперимент с Quickshell, конфиг CopyQ и
+свои палитры GTK/Qt. Сессии, меню и сама палитра Tokyo
 Night остаются.
 
 ## 🧹 Структура репозитория
@@ -150,10 +154,12 @@ Night остаются.
   и `system/` удалены. `system.sh` пишет drop-in'ы в `/etc` напрямую.
 - Палитра `newt` снова линкуется в `common` (nmtui/whiptail), а пустой
   файл темы `feh` удалён.
-- `scripts/menu.sh` — интерактивный вход: баннер DOTFILES, пункты по
+- `./menu.sh` — интерактивный вход: баннер DOTFILES, пункты по
   номерам и отдельное меню дополнительных установщиков.
-- `migrate.sh`, `migrate`, `kde-migrate` и доки `roi` удалены. Ветку
-  Debian теперь переключает `apt-fix`.
+- `migrate`, `kde-migrate` и доки `roi` удалены. Небольшой
+  `scripts/migrate.sh` заменяет старый помощник миграции: чинит живые
+  симлинки и возвращает локальные `GIMP`/`qt6ct` в `~/.config`.
+  Ветку Debian теперь переключает `apt-fix`.
 
 ## 🖥 Сессии и запуск
 
@@ -213,9 +219,11 @@ Night остаются.
 
 ## ⚠️ Что делать при обновлении
 
-- Старые пути (`config/`, `local/`, `home/`) и старые команды удалены.
-  Запусти `git pull && ./scripts/link.sh all`; если ссылке мешает
-  реальный файл — сначала `unlink.sh`.
+- Старые раскладки (`config/` + `home/` + `local/`, затем `.config/` +
+  `.local/`) удалены. На таких машинах запусти `git pull`, а затем
+  `./scripts/migrate.sh`: он снимает старые ссылки, возвращает
+  локальные `GIMP`/`qt6ct` в `~/.config` и линкует текущую структуру.
+  `--dry-run` покажет план.
 - `./scripts/install-sway.sh` заменён на
   `./scripts/install-session.sh --sway`. Полную установку по-прежнему
   делает `./scripts/install.sh --sway`.
@@ -236,7 +244,7 @@ Night остаются.
 ```bash
 cd ~/BSPWM-machineslego
 git pull origin main
-./scripts/link.sh all
+./scripts/migrate.sh          # старая раскладка; на чистом клоне link.sh all
 ```
 
 Затем перезагрузи сессию: `swaymsg reload` или `bspc wm -r`, а waybar

@@ -2,7 +2,7 @@
 # ==========================================================
 # menu.sh — интерактивное меню установки дотфайлов
 # ==========================================================
-# Запуск: ./scripts/menu.sh
+# Запуск: ./menu.sh
 # Показывает, что делает каждый пункт, и запускает выбранный
 # скрипт. Установщики сами вызывают sudo, меню только передаёт
 # управление. Ничего не выполняется без явного выбора.
@@ -10,7 +10,7 @@
 
 set -u
 
-DOTFILES=$(cd "$(dirname "$0")/.." && pwd)
+DOTFILES=$(cd "$(dirname "$0")" && pwd)
 cd "$DOTFILES" || exit 1
 
 if [ -t 1 ]; then
@@ -67,7 +67,8 @@ main_menu() {
     printf '  %s6%s) Дополнительный софт %s— software.sh: медиа, редакторы, архивы%s\n' "$G" "$R" "$D" "$R"
     printf '  %s7%s) Ещё установщики     %s— Yazi, Wine, zram, Cockpit, принтер, npm, LAMP%s\n' "$G" "$R" "$D" "$R"
     printf '  %s8%s) Системные правки    %s— system.sh: тачпад, NetworkManager, сон по крышке%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s9%s) Снять ссылки        %s— unlink.sh: убрать симлинки из $HOME%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s9%s) Миграция           %s— migrate.sh: старые ссылки на config/ и local/%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s10%s) Снять ссылки       %s— unlink.sh: убрать симлинки из $HOME%s\n' "$G" "$R" "$D" "$R"
     printf '  %s0%s) Выход\n' "$G" "$R"
 }
 
@@ -137,6 +138,9 @@ while :; do
             fi
             ;;
         9)
+            run ./scripts/migrate.sh
+            ;;
+        10)
             if confirm "Снять симлинки дотфайлов из \$HOME?"; then
                 run ./scripts/unlink.sh
             fi

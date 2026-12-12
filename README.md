@@ -34,11 +34,12 @@ cd ~/BSPWM-machineslego
 
 - `--common` — shell, editors, apps, GTK, no window manager.
 - `--bspwm` / `--sway` — common + the configs for that session.
-- Interactive menu: `./scripts/menu.sh` — pick a link or install action from one screen.
+- Interactive menu: `./menu.sh` — pick a link or install action from one screen.
 - `install.sh` links configs first, then installs packages with one `sudo apt` command.
 - Configs only: `./scripts/link.sh [common|bspwm|sway|all]`.
 - Sway/BSPWM sessions: `./scripts/install-session.sh --sway|--bspwm|--both` adds an entry to the display manager (LightDM, GDM3, SDDM); pick the `(…-session)` item. `startx` uses the same wrapper.
 - Update: `git pull && ./scripts/link.sh all`.
+- Migrate an old layout: `./scripts/migrate.sh` (or `--dry-run` first).
 - Rollback: `./scripts/unlink.sh`; old files go to `~/.dotfiles-backup-*`.
 
 ## Keybindings

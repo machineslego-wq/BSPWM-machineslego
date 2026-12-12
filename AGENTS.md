@@ -12,7 +12,8 @@
 | `local/bin/<cmd>` | команда в PATH, симлинк `~/.local/bin/<cmd>` |
 | `local/share/mc/skins/*.ini` | скин Midnight Commander |
 | `.bashrc`, `.vimrc`, `.xinitrc`, `.xprofile`, `.Xresources` | домашние файлы |
-| `scripts/` | `menu.sh`, `install.sh`, `link.sh`, `unlink.sh`, `system.sh`, `software.sh`, `install-*` |
+| `menu.sh` | интерактивное меню: линковка, установка, миграция |
+| `scripts/` | `install.sh`, `link.sh`, `unlink.sh`, `migrate.sh`, `system.sh`, `software.sh`, `install-*` |
 | `docs/` | инструкции (`rice-doc <имя>`) |
 | `wallpapers/`, `screenshots/`, `themes/` | обои, превью README, темы Telegram |
 | `TODO.md` | блокнот: планы, «Отвергнуто», ограничения |
@@ -26,6 +27,7 @@
 - `scripts/link.sh [common|bspwm|sway|all]`: `common` — шелл, редакторы, приложения, GTK; `bspwm`/`sway` добавляют конфиги своей сессии. Команды `local/bin` и скины MC линкуются всегда.
 - `~/.local/share/dotfiles` — стабильный симлинк на корень репозитория; обои не зависят от имени каталога.
 - `scripts/unlink.sh` проходит по `$HOME` и снимает только ссылки внутрь репозитория; реальные файлы не трогает.
+- `scripts/migrate.sh` — переход со старых раскладок (`config/`+`home/`+`local/` и `.config/`+`.local/`): снимает старые ссылки, возвращает локальные `GIMP`/`qt6ct` в `~/.config`, затем зовёт `unlink.sh` и `link.sh all`.
 - `scripts/install.sh --common|--bspwm|--sway`: сначала `link.sh <группа>`, потом одна команда `sudo apt install`, для `--bspwm`/`--sway` — `system.sh`. `--sway` дополнительно добавляет группу `input`; сессии ставятся через `install-session.sh --sway|--bspwm|--both`.
 - `link.sh all` линкует только группы `common`+`bspwm`+`sway`, а не всё, что лежит в `config`: локальные `GIMP`, `copyq`, `qt6ct` остаются в покое. Битые ссылки на удалённые команды в `~/.local/bin` чистятся.
 

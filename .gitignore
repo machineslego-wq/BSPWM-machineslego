@@ -24,6 +24,7 @@
 # ==========================================================
 !/README.md
 !/README.ru.md
+!/menu.sh
 !/RELEASE.md
 !/LICENSE*
 !/.gitignore
