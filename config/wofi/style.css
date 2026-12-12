@@ -1,0 +1,124 @@
+/* ==========================================================
+   wofi — стиль 1:1 с rofi (config/rofi/config.rasi)
+   ==========================================================
+   Отступы и шрифт взяты из rofi, скругления крупнее (2.0):
+     window        radius 15, border 2 bg-alt
+     mainbox       padding 13
+     inputbar      padding 11x13, radius 10, bg-alt
+     listview      отступ сверху 11
+     element       padding 9x11, radius 10
+     selected      bg accent, текст bg
+     icon          1.2em (22 px), зазор 10 px
+
+   ВАЖНО: свой CSS wofi ставит с приоритетом APPLICATION (600),
+   то есть слабее пользовательского GTK-CSS. Своего gtk.css в
+   проекте нет (2.0), поэтому два правила, которые он делал,
+   перенесены сюда: фон toplevel-окна прозрачный (иначе квадратный
+   фон окна просвечивает в скруглённых углах #outer-box) и гашение
+   синего focus-ring Adwaita у поля ввода.
+   ========================================================== */
+
+@define-color bg       #1a1b26;
+@define-color bg-alt   #24283b;
+@define-color primary  #7aa2f7;
+@define-color fg       #c0caf5;
+
+* {
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 14px;
+}
+
+/* Прозрачное окно: у toplevel-окна GTK есть свой фон (Adwaita,
+   серый #262626), и в скруглённых углах #outer-box он просвечивает.
+   wofi называет окно `window`, поэтому его видно в CSS. */
+window {
+    background-color: transparent;
+}
+
+/* Окно: фон, рамка и скругление 15 px, как у waybar/mako.
+   padding вынесен в margin детей (#input/#inner-box): иначе
+   wofi считает центр по width/height, а рисует на 30 px больше,
+   и окно уезжает вправо-вниз. С border 2 смещение — 2 px. */
+#outer-box {
+    margin: 0;
+    padding: 0;
+    border: 2px solid @bg-alt;
+    border-radius: 15px;
+    background-color: @bg;
+    color: @fg;
+}
+
+/* Поле поиска: высота 40, как inputbar в rofi (padding 10 + строка
+   20). Боковые 18 и верхние 18 повторяют реальные отступы rofi
+   (border 2 + 13 + 5/6 у inputbar), нижние 14 — чтобы строки
+   остались на месте. */
+#input {
+    margin: 18px 18px 14px 18px;
+    padding: 10px 13px;
+    min-height: 0;
+    border: none;
+    border-radius: 10px;
+    background-color: @bg-alt;
+    color: @fg;
+    caret-color: @primary;
+}
+
+#input image {
+    color: @primary;
+}
+
+/* Adwaita рисует у сфокусированного поля синее кольцо (цвет
+   акцента темы), а в стиле rofi его нет: фон уже @bg-alt. */
+#input:focus,
+#input:focus-within {
+    border-color: transparent;
+    box-shadow: none;
+    outline: none;
+}
+
+#inner-box {
+    margin: 0 13px 13px 13px;
+    padding: 0;
+    background-color: transparent;
+}
+
+#scroll {
+    margin: 0;
+    padding: 0;
+    border: none;
+    background-color: transparent;
+}
+
+/* Строка списка: element из rofi.
+   padding 9 + margin-bottom 4 дают блок 38 и шаг 42, как у rofi
+   (блок 39, между строками 3). Горизонтальные 5 px повторяют
+   отступ listview. padding-left 44 — место под иконку, которое
+   rofi резервирует даже без неё; #img сдвигает иконку назад,
+   чтобы строка с картинкой не уезжала. */
+#entry {
+    margin: 0 5px 4px 5px;
+    padding: 9px 9px 9px 44px;
+    border-radius: 10px;
+    background-color: transparent;
+}
+
+#entry:selected {
+    background-color: @primary;
+    outline: none;
+}
+
+#text {
+    margin: 0;
+    padding: 0;
+    color: @fg;
+}
+
+#text:selected {
+    color: @bg;
+}
+
+#img {
+    margin: 0 0 0 -33px;
+    padding: 0 10px 0 0;
+    background-color: transparent;
+}

@@ -7,7 +7,7 @@ APT пытается скачать конкретную версию `.deb`, н
 Отдельная переменная `TARGET_SUITE` в начале команды переводит
 `sources.list` на другую ветку Debian и запускает `full-upgrade`.
 
-Команда: `.local/bin/apt-fix` (после `link.sh` — `~/.local/bin/apt-fix`).
+Команда: `local/bin/apt-fix` (после `link.sh` — `~/.local/bin/apt-fix`).
 
 ## Почему возникает 404
 
@@ -62,7 +62,7 @@ TARGET_SUITE=forky apt-fix   # перейти на Debian 14 (или вписа�
 
 ## Смена ветки Debian
 
-Переменная объявлена в начале `.local/bin/apt-fix`:
+Переменная объявлена в начале `local/bin/apt-fix`:
 
 ```bash
 TARGET_SUITE="${TARGET_SUITE:-}"

@@ -5,7 +5,7 @@ Vault остаётся тем же каталогом, что у приложе�
 напрямую — сам Obsidian (Electron) для правки заметок не нужен и не
 запускается.
 
-Конфиг: `.config/nvim/lua/plugins/obsidian.lua` (симлинк `~/.config/nvim`).
+Конфиг: `config/nvim/lua/plugins/obsidian.lua` (симлинк `~/.config/nvim`).
 
 Что умеет: ссылки и их автодополнение, backlinks, теги, поиск по vault,
 ежедневные заметки, шаблоны, переименование с обновлением ссылок.

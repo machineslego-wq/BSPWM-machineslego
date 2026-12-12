@@ -4,7 +4,7 @@ Yazi — консольный файловый менеджер на Rust. По 
 асинхронный (быстрее на больших каталогах), умеет настоящие превью
 картинок и видео, а тема и иконки настраиваются проще.
 
-Конфиг: `.config/yazi/` (симлинк из `~/.config/yazi`).
+Конфиг: `config/yazi/` (симлинк из `~/.config/yazi`).
 
 ## Запуск и выход
 
@@ -80,8 +80,8 @@ Markdown в превью показывается **готовым видом**:
 - **GIF** открывается в **`nsxiv -a`**: feh не умеет анимацию, он
   показывает только первый кадр. В превью Yazi GIF тоже статичен —
   анимация начинается после `Enter`.
-- Это же настроено глобально, вне Yazi: `.config/mimeapps.list` и
-  `.local/share/applications/nsxiv-anim.desktop`.
+- Это же настроено глобально, вне Yazi: `config/mimeapps.list` и
+  `local/share/applications/nsxiv-anim.desktop`.
 
 Если открыть GIF именно в feh, он покажет только первый кадр — это
 ограничение feh, а не настройки.
@@ -100,7 +100,7 @@ Markdown в превью показывается **готовым видом**:
   файла и запускает ровно `wine app_name.exe` (важно для игр, которые
   ищут ресурсы рядом с exe).
 - Глобально это тоже настроено: `wine-exe.desktop` и ассоциации для
-  PE-файлов в `.config/mimeapps.list`.
+  PE-файлов в `config/mimeapps.list`.
 - Wine ставится отдельно: `./scripts/install-wine.sh`. Для 32-битных
   игр нужен `wine32:i386` — скрипт включает i386 и ставит его.
 - Проверить, что Yazi видит opener: `O` на `.exe` → в меню «Wine».
@@ -111,7 +111,7 @@ Markdown в превью показывается **готовым видом**:
   `ueberzugpp` (в Debian 13 его нет). `chafa` из Debian 13 старее
   версии 1.16, которую ждёт Yazi, поэтому на него не рассчитывайте:
   текстовые превью и остальные функции работают, картинок не будет.
-- В репозитории лежит и `.config/kitty` (картинки по протоколу kitty в
+- В репозитории лежит и `config/kitty` (картинки по протоколу kitty в
   любой сессии), но терминалом по умолчанию он не является: на нетбуке
   стартует около секунды.
 - PDF и видео: нужны `poppler-utils` и `ffmpeg`/`ffmpegthumbnailer` —
@@ -143,9 +143,9 @@ bat ripgrep 7zip ffmpeg imagemagick jq wl-clipboard xclip
 
 `install-yazi.sh` (и обычный `link.sh`) добавляет `Yazi` в меню:
 
-- `.local/share/applications/yazi.desktop`
-- `.local/share/icons/hicolor/256x256/apps/yazi.png`
-- `.local/bin/yazi-launcher`
+- `local/share/applications/yazi.desktop`
+- `local/share/icons/hicolor/256x256/apps/yazi.png`
+- `local/bin/yazi-launcher`
 
 Иконка появится в rofi/wofi и других XDG-меню. На Sway Yazi
 открывается в `foot`, на X11 — в `alacritty`. Запасной вариант —

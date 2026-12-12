@@ -1,7 +1,7 @@
 # Neovim — шпаргалка
 
 Конфиг — **AstroNvim v7** на `lazy.nvim`, тема **Tokyo Night**. Лежит в
-`.config/nvim` (симлинк `~/.config/nvim`). Плагины и сам AstroNvim
+`config/nvim` (симлинк `~/.config/nvim`). Плагины и сам AstroNvim
 скачиваются при первом запуске.
 
 ## Как читать клавиши

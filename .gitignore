@@ -6,8 +6,8 @@
 # ==========================================================
 # 2. Разрешаем то, что зеркалит $HOME, и служебные каталоги
 # ==========================================================
-!/.config/
-!/.local/
+!/config/
+!/local/
 !/.bashrc
 !/.vimrc
 !/.xinitrc
@@ -50,28 +50,28 @@
 # ==========================================================
 # 5. Специфичные файлы (истории, которые не нужны в git)
 # ==========================================================
-/.config/rofi/history
-/.config/alacritty/history
-/.config/gtk-3.0/bookmarks
+/config/rofi/history
+/config/alacritty/history
+/config/gtk-3.0/bookmarks
 
 # Fisher/Tide генерируют эти файлы автоматически
-/.config/fish/fish_variables
+/config/fish/fish_variables
 # Временные файлы fishd (остаются при падении/выходе демона universal-переменных)
-/.config/fish/fishd.*
-/.config/fish/conf.d/_tide_*.fish
-/.config/fish/functions/
-/.config/fish/completions/
+/config/fish/fishd.*
+/config/fish/conf.d/_tide_*.fish
+/config/fish/functions/
+/config/fish/completions/
 
 # EasyEffects: игнорируем всё, кроме пресетов
-/.config/easyeffects/*
-!/.config/easyeffects/input/
-!/.config/easyeffects/output/
+/config/easyeffects/*
+!/config/easyeffects/input/
+!/config/easyeffects/output/
 
 # CopyQ не управляется дотфайлами: конфиг, история и тема локальные
-/.config/copyq/
+/config/copyq/
 
 # Cava: шейдеры не подключены в конфиге, в git не держим
-/.config/cava/shaders/
+/config/cava/shaders/
 
 # GIMP: профиль локальный, темы в репозитории нет
-/.config/GIMP/
+/config/GIMP/

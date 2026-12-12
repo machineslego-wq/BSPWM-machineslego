@@ -9,9 +9,10 @@ Tokyo Night palette themselves stay.
 
 ## 🧹 Repository layout
 
-- `.config/<pkg>/`, `.local/bin/<cmd>` and the home files (`.bashrc`,
+- `config/<pkg>/`, `local/bin/<cmd>` and the home files (`.bashrc`,
   `.vimrc`, `.xinitrc`, `.xprofile`, `.Xresources`) live at the repo root.
-  There are no more `config/`, `local/` and `home/` levels.
+  The repo directories are spelled without a leading dot so nvim and yazi
+  see them; `link.sh` maps them to `~/.config` and `~/.local`.
 - `link.sh [common|bspwm|sway|all]` links a group; `all` is exactly
   `common + bspwm + sway`, so local directories (`GIMP`, `copyq`, `qt6ct`)
   are never touched. Broken links to removed commands are pruned from
@@ -25,6 +26,8 @@ Tokyo Night palette themselves stay.
   drop-ins directly.
 - The `newt` palette is linked in `common` again (nmtui/whiptail), and
   the empty `feh` theme file is gone.
+- `scripts/menu.sh` is the interactive front door: a DOTFILES banner,
+  numbered actions and a separate menu for the optional installers.
 - `migrate.sh`, `migrate`, `kde-migrate` and the `roi` docs are gone.
   `apt-fix` can switch the Debian suite instead.
 
@@ -131,9 +134,10 @@ Night остаются.
 
 ## 🧹 Структура репозитория
 
-- `.config/<pkg>/`, `.local/bin/<cmd>` и домашние файлы (`.bashrc`,
+- `config/<pkg>/`, `local/bin/<cmd>` и домашние файлы (`.bashrc`,
   `.vimrc`, `.xinitrc`, `.xprofile`, `.Xresources`) лежат в корне.
-  Уровней `config/`, `local/` и `home/` больше нет.
+  Каталоги репозитория — без точки, чтобы nvim и yazi их видели;
+  `link.sh` раскладывает их в `~/.config` и `~/.local`.
 - `link.sh [common|bspwm|sway|all]` линкует группу; `all` — это ровно
   `common + bspwm + sway`, поэтому локальные каталоги (`GIMP`, `copyq`,
   `qt6ct`) не трогаются. Битые ссылки на удалённые команды вычищаются
@@ -146,6 +150,8 @@ Night остаются.
   и `system/` удалены. `system.sh` пишет drop-in'ы в `/etc` напрямую.
 - Палитра `newt` снова линкуется в `common` (nmtui/whiptail), а пустой
   файл темы `feh` удалён.
+- `scripts/menu.sh` — интерактивный вход: баннер DOTFILES, пункты по
+  номерам и отдельное меню дополнительных установщиков.
 - `migrate.sh`, `migrate`, `kde-migrate` и доки `roi` удалены. Ветку
   Debian теперь переключает `apt-fix`.
 

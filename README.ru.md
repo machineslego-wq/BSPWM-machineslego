@@ -16,7 +16,7 @@
 
 - **Две сессии:** Sway — основная, BSPWM — рабочая запасная.
 - **Общие дотфайлы:** bash, fish, nvim (AstroNvim), foot, alacritty, yazi, GTK, btop, cava, fastfetch.
-- **Команды по требованию:** `.local/bin` — `wifi`, `battery`, `powermenu`, `clipboard`, `sway-*`, `wpctl-volume` и другие.
+- **Команды по требованию:** `local/bin` — `wifi`, `battery`, `powermenu`, `clipboard`, `sway-*`, `wpctl-volume` и другие.
 - **Установщики:** `scripts/install-*.sh` для Wine, Yazi, zram, Cockpit, принтера, npm и сессий в дисплей-менеджере.
 - **Тема одна:** Tokyo Night; GTK и Qt — стоковые `Adwaita-dark`, без своих CSS и палитр.
 
@@ -34,6 +34,7 @@ cd ~/BSPWM-machineslego
 
 - `--common` — шелл, редакторы, приложения, GTK, без оконника.
 - `--bspwm` / `--sway` — common + конфиги своей сессии.
+- Интерактивное меню: `./scripts/menu.sh` — выбрать действие с одного экрана.
 - `install.sh` сначала линкует конфиги, затем одной командой ставит пакеты через `sudo apt`.
 - Только конфиги: `./scripts/link.sh [common|bspwm|sway|all]`.
 - Сессии Sway/BSPWM: `./scripts/install-session.sh --sway|--bspwm|--both` добавляют пункт в дисплей-менеджер (LightDM, GDM3, SDDM); выбирай пункт `(…-session)`. `startx` использует ту же обёртку.
@@ -62,7 +63,7 @@ cd ~/BSPWM-machineslego
 
 ## Команды и документация
 
-Все команды лежат в `.local/bin` и запускаются по требованию. Список — `rice-help`, справка по имени — `rice-doc <имя>`; описания и детали — в `docs/`.
+Все команды лежат в `local/bin` и запускаются по требованию. Список — `rice-help`, справка по имени — `rice-doc <имя>`; описания и детали — в `docs/`.
 
 ## Обои
 

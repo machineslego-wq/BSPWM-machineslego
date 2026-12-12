@@ -1,13 +1,13 @@
 #!/bin/bash
 # =========================================================
-# link.sh — линковка .config/, .local/ и домашних файлов в $HOME
+# link.sh — линковка config/, local/ и домашних файлов в $HOME
 # =========================================================
 #   ./scripts/link.sh            всё
 #   ./scripts/link.sh common     шелл, редакторы, приложения, GTK
 #   ./scripts/link.sh bspwm      common + X11-конфиги
 #   ./scripts/link.sh sway       common + Wayland-конфиги
 #
-# Команды .local/bin и скины MC линкуются всегда. Старые файлы
+# Команды local/bin и скины MC линкуются всегда. Старые файлы
 # уходят в ~/.dotfiles-backup-YYYYMMDD-HHMMSS.
 # =========================================================
 
@@ -64,11 +64,11 @@ link() {
 # Если каталога нет в репозитории (локальный конфиг вроде copyq),
 # не создаём битый симлинк.
 for name in $configs; do
-    if [ ! -e "$DOTFILES/.config/$name" ]; then
-        echo "  skip:   .config/$name (нет в репозитории)" >&2
+    if [ ! -e "$DOTFILES/config/$name" ]; then
+        echo "  skip:   config/$name (нет в репозитории)" >&2
         continue
     fi
-    link "$DOTFILES/.config/$name" "$HOME/.config/$name"
+    link "$DOTFILES/config/$name" "$HOME/.config/$name"
 done
 
 # Домашние файлы
@@ -86,26 +86,26 @@ for dst in "$HOME"/.local/bin/*; do
 done
 
 # ~/.local/bin/<cmd> — поштучно: рядом лежат чужие nvim, tree-sitter, zed
-for cmd in "$DOTFILES"/.local/bin/*; do
+for cmd in "$DOTFILES"/local/bin/*; do
     [ -f "$cmd" ] || continue
     link "$cmd" "$HOME/.local/bin/$(basename "$cmd")"
 done
 
 # ~/.local/share/mc/skins/<skin>.ini
-for skin in "$DOTFILES"/.local/share/mc/skins/*; do
+for skin in "$DOTFILES"/local/share/mc/skins/*; do
     link "$skin" "$HOME/.local/share/mc/skins/$(basename "$skin")"
 done
 
 # ~/.local/share/applications/*.desktop
-for app in "$DOTFILES"/.local/share/applications/*.desktop; do
+for app in "$DOTFILES"/local/share/applications/*.desktop; do
     [ -f "$app" ] || continue
     link "$app" "$HOME/.local/share/applications/$(basename "$app")"
 done
 
 # ~/.local/share/icons/hicolor/<size>/apps/*
-for icon in "$DOTFILES"/.local/share/icons/hicolor/*/apps/*; do
+for icon in "$DOTFILES"/local/share/icons/hicolor/*/apps/*; do
     [ -f "$icon" ] || continue
-    rel=${icon#"$DOTFILES/.local/share/icons/hicolor/"}
+    rel=${icon#"$DOTFILES/local/share/icons/hicolor/"}
     link "$icon" "$HOME/.local/share/icons/hicolor/$rel"
 done
 
@@ -122,7 +122,7 @@ fi
 # Стабильный путь к репозиторию: обои не зависят от имени каталога.
 link "$DOTFILES" "$HOME/.local/share/dotfiles"
 
-chmod +x "$DOTFILES"/.local/bin/* 2>/dev/null || true
+chmod +x "$DOTFILES"/local/bin/* 2>/dev/null || true
 
 # Тёмная тема и курсор: libadwaita (GTK4) понимает только color-scheme.
 if command -v gsettings >/dev/null 2>&1; then

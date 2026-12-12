@@ -13,7 +13,7 @@
 Это самодостаточный справочник по трём машинам для дотфайлов
 **BSPWM-machineslego**: Debian 13, BSPWM/X11 — рабочая и запасная сессия,
 Sway/Wayland — направление переезда, тема Tokyo Night. Конфиги лежат в
-`.config/`, команды — в `.local/bin/`, установщик — в `scripts/`; полная карта
+`config/`, команды — в `local/bin/`, установщик — в `scripts/`; полная карта
 репозитория и правила — в `AGENTS.md`. Для понимания железа, мониторов и
 веток по hostname достаточно этого файла — его можно дать ИИ в новом чате.
 
@@ -76,8 +76,8 @@ Sway/Wayland — направление переезда, тема Tokyo Night. 
 
 Координаты одинаковы в Sway и X11: начало `(0,0)` — левый верхний угол,
 X растёт вправо, Y — вниз. `position` / `--pos` задаёт левый верхний угол
-монитора. Значения взяты из `.local/bin/sway-display` и
-`.config/bspwm/bspwmrc`.
+монитора. Значения взяты из `local/bin/sway-display` и
+`config/bspwm/bspwmrc`.
 
 | Монитор | Размер на столе | Левый верхний угол | Правый нижний угол | Как стоит |
 |---|---|---|---|---|
@@ -111,11 +111,11 @@ y=1920  └──────────┘
 Точные команды:
 
 ```bash
-# Sway (.local/bin/sway-display)
+# Sway (local/bin/sway-display)
 swaymsg 'output DP-2 mode 1920x1080@144Hz position 1080 250'
 swaymsg 'output HDMI-A-4 transform 90 position 0 0'
 
-# X11 (.config/bspwm/bspwmrc)
+# X11 (config/bspwm/bspwmrc)
 xrandr --fb 3000x1920 \
        --output HDMI-A-3 --auto --rotate right --pos 0x0 \
        --output DisplayPort-1 --primary --mode 1920x1080 --rate 144.00 --pos 1080x250
@@ -127,9 +127,9 @@ xrandr --fb 3000x1920 \
 
 ### Столы
 
-- BSPWM: `I–IX` на `DisplayPort-1`, `X` на `HDMI-A-3` (`.config/bspwm/bspwmrc`).
+- BSPWM: `I–IX` на `DisplayPort-1`, `X` на `HDMI-A-3` (`config/bspwm/bspwmrc`).
 - Sway: 1–9 → `DP-2`, 10 → `HDMI-A-4`; карта генерируется в
-  `~/.cache/sway/workspaces.conf` из `.local/bin/sway-session`.
+  `~/.cache/sway/workspaces.conf` из `local/bin/sway-session`.
 - Стартовый фокус — стол 1 (`exec swaymsg workspace number 1` в конфиге Sway).
 
 ### Диски и ОС
@@ -221,12 +221,12 @@ xrandr --fb 3000x1920 \
 | Что | ПК (`lamer-deb`) | Ноутбук (`lx15pro-deb`) / нетбук (TravelMate) |
 |---|---|---|
 | Hostname / ветка | отдельная ветка `lamer-deb` | общая ветка по умолчанию |
-| `.config/bspwm/bspwmrc` | `xrandr`: `DisplayPort-1` + повёрнутый `HDMI-A-3`; столы I–IX / X | else: 10 столов на одном мониторе, landscape-обои |
-| `.local/bin/sway-session` | карта 1–9 → `DP-2`, 10 → `HDMI-A-4` | пустой `~/.cache/sway/workspaces.conf` |
-| `.local/bin/sway-display` | режим 144 Гц, поворот и позиции, два фона | `output * bg` на каждый выход |
-| `.config/sway/config` | общий, hostname-условий нет; `exec swaymsg workspace number 1` | то же |
+| `config/bspwm/bspwmrc` | `xrandr`: `DisplayPort-1` + повёрнутый `HDMI-A-3`; столы I–IX / X | else: 10 столов на одном мониторе, landscape-обои |
+| `local/bin/sway-session` | карта 1–9 → `DP-2`, 10 → `HDMI-A-4` | пустой `~/.cache/sway/workspaces.conf` |
+| `local/bin/sway-display` | режим 144 Гц, поворот и позиции, два фона | `output * bg` на каждый выход |
+| `config/sway/config` | общий, hostname-условий нет; `exec swaymsg workspace number 1` | то же |
 | Backports | выключены (Docker, стабильность) | включены |
-| Размеры меню | `em` в `.config/rofi`, px только в wofi для Sway | те же; при 1366×768 проверить, что меню влезает |
+| Размеры меню | `em` в `config/rofi`, px только в wofi для Sway | те же; при 1366×768 проверить, что меню влезает |
 
 ## Если данных не хватает — снять с устройства, не спрашивать
 

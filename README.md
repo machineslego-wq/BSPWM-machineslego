@@ -16,7 +16,7 @@ Dotfiles for Debian 13 (Trixie): BSPWM/X11 and Sway/Wayland in the Tokyo Night p
 
 - **Two sessions:** Sway is the main one, BSPWM is the working fallback.
 - **Shared dotfiles:** bash, fish, nvim (AstroNvim), foot, alacritty, yazi, GTK, btop, cava, fastfetch.
-- **On-demand commands:** `.local/bin` — `wifi`, `battery`, `powermenu`, `clipboard`, `sway-*`, `wpctl-volume` and others.
+- **On-demand commands:** `local/bin` — `wifi`, `battery`, `powermenu`, `clipboard`, `sway-*`, `wpctl-volume` and others.
 - **Installers:** `scripts/install-*.sh` for Wine, Yazi, zram, Cockpit, the printer, npm and the display-manager sessions.
 - **One theme:** Tokyo Night; GTK and Qt stay stock `Adwaita-dark`, with no custom CSS or palettes.
 
@@ -34,6 +34,7 @@ cd ~/BSPWM-machineslego
 
 - `--common` — shell, editors, apps, GTK, no window manager.
 - `--bspwm` / `--sway` — common + the configs for that session.
+- Interactive menu: `./scripts/menu.sh` — pick a link or install action from one screen.
 - `install.sh` links configs first, then installs packages with one `sudo apt` command.
 - Configs only: `./scripts/link.sh [common|bspwm|sway|all]`.
 - Sway/BSPWM sessions: `./scripts/install-session.sh --sway|--bspwm|--both` adds an entry to the display manager (LightDM, GDM3, SDDM); pick the `(…-session)` item. `startx` uses the same wrapper.
@@ -62,7 +63,7 @@ Full lists: `Super + /`, `cheatsheet-bspwm`, `sway-cheatsheet`.
 
 ## Commands and docs
 
-Every command lives in `.local/bin` and runs on demand. List them with `rice-help`, read about one with `rice-doc <name>`; details are in `docs/`.
+Every command lives in `local/bin` and runs on demand. List them with `rice-help`, read about one with `rice-doc <name>`; details are in `docs/`.
 
 ## Wallpapers
 

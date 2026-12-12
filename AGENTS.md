@@ -8,11 +8,11 @@
 
 | Путь | Что это |
 |---|---|
-| `.config/<pkg>/` | конфиг приложения, симлинк `~/.config/<pkg>` |
-| `.local/bin/<cmd>` | команда в PATH, симлинк `~/.local/bin/<cmd>` |
-| `.local/share/mc/skins/*.ini` | скин Midnight Commander |
+| `config/<pkg>/` | конфиг приложения, симлинк `~/.config/<pkg>` |
+| `local/bin/<cmd>` | команда в PATH, симлинк `~/.local/bin/<cmd>` |
+| `local/share/mc/skins/*.ini` | скин Midnight Commander |
 | `.bashrc`, `.vimrc`, `.xinitrc`, `.xprofile`, `.Xresources` | домашние файлы |
-| `scripts/` | `install.sh`, `link.sh`, `unlink.sh`, `system.sh`, `software.sh`, `install-*` |
+| `scripts/` | `menu.sh`, `install.sh`, `link.sh`, `unlink.sh`, `system.sh`, `software.sh`, `install-*` |
 | `docs/` | инструкции (`rice-doc <имя>`) |
 | `wallpapers/`, `screenshots/`, `themes/` | обои, превью README, темы Telegram |
 | `TODO.md` | блокнот: планы, «Отвергнуто», ограничения |
@@ -22,11 +22,12 @@
 
 ## Линковка и группы
 
-- `scripts/link.sh [common|bspwm|sway|all]`: `common` — шелл, редакторы, приложения, GTK; `bspwm`/`sway` добавляют конфиги своей сессии. Команды `.local/bin` и скины MC линкуются всегда.
+- Каталоги в репозитории — без точки: `config/`, `local/`. Так nvim и yazi видят их без скрытых путей, а `link.sh` раскладывает в `~/.config` и `~/.local`.
+- `scripts/link.sh [common|bspwm|sway|all]`: `common` — шелл, редакторы, приложения, GTK; `bspwm`/`sway` добавляют конфиги своей сессии. Команды `local/bin` и скины MC линкуются всегда.
 - `~/.local/share/dotfiles` — стабильный симлинк на корень репозитория; обои не зависят от имени каталога.
 - `scripts/unlink.sh` проходит по `$HOME` и снимает только ссылки внутрь репозитория; реальные файлы не трогает.
 - `scripts/install.sh --common|--bspwm|--sway`: сначала `link.sh <группа>`, потом одна команда `sudo apt install`, для `--bspwm`/`--sway` — `system.sh`. `--sway` дополнительно добавляет группу `input`; сессии ставятся через `install-session.sh --sway|--bspwm|--both`.
-- `link.sh all` линкует только группы `common`+`bspwm`+`sway`, а не всё, что лежит в `.config`: локальные `GIMP`, `copyq`, `qt6ct` остаются в покое. Битые ссылки на удалённые команды в `~/.local/bin` чистятся.
+- `link.sh all` линкует только группы `common`+`bspwm`+`sway`, а не всё, что лежит в `config`: локальные `GIMP`, `copyq`, `qt6ct` остаются в покое. Битые ссылки на удалённые команды в `~/.local/bin` чистятся.
 
 ## Правила
 
@@ -34,7 +35,7 @@
 - **Цена фичи:** меньше 2 часов и в руки каждый день — делать сразу; больше 5 часов и не экономит клики каждый день — не делать.
 - **Персонализацию не обобщать молча:** hostname, имена мониторов, Wi-Fi интерфейсы, пути к обоям.
 - **Палитра фиксирована:** Tokyo Night, системный акцент — синий `#7aa2f7`; оранжевый `#ff9e64` в Obsidian — осознанный контраст. Не заменять на сток без просьбы.
-- Новая команда — `.local/bin/<имя>` без расширения, с шебангом и `chmod +x`; **третья строка** — описание для `rice-help`. Документация — `docs/*.md`, `*.md` в `.local/bin` не держим.
+- Новая команда — `local/bin/<имя>` без расширения, с шебангом и `chmod +x`; **третья строка** — описание для `rice-help`. Документация — `docs/*.md`, `*.md` в `local/bin` не держим.
 - `README.md` и `README.ru.md` обновляются одновременно. Документация на русском, `RELEASE.md` — только текущий релиз.
 - Не трогать: чужие `~/.local/bin` (`nvim`, `tree-sitter`, `zed`), сгенерированное Fish/Tide, `~/.dotfiles-backup-*`, истории и логи.
 - **`start-llm` и `start-comfy` не трогать** без явного вопроса и разрешения владельца (включая `docs/start-llm.md`).
@@ -54,7 +55,7 @@
 - Picom: унарный минус не парсится — писать `"0 - window-height"`. `corner-radius 15`; в `picom-eco.conf` тени, fading и анимации выключены.
 - Polybar: `internal/*` где есть. Bluetooth в BSPWM — `blueman-applet` (трей, настройка устройств); своего модуля и скрипта нет. В Sway — стоковый модуль waybar. `launch.sh` экспортирует `POLYBAR_BAT`, `POLYBAR_AC`, `POLYBAR_BACKLIGHT`.
 - Rofi: размеры в `em`, `fixed-height: true`; число строк передаётся по числу пунктов.
-- Хоткей-хелперы — `.config/sxhkd/scripts/`; команды в конфигах — по короткому имени (PATH даёт `bspwm-session`).
+- Хоткей-хелперы — `config/sxhkd/scripts/`; команды в конфигах — по короткому имени (PATH даёт `bspwm-session`).
 - `bspwm-session` — единая обёртка запуска для startx и LightDM/GDM3/SDDM: PATH, XDG-переменные, Qt/GTK, курсор, меню KDE, `xrdb`, импорт в systemd/dbus. `~/.xinitrc` только вызывает её, `~/.xprofile` — пустая заглушка.
 - `session-restart` перезапускает sxhkd, polybar, picom, dunst, xss-lock, lxpolkit, copyq, blueman-applet и делает `bspc wm -r`.
 
@@ -66,7 +67,7 @@
 - **Порталы:** `portals.conf` — `default=gtk`, `ScreenCast`/`Screenshot` → `wlr`; `gnome-portals.conf` и `kde-portals.conf` нужны для своих сессий, **не удалять**.
 - Waybar: палитра через `@define-color`, один плейсхолдер в формате, `keyboard-state` требует группу `input`.
 - Wofi: видимый фон — `#outer-box`; `dynamic_lines=false`; markup выключен, кроме шпаргалки.
-- Mako: `on-button-left=dismiss`; OSD громкости — через `category`/`progress-color`; foot — терминал Sway, alacritty — X11; `.config/kitty` лежит запасным и не используется (на Celeron N4120 старт ~1 с).
+- Mako: `on-button-left=dismiss`; OSD громкости — через `category`/`progress-color`; foot — терминал Sway, alacritty — X11; `config/kitty` лежит запасным и не используется (на Celeron N4120 старт ~1 с).
 
 ## Терминалы
 
@@ -103,13 +104,13 @@ ghostty — community-.deb для trixie. Ghostty из AppImage: 1785 мс / 123
 | Что | Как |
 |---|---|
 | Синтаксис | `bash -n <файл>` |
-| Sway | `sway -C -c .config/sway/config` |
-| Mako / Foot | `timeout 3 dbus-run-session -- mako --config .config/mako/config`; `foot -C -c .config/foot/foot.ini` |
+| Sway | `sway -C -c config/sway/config` |
+| Mako / Foot | `timeout 3 dbus-run-session -- mako --config config/mako/config`; `foot -C -c config/foot/foot.ini` |
 | Линковка | `tmp=$(mktemp -d); HOME=$tmp ./scripts/link.sh; HOME=$tmp ./scripts/unlink.sh` |
 | Git | `git status` чистый, без бэкапов и мусора |
 
 ## Устройства и персонализация
 
 - `lamer-deb` — ПК: `DP-2` справа, повёрнутый `HDMI-A-4` слева; `lx15pro-deb` — ноутбук; TravelMate — hostname снять на месте. X11: `DisplayPort-1` / `HDMI-A-3`.
-- Hostname-ветки только в `.config/bspwm/bspwmrc`, `.local/bin/sway-session`, `.local/bin/sway-display`; в конфигах Sway условий нет.
+- Hostname-ветки только в `config/bspwm/bspwmrc`, `local/bin/sway-session`, `local/bin/sway-display`; в конфигах Sway условий нет.
 - Обои — `~/.local/share/dotfiles/wallpapers/`; выборщика нет и не будет.
