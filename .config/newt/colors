@@ -1,8 +1,8 @@
 # ==========================================================
 # newt / libnmt-newt — палитра Tokyo Night для nmtui и whiptail
 # ==========================================================
-# Живёт в репозитории: config/newt -> ~/.config/newt
-# Подключается переменными из home/bashrc и config/fish/config.fish:
+# Живёт в репозитории: .config/newt -> ~/.config/newt
+# Подключается переменными из .bashrc и .config/fish/config.fish:
 #   NEWT_COLORS_FILE      — палитра libnewt (nmtui, whiptail)
 #   NMT_NEWT_COLORS_FILE  — дополнительные наборы nmtui
 #

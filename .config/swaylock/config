@@ -1,7 +1,7 @@
 # ==========================================================
 # swaylock — блокировка экрана Sway (Tokyo Night)
 # ==========================================================
-# Живёт в репозитории: config/swaylock -> ~/.config/swaylock.
+# Живёт в репозитории: .config/swaylock -> ~/.config/swaylock.
 # Swaylock 1.8.2 сам ищет $XDG_CONFIG_HOME/swaylock/config,
 # поэтому во всех вызовах достаточно `swaylock -f`:
 #   swayidle (10 минут и перед сном), Super + Alt + L,

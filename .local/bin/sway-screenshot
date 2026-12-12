@@ -44,7 +44,7 @@ if [ "$MODE" = annotate ]; then
         notify-send -a "Screenshot" -u low "Скриншот" "В буфере нет изображения"
         exit 1
     fi
-    # save_dir в config/swappy/config задан как $XDG_PICTURES_DIR/Screenshots:
+    # save_dir в .config/swappy/config задан как $XDG_PICTURES_DIR/Screenshots:
     # swappy разворачивает переменные окружения, но сам их не вычисляет,
     # поэтому путь передаём отсюда.
     export XDG_PICTURES_DIR="$PICTURES"

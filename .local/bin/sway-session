@@ -2,10 +2,10 @@
 # ==========================================================
 # sway-session — Запуск Sway с окружением из дотфайлов
 # ==========================================================
-# Заменяет home/xinitrc и home/xprofile для Wayland: выставляет
+# Заменяет .xinitrc и .xprofile для Wayland: выставляет
 # PATH, темы Qt/GTK, курсор, переменные XDG-сессии, готовит карту
 # столов по hostname и запускает sway.
-# В systemd/dbus окружение прокидывает config/sway/config — от этого
+# В systemd/dbus окружение прокидывает .config/sway/config — от этого
 # зависят порталы (ScreenCast, файловые диалоги Flatpak).
 #
 # Использование:
@@ -32,7 +32,7 @@ if [ "${XDG_SESSION_TYPE:-}" = "x11" ]; then
     exit 1
 fi
 
-# --- PATH: команды из ~/.local/bin (volume, screenshot, sway-session) ---
+# --- PATH: команды из ~/.local/bin (wpctl-volume, screenshot, sway-session) ---
 export PATH="$HOME/.local/bin:$HOME/.npm-global/bin:$PATH"
 
 # --- Идентификация сессии ---
@@ -56,21 +56,21 @@ export XCURSOR_SIZE=24
 
 # --- Qt ---
 # Платформенная тема gtk3: Qt читает GTK-настройки (Adwaita-dark из
-# config/gtk-3.0/settings.ini, Papirus-Dark, шрифт) и красится так же, как
+# .config/gtk-3.0/settings.ini, Papirus-Dark, шрифт) и красится так же, как
 # GTK. Своих палитр нет — источник один, GTK.
 # wayland;xcb — сначала нативный Wayland, иначе XWayland (старые Qt-приложения).
 export QT_QPA_PLATFORMTHEME=gtk3
 export QT_QPA_PLATFORM="wayland;xcb"
 
 # --- GTK ---
-# Из config/gtk-3.0 и config/gtk-4.0 читается только settings.ini (шрифт,
+# Из .config/gtk-3.0 и .config/gtk-4.0 читается только settings.ini (шрифт,
 # иконки, курсор, Adwaita-dark); CSS-кастомизации нет, тёмный вид у
 # libadwaita задаёт color-scheme из gsettings.
 # x11 в списке — для GTK-приложений, у которых нет Wayland-бэкенда.
 export GDK_BACKEND="wayland,x11"
 
 # --- LibreOffice ---
-# Как в home/xinitrc: рисуем через GTK3, иначе интерфейс будет «сырым».
+# Как в .xinitrc: рисуем через GTK3, иначе интерфейс будет «сырым».
 export SAL_USE_VCLPLUGIN=gtk3
 
 # --- Браузеры, Electron, Java ---
@@ -79,7 +79,7 @@ export ELECTRON_OZONE_PLATFORM_HINT=auto
 export _JAVA_AWT_WM_NONREPARENTING=1
 
 # --- systemd ---
-# Окружение в systemd/dbus прокидывает сам Sway: config/sway/config,
+# Окружение в systemd/dbus прокидывает сам Sway: .config/sway/config,
 # exec dbus-update-activation-environment --systemd --all, но без
 # GDK_BACKEND и I3SOCK (см. комментарий там).
 # Это нужно порталам (ScreenCast/Screenshot) и dbus-сервисам.
@@ -91,7 +91,7 @@ systemctl --user mask waybar.service mako.service lxpolkit.service 2>/dev/null |
 # --- Столы на мониторах ---
 # Sway не умеет условий по hostname, а `workspace <n> output <выход>`
 # должен попасть в конфиг до создания первых столов (из exec_always это
-# поздно). Поэтому карта готовится здесь и подключается из config/sway/config.
+# поздно). Поэтому карта готовится здесь и подключается из .config/sway/config.
 # ПК: 1–9 на основной DP-2 (справа), 10 на HDMI-A-4 (слева).
 # Ноутбук (`lx15pro-deb`) и нетбук (TravelMate): файл пустой — Sway создаёт
 # столы на текущем выходе, то есть все десять на одном экране, как ветка

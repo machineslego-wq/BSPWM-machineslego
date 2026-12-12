@@ -1,11 +1,11 @@
 /* ==========================================================
    Waybar для Sway — тема Tokyo Night
    ==========================================================
-   Живёт в репозитории: config/waybar/style.css
+   Живёт в репозитории: .config/waybar/style.css
    Правка подхватывается на лету (reload_style_on_change).
 
    Палитра — в блоке @define-color ниже, в правилах только
-   ссылки @имя. Имена те же, что в config/polybar/config.ini.
+   ссылки @имя. Имена те же, что в .config/polybar/config.ini.
    `:root` и var() GTK-CSS не понимает («Invalid name of
    pseudo-class», правило молча отбрасывается), а @define-color —
    родной механизм GTK, на нём waybar и работает.

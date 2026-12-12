@@ -1,7 +1,7 @@
 # ==========================================================
 # template.bash — пустой пресет: шаблон для своей темы
 # ==========================================================
-# Репозиторий: config/bash/themes → ~/.config/bash/themes
+# Репозиторий: .config/bash/themes → ~/.config/bash/themes
 # Подключение: BASH_PROMPT=template в ~/.bashrc
 #              или BASH_PROMPT=template bash (на один запуск).
 #

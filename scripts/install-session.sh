@@ -117,7 +117,9 @@ for target in "${TARGETS[@]}"; do
         continue
     fi
 
-    [ -x "$EXEC" ] || die "нет $EXEC — сначала ./scripts/link.sh $target"
+    if (( ! DRY )); then
+        [ -x "$EXEC" ] || die "нет $EXEC — сначала ./scripts/link.sh $target"
+    fi
 
     if (( DRY )); then
         echo "+ install -m 644 <desktop> $session"

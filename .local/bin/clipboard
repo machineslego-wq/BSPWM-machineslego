@@ -1,0 +1,52 @@
+#!/bin/bash
+# ==========================================================
+# clipboard — История буфера обмена (cliphist) в wofi или rofi
+# ==========================================================
+# Использование: clipboard [rofi|wofi]
+# cliphist хранит последние 100 записей (текст и картинки),
+# меню по умолчанию рисует wofi; rofi — запасной бэкенд.
+# Это команда Wayland-сессии: в BSPWM история живёт в CopyQ,
+# а cliphist там не запускается.
+# Очистка истории: cliphist wipe.
+# ==========================================================
+
+set -u
+
+case "${1:-wofi}" in
+    rofi)
+        # $1 — число строк (ровно по числу записей).
+        menu() {
+            rofi -dmenu -i -lines "$1" \
+                -p "󰅇 Буфер" -theme-str 'window {width: 44em;}'
+        }
+        ;;
+    wofi)
+        # $1 — число строк; 79 (поле ввода + отступы) + 42 на строку.
+        menu() {
+            wofi --dmenu --cache-file /dev/null \
+                --prompt "󰅇 Буфер" --width 788 --height $((79 + 42 * $1))
+        }
+        ;;
+    *)
+        echo "usage: $0 {rofi|wofi}" >&2
+        exit 1
+        ;;
+esac
+
+# cliphist обрезает превью по байтам и может разрезать UTF-8;
+# iconv выбрасывает неполные последовательности.
+LIST=$(cliphist list 2>/dev/null | iconv -f UTF-8 -t UTF-8 -c)
+[ -n "$LIST" ] || exit 0
+
+N=$(printf '%s\n' "$LIST" | wc -l)
+L=$((N + 1))
+[ "$L" -lt 8 ] && L=8
+[ "$L" -gt 20 ] && L=20
+CHOICE=$(printf '%s\n' "$LIST" | menu "$L")
+
+[ -z "$CHOICE" ] && exit 0
+
+# Строка cliphist: <id><TAB><превью до 100 символов>.
+ID=${CHOICE%%$'\t'*}
+[ -n "$ID" ] || exit 0
+cliphist decode "$ID" | wl-copy

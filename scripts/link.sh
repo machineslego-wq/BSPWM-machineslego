@@ -20,10 +20,11 @@ BSPWM_CONFIG="bspwm sxhkd polybar picom rofi dunst xdg-desktop-portal"
 SWAY_CONFIG="sway waybar wofi mako foot swaylock swappy xdg-desktop-portal"
 COMMON_HOME=".bashrc .vimrc"
 BSPWM_HOME=".xinitrc .xprofile .Xresources"
+ALL_CONFIG="$COMMON_CONFIG $BSPWM_CONFIG $SWAY_CONFIG"
 
 case "${1:-all}" in
     all)
-        configs=$(cd "$DOTFILES/.config" && echo *)
+        configs="$ALL_CONFIG"
         home_files="$COMMON_HOME $BSPWM_HOME"
         ;;
     common)
@@ -73,6 +74,15 @@ done
 # Домашние файлы
 for f in $home_files; do
     link "$DOTFILES/$f" "$HOME/$f"
+done
+
+# Битые ссылки на удалённые команды: после переименования в PATH
+# остаётся мусор, который указывает в репозиторий, но никуда не ведёт.
+for dst in "$HOME"/.local/bin/*; do
+    [ -L "$dst" ] && [ ! -e "$dst" ] || continue
+    case "$(readlink -m "$dst")" in
+        "$DOTFILES"/*) rm -f "$dst"; echo "  prune:  $dst" ;;
+    esac
 done
 
 # ~/.local/bin/<cmd> — поштучно: рядом лежат чужие nvim, tree-sitter, zed

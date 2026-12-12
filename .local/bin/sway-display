@@ -10,7 +10,7 @@
 # Sway в ~/.cache/sway/workspaces.conf: отсюда она опаздывает к первым
 # столам.
 #
-# Вызывается из config/sway/config: exec_always sway-display
+# Вызывается из .config/sway/config: exec_always sway-display
 # Вручную: sway-display (внутри сессии Sway)
 #
 # Примечание по именам выходов: в X11 (xrandr) это были
@@ -64,7 +64,7 @@ run "output * enable"
 
 # Привязку столов к выходам (1–9 → DP-2, 10 → HDMI-A-4) готовит
 # sway-session в ~/.cache/sway/workspaces.conf, её подключает
-# config/sway/config: `workspace <n> output <выход>` действует только на
+# .config/sway/config: `workspace <n> output <выход>` действует только на
 # новые столы, а при старте стол 1 создаётся раньше, чем запустится этот
 # скрипт. Новый выход, подключённый позже, приоритет из карты учитывает
 # сам. Здесь остаются только геометрия, поворот и обои.

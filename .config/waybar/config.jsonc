@@ -2,7 +2,7 @@
 // ==========================================================
 // Waybar для Sway — тема Tokyo Night
 // ==========================================================
-// Живёт в репозитории: config/waybar -> ~/.config/waybar
+// Живёт в репозитории: .config/waybar -> ~/.config/waybar
 // Запуск: exec waybar в ~/.config/sway/config
 // Перезапуск после правки этого файла: pkill -x waybar; waybar &
 // style.css подхватывается на лету (reload_style_on_change).
@@ -62,7 +62,6 @@
     "custom/debian": {
         "format": "\uf306",
         "tooltip": false,
-        // было: "on-click": "rofi -show drun"
         "on-click": "wofi --show drun"
     },
 
@@ -70,7 +69,6 @@
     "custom/powermenu": {
         "format": "󰐥",
         "tooltip": false,
-        // было: "on-click": "powermenu rofi"
         "on-click": "powermenu wofi"
     },
 
@@ -161,7 +159,6 @@
         "tooltip-format-ethernet": "{ifname} · {ipaddr}/{cidr}",
         "tooltip-format-disconnected": "Нет подключения",
         "on-click": "nm-connection-editor",
-        // было: "on-click-right": "wifi rofi"
         "on-click-right": "wifi wofi"
     },
 
@@ -202,7 +199,6 @@
         // "format-icons": [
         //     "", "", "", "", ""
         // ],
-        // было: "on-click" : "battery rofi"
         "on-click" : "battery wofi"
     },
 

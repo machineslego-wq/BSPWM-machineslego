@@ -22,7 +22,7 @@ MUTED=$(grep -o MUTED <<<"$OUT")
 # --- Цвет OSD и категория по уровню громкости ---
 # Dunst красит рамку и полосу прогресса по хинтам frcolor/hlcolor,
 # mako такие хинты не понимает: он выбирает цвета критериями из
-# config/mako/config. Поэтому уровень уезжает ещё и в category, а
+# .config/mako/config. Поэтому уровень уезжает ещё и в category, а
 # mako по ней берёт border-color и progress-color — те же цвета,
 # что Dunst получает хинтами.
 if [ -n "$MUTED" ]; then
