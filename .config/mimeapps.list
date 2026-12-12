@@ -15,6 +15,7 @@ application/x-ms-dos-executable=wine-exe.desktop
 application/x-msdownload=wine-exe.desktop
 application/vnd.microsoft.portable-executable=wine-exe.desktop
 application/x-dosexec=wine-exe.desktop
+x-scheme-handler/discord=vesktop.desktop
 
 [Added Associations]
 image/x-xcursor=org.xfce.mousepad.desktop;
