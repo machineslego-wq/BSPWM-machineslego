@@ -81,6 +81,49 @@ move_local() {
     printf '  local:  %s -> %s\n' "$src" "$dst"
 }
 
+# После git pull старые игнорируемые файлы остаются в .config/, потому
+# что git их не переносит: fish_variables (настройки Tide), functions/,
+# completions/, GIMP, cava/shaders и т.п. Переносим их в config/.
+migrate_generated_state() {
+    local old="$DOTFILES/.config"
+    [ -d "$old" ] || return 0
+
+    local src rel dst
+    while IFS= read -r src; do
+        rel=${src#"$old/"}
+        case "$rel" in
+            fish/fishd.tmp.*) continue ;;
+        esac
+        dst="$DOTFILES/config/$rel"
+        git -C "$DOTFILES" check-ignore -q "config/$rel" || continue
+
+        if [ -e "$dst" ]; then
+            # Tide хранит настройки в fish_variables. Если после миграции
+            # там остались только дефолты, возвращаем старый файл.
+            if [ "$rel" = "fish/fish_variables" ] &&
+               grep -q '^SETUVAR tide_' "$src" 2>/dev/null &&
+               ! grep -q '^SETUVAR tide_' "$dst" 2>/dev/null; then
+                if (( DRY )); then
+                    printf '+ restore: %s -> %s\n' "$src" "$dst"
+                else
+                    mv -- "$dst" "$dst.bak"
+                    mv -- "$src" "$dst"
+                    printf '  restore: %s -> %s\n' "$src" "$dst"
+                fi
+            fi
+            continue
+        fi
+
+        if (( DRY )); then
+            printf '+ state:   %s -> %s\n' "$src" "$dst"
+            continue
+        fi
+        mkdir -p "$(dirname "$dst")"
+        mv -- "$src" "$dst" || die "не удалось перенести $src"
+        printf '  state:   %s -> %s\n' "$src" "$dst"
+    done < <(find "$old" \( -type f -o -type l \) -print)
+}
+
 if (( ! DRY && ! YES )); then
     echo "Будут сняты старые симлинки и созданы ссылки на config/ и local/."
     echo "Реальные файлы не удаляются; GIMP, qt6ct и подобные вернутся в ~/.config."
@@ -92,7 +135,11 @@ if (( ! DRY && ! YES )); then
     esac
 fi
 
-# 1. Локальные конфиги, которые старый link.sh линковал целиком:
+# 1. Переносим сгенерированные файлы из старого .config/ в config/:
+#    иначе Fisher/Tide теряют настройки, а GIMP и cava — свои данные.
+migrate_generated_state
+
+# 2. Локальные конфиги, которые старый link.sh линковал целиком:
 #    GIMP, qt6ct, copyq и т.п. Возвращаем данные в ~/.config, чтобы
 #    приложение продолжало их видеть, а в репозитории не было мусора.
 for dst in "$HOME"/.config/*; do
@@ -110,7 +157,7 @@ for dst in "$HOME"/.config/*; do
     [ -n "$src" ] && move_local "$src" "$dst"
 done
 
-# 2. Старые отдельные файлы, которые больше не входят в дотфайлы.
+# 3. Старые отдельные файлы, которые больше не входят в дотфайлы.
 #    environment.d/90-qt.conf задавал Qt-тему, его заменил gtk3.
 stale="$HOME/.config/environment.d/90-qt.conf"
 if is_repo_link "$stale"; then
@@ -133,7 +180,7 @@ for palette in "$HOME"/.local/share/org.gnome.Ptyxis/palettes/*; do
     fi
 done
 
-# 3. Снять оставшиеся симлинки в репозиторий и собрать заново.
+# 4. Снять оставшиеся симлинки в репозиторий и собрать заново.
 if (( DRY )); then
     echo "+ ./scripts/unlink.sh"
     echo "+ ./scripts/link.sh all"

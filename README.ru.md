@@ -39,7 +39,7 @@ cd ~/BSPWM-machineslego
 - Только конфиги: `./scripts/link.sh [common|bspwm|sway|all]`.
 - Сессии Sway/BSPWM: `./scripts/install-session.sh --sway|--bspwm|--both` добавляют пункт в дисплей-менеджер (LightDM, GDM3, SDDM); выбирай пункт `(…-session)`. `startx` использует ту же обёртку.
 - Обновление: `git pull && ./scripts/link.sh all`.
-- Миграция старой раскладки: `./scripts/migrate.sh` (сначала можно `--dry-run`).
+- Миграция старой раскладки: `./scripts/migrate.sh` (сначала можно `--dry-run`); сохраняет состояние Fish/Tide и локальные данные GIMP/qt6ct.
 - Откат: `./scripts/unlink.sh`; старые файлы — в `~/.dotfiles-backup-*`.
 
 ## Горячие клавиши

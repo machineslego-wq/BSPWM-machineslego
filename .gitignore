@@ -74,5 +74,7 @@
 # Cava: шейдеры не подключены в конфиге, в git не держим
 /config/cava/shaders/
 
-# GIMP: профиль локальный, темы в репозитории нет
+# GIMP, Qt: локальные профили, в git не держим
 /config/GIMP/
+/config/qt5ct/
+/config/qt6ct/
