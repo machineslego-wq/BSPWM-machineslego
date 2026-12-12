@@ -15,8 +15,9 @@
 ## Что внутри
 
 - **Две сессии:** Sway — основная, BSPWM — рабочая запасная.
-- **Общие дотфайлы:** bash, fish, nvim, kitty, alacritty, GTK, btop, cava, fastfetch.
-- **Команды по требованию:** `.local/bin` — `wifi`, `battery`, `powermenu`, `screenshot`, `sway-*`, `wpctl-volume` и другие.
+- **Общие дотфайлы:** bash, fish, nvim (AstroNvim), foot, alacritty, yazi, GTK, btop, cava, fastfetch.
+- **Команды по требованию:** `.local/bin` — `wifi`, `battery`, `powermenu`, `clipboard`, `sway-*`, `wpctl-volume` и другие.
+- **Установщики:** `scripts/install-*.sh` для Wine, Yazi, zram, Cockpit, принтера, npm и сессий в дисплей-менеджере.
 - **Тема одна:** Tokyo Night; GTK и Qt — стоковые `Adwaita-dark`, без своих CSS и палитр.
 
 ## Требования
@@ -75,7 +76,7 @@ cd ~/BSPWM-machineslego
 - Dunst показывает уведомления только на мониторе `0`.
 - Celeron N4120: профиль `performance` в PPD недоступен.
 - Vim без плагинов; LSP, дерево и автодополнение — в Neovim.
-- cliphist может разрезать UTF-8; `wofi-clipboard` чинит это через `iconv`.
+- cliphist может разрезать UTF-8; `clipboard` чинит это через `iconv`.
 
 ## Лицензия
 

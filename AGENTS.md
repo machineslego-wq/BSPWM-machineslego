@@ -25,7 +25,8 @@
 - `scripts/link.sh [common|bspwm|sway|all]`: `common` — шелл, редакторы, приложения, GTK; `bspwm`/`sway` добавляют конфиги своей сессии. Команды `.local/bin` и скины MC линкуются всегда.
 - `~/.local/share/dotfiles` — стабильный симлинк на корень репозитория; обои не зависят от имени каталога.
 - `scripts/unlink.sh` проходит по `$HOME` и снимает только ссылки внутрь репозитория; реальные файлы не трогает.
-- `scripts/install.sh --common|--bspwm|--sway`: сначала `link.sh <группа>`, потом одна команда `sudo apt install`, затем `system.sh`. `--sway` дополнительно добавляет группу `input`; сессии ставятся через `install-session.sh --sway|--bspwm|--both`.
+- `scripts/install.sh --common|--bspwm|--sway`: сначала `link.sh <группа>`, потом одна команда `sudo apt install`, для `--bspwm`/`--sway` — `system.sh`. `--sway` дополнительно добавляет группу `input`; сессии ставятся через `install-session.sh --sway|--bspwm|--both`.
+- `link.sh all` линкует только группы `common`+`bspwm`+`sway`, а не всё, что лежит в `.config`: локальные `GIMP`, `copyq`, `qt6ct` остаются в покое. Битые ссылки на удалённые команды в `~/.local/bin` чистятся.
 
 ## Правила
 
@@ -65,7 +66,7 @@
 - **Порталы:** `portals.conf` — `default=gtk`, `ScreenCast`/`Screenshot` → `wlr`; `gnome-portals.conf` и `kde-portals.conf` нужны для своих сессий, **не удалять**.
 - Waybar: палитра через `@define-color`, один плейсхолдер в формате, `keyboard-state` требует группу `input`.
 - Wofi: видимый фон — `#outer-box`; `dynamic_lines=false`; markup выключен, кроме шпаргалки.
-- Mako: `on-button-left=dismiss`; OSD громкости — через `category`/`progress-color`; foot — терминал Sway, alacritty — X11; `config/kitty` лежит запасным и не используется (на Celeron N4120 старт ~1 с).
+- Mako: `on-button-left=dismiss`; OSD громкости — через `category`/`progress-color`; foot — терминал Sway, alacritty — X11; `.config/kitty` лежит запасным и не используется (на Celeron N4120 старт ~1 с).
 
 ## Терминалы
 
@@ -94,7 +95,8 @@ ghostty — community-.deb для trixie. Ghostty из AppImage: 1785 мс / 123
 - `system.sh`: тачпад, drop-in NetworkManager `managed=true`, сон по крышке; `/etc/network/interfaces` не трогает.
 - Аудио — PipeWire + WirePlumber, громкость — `wpctl`.
 - CopyQ — локальный, в репозиторий не входит; `cava`, `btop`, `easyeffects` — конфиги в репозитории.
-- LAMP, Laravel и Node — отдельные `scripts/install-*.sh`, не часть `install.sh`.
+- Отдельные установщики, не часть `install.sh`: `install-lamp`, `install-laravel`, `install-node`, `install-npm`, `install-wine`, `install-yazi`, `install-zram`, `install-cockpit`, `install-printer`.
+- `a2host` заменяет старые `vhost-add`/`vhost-remove`; `bspwm-session`/`sway-session` ставятся `install-session.sh`.
 
 ## Проверка
 

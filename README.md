@@ -15,8 +15,9 @@ Dotfiles for Debian 13 (Trixie): BSPWM/X11 and Sway/Wayland in the Tokyo Night p
 ## What's inside
 
 - **Two sessions:** Sway is the main one, BSPWM is the working fallback.
-- **Shared dotfiles:** bash, fish, nvim, kitty, alacritty, GTK, btop, cava, fastfetch.
-- **On-demand commands:** `.local/bin` — `wifi`, `battery`, `powermenu`, `screenshot`, `sway-*`, `wpctl-volume` and others.
+- **Shared dotfiles:** bash, fish, nvim (AstroNvim), foot, alacritty, yazi, GTK, btop, cava, fastfetch.
+- **On-demand commands:** `.local/bin` — `wifi`, `battery`, `powermenu`, `clipboard`, `sway-*`, `wpctl-volume` and others.
+- **Installers:** `scripts/install-*.sh` for Wine, Yazi, zram, Cockpit, the printer, npm and the display-manager sessions.
 - **One theme:** Tokyo Night; GTK and Qt stay stock `Adwaita-dark`, with no custom CSS or palettes.
 
 ## Requirements
@@ -75,7 +76,7 @@ Static, no picker: `~/.local/share/dotfiles/wallpapers/` — landscape and portr
 - Dunst shows notifications only on monitor `0`.
 - Celeron N4120: the `performance` PPD profile is unavailable.
 - Vim has no plugins; LSP, file tree and completion live in Neovim.
-- cliphist can cut UTF-8; `wofi-clipboard` fixes it with `iconv`.
+- cliphist can cut UTF-8; `clipboard` fixes it with `iconv`.
 
 ## License
 
