@@ -73,7 +73,7 @@ cd ~/BSPWM-machineslego
 ## Известные проблемы
 
 - Picom 12.5 + Dunst: второе и последующие уведомления появляются без анимации.
-- Telegram (Flatpak) и Firefox: тени контекстных меню отключены в `picom.conf`.
+- Telegram и Firefox: тени контекстных меню отключены в `picom.conf`.
 - AMD Ryzen 7000: ноутбук может выключаться вместо сна; помогает `mem_sleep_default=s2idle`.
 - Dunst показывает уведомления только на мониторе `0`.
 - Celeron N4120: профиль `performance` в PPD недоступен.

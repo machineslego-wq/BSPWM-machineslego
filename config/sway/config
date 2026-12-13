@@ -189,8 +189,8 @@ bindsym --to-code $mod+Alt+b exec battery wofi
 # Профиль питания (power-profiles-daemon + wofi).
 bindsym --to-code $mod+Alt+p exec power-profile wofi
 
-# Telegram (flatpak) через WS-прокси.
-bindsym --to-code $mod+Alt+t exec sh -c 'tg-ws-proxy & sleep 1 && flatpak run org.telegram.desktop'
+# Telegram (native) через WS-прокси.
+bindsym --to-code $mod+Alt+t exec sh -c 'tg-ws-proxy & sleep 1 && /opt/Telegram/Telegram'
 
 # История буфера обмена (cliphist; в BSPWM — CopyQ).
 bindsym --to-code $mod+Shift+v exec clipboard wofi

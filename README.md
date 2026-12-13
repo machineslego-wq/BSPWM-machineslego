@@ -73,7 +73,7 @@ Static, no picker: `~/.local/share/dotfiles/wallpapers/` — landscape and portr
 ## Known issues
 
 - Picom 12.5 + Dunst: the second and later notifications appear without animation.
-- Telegram (Flatpak) and Firefox: context-menu shadows are disabled in `picom.conf`.
+- Telegram and Firefox: context-menu shadows are disabled in `picom.conf`.
 - AMD Ryzen 7000: a laptop may power off instead of sleeping; `mem_sleep_default=s2idle` helps.
 - Dunst shows notifications only on monitor `0`.
 - Celeron N4120: the `performance` PPD profile is unavailable.

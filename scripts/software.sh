@@ -20,5 +20,7 @@ sudo apt install -y $PKGS
 echo ""
 echo "Optional Flatpak apps:"
 echo "  flatpak install flathub com.obsproject.Studio"
-echo "  flatpak install flathub org.telegram.desktop"
 echo "  flatpak install flathub org.gimp.GIMP"
+echo ""
+echo "Telegram Desktop (native): https://telegram.org/dl/desktop/linux"
+echo "  распаковать архив в /opt/Telegram (бинарник /opt/Telegram/Telegram)"
