@@ -70,8 +70,9 @@ super + Return
     alacritty
 
 # Второй терминал Kitty — nvim/yazi с картинками (Super + Alt + Return)
+# PYTHONPYCACHEPREFIX: кэш .opt-2.pyc для встроенного Python (см. Sway-конфиг)
 super + alt + Return
-    kitty --single-instance
+    PYTHONPYCACHEPREFIX="$HOME/.cache/kitty-pycache" kitty --single-instance
 
 # Файловый менеджер Thunar (Super + E)
 super + e

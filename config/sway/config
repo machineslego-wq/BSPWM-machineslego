@@ -168,7 +168,9 @@ bindsym --to-code $mod+Return exec $term
 
 # Второй терминал — kitty для nvim/yazi с картинками (Super + Alt + Return).
 # --single-instance: повторный запуск открывает окно в уже запущенном kitty.
-bindsym --to-code $mod+Alt+Return exec kitty --single-instance
+# PYTHONPYCACHEPREFIX: в Debian-пакете нет .opt-2.pyc, без кэша встроенный
+# Python перекомпилирует модули kitty при каждом старте (~1 с на Celeron).
+bindsym --to-code $mod+Alt+Return exec sh -c 'PYTHONPYCACHEPREFIX="$HOME/.cache/kitty-pycache" exec kitty --single-instance'
 
 # Лаунчер (wofi; rofi остаётся запасным).
 bindsym --to-code $mod+d exec $menu
