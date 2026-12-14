@@ -69,6 +69,10 @@ super + alt + h
 super + Return
     alacritty
 
+# Второй терминал Kitty — nvim/yazi с картинками (Super + Alt + Return)
+super + alt + Return
+    kitty --single-instance
+
 # Файловый менеджер Thunar (Super + E)
 super + e
     thunar

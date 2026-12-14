@@ -47,6 +47,7 @@ cd ~/BSPWM-machineslego
 | Keys | Action |
 |---|---|
 | `Super + Return` | terminal (foot on Sway, alacritty on BSPWM) |
+| `Super + Alt + Return` | second terminal: kitty (nvim/Yazi with images) |
 | `Super + D` | launcher (wofi/rofi) |
 | `Super + /` | full cheatsheet |
 | `Super + W` | close window |

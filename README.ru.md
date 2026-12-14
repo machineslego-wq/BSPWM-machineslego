@@ -47,6 +47,7 @@ cd ~/BSPWM-machineslego
 | Клавиши | Действие |
 |---|---|
 | `Super + Return` | терминал (foot в Sway, alacritty в BSPWM) |
+| `Super + Alt + Return` | второй терминал: kitty (nvim/Yazi с картинками) |
 | `Super + D` | лаунчер (wofi/rofi) |
 | `Super + /` | полная шпаргалка |
 | `Super + W` | закрыть окно |

@@ -69,7 +69,7 @@
 - **Порталы:** `portals.conf` — `default=gtk`, `ScreenCast`/`Screenshot` → `wlr`; `gnome-portals.conf` и `kde-portals.conf` нужны для своих сессий, **не удалять**.
 - Waybar: палитра через `@define-color`, один плейсхолдер в формате, `keyboard-state` требует группу `input`.
 - Wofi: видимый фон — `#outer-box`; `dynamic_lines=false`; markup выключен, кроме шпаргалки.
-- Mako: `on-button-left=dismiss`; OSD громкости — через `category`/`progress-color`; foot — терминал Sway, alacritty — X11; `config/kitty` лежит запасным и не используется (на Celeron N4120 старт ~1 с).
+- Mako: `on-button-left=dismiss`; OSD громкости — через `category`/`progress-color`; foot — терминал Sway, alacritty — X11; kitty — второй терминал (`Super+Alt+Return`, `--single-instance`) для nvim/yazi с картинками (на Celeron N4120 старт ~1,6 с, поэтому не дефолт).
 
 ## Терминалы
 
