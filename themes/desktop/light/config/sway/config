@@ -1,0 +1,366 @@
+# ==============================================================================
+# Sway — конфиг BSPWM-machineslego (переезд с BSPWM)
+# ==============================================================================
+# Основа — стоковый /etc/sway/config, переписанный под райс:
+# те же цвета, отступы и хоткеи, где это осмысленно под Wayland.
+#
+# Запуск: sway-session (TTY) или сессия GDM от install.sh --sway.
+# Применение: Super + Escape (reload) или Super + Shift + C.
+# Шпаргалка: Super + / (sway-cheatsheet).
+#
+# Соседние конфиги Sway: waybar (панель), mako (уведомления), swaylock
+# (блокировка). Лаунчер — wofi, терминал — foot; alacritty остался
+# запасным и работает в X11. kitty — второй терминал для nvim/yazi с
+# картинками (Super + Alt + Return): на нетбуке стартует около 1,6 с,
+# поэтому не дефолт.
+#
+# Что здесь НЕ как в BSPWM:
+#   - нет picom: тени и скругления — отдельный композитор, Sway их не умеет;
+#   - нет preselect: у Sway другая модель дерева;
+#   - лаунчер — wofi, терминал — foot, вместо Polybar —
+#     waybar, вместо sxhkd — сам Sway, вместо i3lock-fancy — swaylock.
+# ==============================================================================
+
+# ==============================================================================
+#                               --- ПЕРЕМЕННЫЕ ---
+# ==============================================================================
+# Logo-клавиша — Super; для Alt использовать Mod1.
+set $mod Mod4
+# Направления на домашнем ряду, как в Vim.
+set $left h
+set $down j
+set $up k
+set $right l
+# Терминал и лаунчер.
+set $term foot
+set $menu wofi --show drun
+
+# ==============================================================================
+#                            --- ОФОРМЛЕНИЕ ОКОН ---
+# ==============================================================================
+# pixel 2 — у окна только рамка 2 px, без заголовка (border_width в bspwm).
+default_border pixel 2
+default_floating_border pixel 2
+
+# Отступы между окнами — 0 внутри и снаружи. Внешние не нужны: место под
+# waybar резервирует layer-shell, панель окна не перекрывает.
+gaps inner 0
+gaps outer 0
+smart_gaps off
+# smart_borders: рамка только когда окон несколько, одиночное окно
+# занимает весь экран без обводки.
+smart_borders on
+
+# Рамки — цвета bspwm: focused #3b6bb0, остальные #e1e2e7 (фон Tokyo Night,
+# сливается с окном и панелью). В режиме pixel рамку вокруг окна рисует
+# child_border, поэтому он продублирован в каждой строке.
+client.focused          #3b6bb0 #d9dde8 #3760bf #3b6bb0 #3b6bb0
+client.focused_inactive #e1e2e7 #d9dde8 #6172b0 #e1e2e7 #e1e2e7
+client.unfocused        #e1e2e7 #e1e2e7 #6172b0 #e1e2e7 #e1e2e7
+client.urgent           #8c6c3e #8c6c3e #e1e2e7 #8c6c3e #8c6c3e
+
+# Фокус не прыгает за мышью (focus_follows_pointer false в bspwm).
+focus_follows_mouse no
+# Указатель не переезжает при смене фокуса (pointer_follows_focus false).
+mouse_warping none
+
+# Перетаскивание плавающих окон: $mod + ЛКМ, ресайз: $mod + ПКМ.
+floating_modifier $mod normal
+
+# ==============================================================================
+#                            --- УСТРОЙСТВА ВВОДА ---
+# ==============================================================================
+# Раскладка US/RU с переключением по Caps Lock — как setxkbmap в bspwmrc.
+# Shift+Caps Lock при этом включает и выключает сам Caps Lock.
+# Все хоткеи ниже объявлены с --to-code: Sway переводит keysym в keycode
+# по первой раскладке (us), поэтому Super+w и остальные работают и в
+# русской раскладке. Без этого флага в RU-режиме они не срабатывают.
+input "type:keyboard" {
+    xkb_layout us,ru
+    xkb_options grp:caps_toggle
+    # Автоповтор как xset r rate 250 30.
+    repeat_delay 250
+    repeat_rate 30
+}
+
+# Тачпад ноутбука: тап и защита от случайных касаний при наборе.
+# natural_scroll — как NaturalScrolling в X11: тянешь пальцами вверх,
+# страница листается вниз. Без опции libinput крутит наоборот.
+input "type:touchpad" {
+    tap enabled
+    dwt enabled
+    natural_scroll enabled
+}
+
+# Курсор тот же, что выставляет sway-session.
+seat seat0 xcursor_theme Bibata-Modern-Ice 24
+
+# ==============================================================================
+#                           --- СТОЛЫ НА МОНИТОРАХ ---
+# ==============================================================================
+# Карта столов зависит от хоста, а условий по hostname в конфиге Sway нет:
+# поэтому файл готовит sway-session до запуска Sway и подключает его здесь.
+# Это важно и по времени: `workspace <n> output <выход>` действует только
+# на столы, которых ещё нет, поэтому привязка должна быть известна до
+# создания первых; из exec_always она опаздывает.
+# На ПК в файле 1–9 → DP-2 и 10 → HDMI-A-4, на ноутбуках и нетбуках он
+# пуст — работают значения Sway по умолчанию (столы на текущем выходе).
+include ~/.cache/sway/workspaces.conf
+
+# ==============================================================================
+#                               --- АВТОЗАПУСК ---
+# ==============================================================================
+# Окружение сессии → systemd/dbus. От этого зависят порталы (ScreenCast,
+# Screenshot) и dbus-активируемые сервисы: у xdg-desktop-portal-wlr стоит
+# ConditionEnvironment=WAYLAND_DISPLAY, без переменной бэкенд не стартует.
+# /etc/sway/config.d/50-systemd-user.conf делает то же для четырёх
+# переменных; эта строка нужна, если файла нет (сборка не из пакета).
+# GDK_BACKEND и I3SOCK не экспортируем: GDK_BACKEND=wayland,x11 ломает
+# xdg-desktop-portal-gnome в следующей сессии («Non-compatible display
+# server»), а мёртвые сокеты Sway/i3 не нужны dbus-сервисам.
+exec sh -c 'command -v dbus-update-activation-environment >/dev/null && env -u GDK_BACKEND -u I3SOCK dbus-update-activation-environment --systemd --all'
+
+# Мониторы и обои. У Sway нет условий по hostname, поэтому ветвление
+# (lamer-deb: DP-2 + повёрнутый HDMI-A-4) живёт в скрипте.
+# exec_always — раскладка переприменяется и при reload.
+exec_always sway-display
+
+# Стартовый фокус — на основном столе. Sway делает активным стол,
+# который создал первым; у нас это может быть HDMI-A-4 со столом 8.
+# exec (не exec_always) выполняется только при запуске: reload не дёргает
+# фокус.
+exec swaymsg workspace number 1
+
+# Панель, уведомления, polkit, bluetooth. pgrep — чтобы reload не плодил дубли.
+exec_always pgrep -x waybar >/dev/null || waybar
+exec_always pgrep -x mako >/dev/null || mako
+exec_always pgrep -x lxpolkit >/dev/null || lxpolkit
+# exec_always pgrep -x blueman-applet >/dev/null || blueman-applet
+
+# История буфера обмена (cliphist): хранит последние 100 записей.
+# CopyQ остаётся в bspwm, под Wayland он ведёт себя нестабильно.
+exec_always pgrep -x wl-paste >/dev/null || wl-paste --watch cliphist -max-items 100 store
+
+# Bluetooth-агент для подтверждения подключений
+# exec --no-startup-id bt-agent --capability=DisplayOnly
+
+# Запуск эквалайзера easyeffects
+exec --no-startup-id easyeffects --gapplication-service
+
+# Блокировка по бездействию: 10 минут (xset s 600 в bspwmrc).
+# swaylock сам читает config/swaylock, поэтому здесь только -f.
+exec pgrep -x swayidle >/dev/null || swayidle -w \
+    timeout 600 'swaylock -f' \
+    before-sleep 'swaylock -f'
+
+# Подсветка OpenRGB — профиль tokyo-night, как в bspwmrc. Проверка hostname здесь
+# единственная в конфиге Sway: строка повторяет bspwmrc и к мониторам
+# отношения не имеет, ради одной команды отдельный скрипт не нужен.
+# pgrep — чтобы reload не плодил дубли; sleep — чтобы контроллер успел
+# появиться в /dev после старта сессии.
+exec_always pgrep -x openrgb >/dev/null || sh -c '[ "$(hostname)" = "lamer-deb" ] && command -v openrgb >/dev/null && { sleep 3; openrgb --profile default; }'
+
+# ==============================================================================
+#                       --- КЛАВИШИ: ЗАПУСК ПРИЛОЖЕНИЙ ---
+# ==============================================================================
+# Терминал (foot; alacritty — запасной).
+bindsym --to-code $mod+Return exec $term
+
+# Второй терминал — kitty для nvim/yazi с картинками (Super + Alt + Return).
+# --single-instance: повторный запуск открывает окно в уже запущенном kitty.
+# PYTHONPYCACHEPREFIX: в Debian-пакете нет .opt-2.pyc, без кэша встроенный
+# Python перекомпилирует модули kitty при каждом старте (~1 с на Celeron).
+bindsym --to-code $mod+Alt+Return exec sh -c 'PYTHONPYCACHEPREFIX="$HOME/.cache/kitty-pycache" exec kitty --single-instance'
+
+# Лаунчер (wofi; rofi остаётся запасным).
+bindsym --to-code $mod+d exec $menu
+
+# Браузер, редактор, файлы, микшер.
+bindsym --to-code $mod+b exec firefox
+bindsym --to-code $mod+v exec code
+bindsym --to-code $mod+e exec thunar
+bindsym --to-code $mod+a exec pavucontrol
+
+# Датчики в терминале (foot; alacritty — запасной).
+bindsym --to-code $mod+x exec foot -e watch -n 1 sensors
+
+# Шпаргалка по хоткеям Sway.
+bindsym --to-code $mod+slash exec sway-cheatsheet wofi
+
+# Wi-Fi (nmcli + wofi; пароль спрашивается в alacritty).
+bindsym --to-code $mod+Alt+n exec wifi wofi
+
+# Батарея: заряд, статус, здоровье (wofi).
+bindsym --to-code $mod+Alt+b exec battery wofi
+
+# Профиль питания (power-profiles-daemon + wofi).
+bindsym --to-code $mod+Alt+p exec power-profile wofi
+
+# Telegram (native) через WS-прокси.
+bindsym --to-code $mod+Alt+t exec sh -c 'tg-ws-proxy & sleep 1 && /opt/Telegram/Telegram'
+
+# История буфера обмена (cliphist; в BSPWM — CopyQ).
+bindsym --to-code $mod+Shift+v exec clipboard wofi
+
+# ==============================================================================
+#                   --- КЛАВИШИ: КОНФИГ, БЛОКИРОВКА, ВЫХОД ---
+# ==============================================================================
+# Перечитать конфиг (аналог pkill -USR1 -x sxhkd).
+bindsym --to-code $mod+Escape reload
+bindsym --to-code $mod+Shift+c reload
+
+# Заблокировать экран. Стиль и обои — config/swaylock.
+bindsym --to-code $mod+Alt+l exec swaylock -f
+
+# Меню питания: блокировка / выключить / выйти / перезагрузить.
+bindsym --to-code $mod+Shift+q exec powermenu wofi
+
+# Выход из Sway с подтверждением.
+bindsym --to-code $mod+Shift+e exec swaynag -t warning \
+    -m 'Выйти из Sway? Сессия Wayland завершится.' \
+    -B 'Да, выйти' 'swaymsg exit'
+
+# ==============================================================================
+#                           --- КЛАВИШИ: СКРИНШОТЫ ---
+# ==============================================================================
+# Super+F1..F4 как в bspwm: экран / окно / задержка / монитор.
+bindsym --to-code $mod+F1 exec sway-screenshot full
+bindsym --to-code $mod+F3 exec sway-screenshot delayed
+bindsym --to-code $mod+F4 exec sway-screenshot monitor
+
+# Выделенная область.
+bindsym --to-code $mod+Shift+s exec sway-screenshot region
+
+# Редактор: правит в swappy картинку из буфера (после любого скриншота).
+bindsym --to-code $mod+Shift+a exec sway-screenshot annotate
+
+# Print — весь экран.
+bindsym --to-code --locked Print exec sway-screenshot full
+
+# ==============================================================================
+#                         --- КЛАВИШИ: ЗАПИСЬ ЭКРАНА ---
+# ==============================================================================
+# wf-recorder: повторное нажатие останавливает запись.
+bindsym --to-code $mod+Shift+r exec sway-record full
+bindsym --to-code $mod+Shift+Alt+r exec sway-record region
+
+# ==============================================================================
+#                        --- КЛАВИШИ: ЗВУК И ЯРКОСТЬ ---
+# ==============================================================================
+# Звук — local/bin/wpctl-volume (wpctl, OSD через mako).
+bindsym --to-code --locked XF86AudioRaiseVolume exec wpctl-volume up
+bindsym --to-code --locked XF86AudioLowerVolume exec wpctl-volume down
+bindsym --to-code --locked XF86AudioMute exec wpctl-volume mute
+bindsym --to-code --locked XF86MonBrightnessUp exec brightnessctl set 5%+
+bindsym --to-code --locked XF86MonBrightnessDown exec brightnessctl set 5%-
+
+# ==============================================================================
+#                   --- КЛАВИШИ: ФОКУС И ПЕРЕМЕЩЕНИЕ ОКОН ---
+# ==============================================================================
+# Фокус: стрелки и h/j/k/l.
+bindsym --to-code $mod+Left focus left
+bindsym --to-code $mod+Down focus down
+bindsym --to-code $mod+Up focus up
+bindsym --to-code $mod+Right focus right
+bindsym --to-code $mod+$left focus left
+bindsym --to-code $mod+$down focus down
+bindsym --to-code $mod+$up focus up
+bindsym --to-code $mod+$right focus right
+
+# Перемещение окна (свап с соседом в терминах bspwm).
+bindsym --to-code $mod+Shift+Left move left
+bindsym --to-code $mod+Shift+Down move down
+bindsym --to-code $mod+Shift+Up move up
+bindsym --to-code $mod+Shift+Right move right
+bindsym --to-code $mod+Shift+$left move left
+bindsym --to-code $mod+Shift+$down move down
+bindsym --to-code $mod+Shift+$up move up
+bindsym --to-code $mod+Shift+$right move right
+
+# Закрыть окно (в bspwm — Super+W), убить процесс (Super+Shift+W).
+bindsym --to-code $mod+w kill
+bindsym --to-code $mod+Shift+w exec sway-kill-focused
+
+# ==============================================================================
+#                             --- КЛАВИШИ: СТОЛЫ ---
+# ==============================================================================
+# Переключить стол.
+bindsym --to-code $mod+1 workspace number 1
+bindsym --to-code $mod+2 workspace number 2
+bindsym --to-code $mod+3 workspace number 3
+bindsym --to-code $mod+4 workspace number 4
+bindsym --to-code $mod+5 workspace number 5
+bindsym --to-code $mod+6 workspace number 6
+bindsym --to-code $mod+7 workspace number 7
+bindsym --to-code $mod+8 workspace number 8
+bindsym --to-code $mod+9 workspace number 9
+bindsym --to-code $mod+0 workspace number 10
+
+# Перенести окно на стол.
+bindsym --to-code $mod+Shift+1 move container to workspace number 1
+bindsym --to-code $mod+Shift+2 move container to workspace number 2
+bindsym --to-code $mod+Shift+3 move container to workspace number 3
+bindsym --to-code $mod+Shift+4 move container to workspace number 4
+bindsym --to-code $mod+Shift+5 move container to workspace number 5
+bindsym --to-code $mod+Shift+6 move container to workspace number 6
+bindsym --to-code $mod+Shift+7 move container to workspace number 7
+bindsym --to-code $mod+Shift+8 move container to workspace number 8
+bindsym --to-code $mod+Shift+9 move container to workspace number 9
+bindsym --to-code $mod+Shift+0 move container to workspace number 10
+
+# Соседний стол / предыдущий стол (Super + [ / ] / Tab).
+bindsym --to-code $mod+bracketleft workspace prev_on_output
+bindsym --to-code $mod+bracketright workspace next_on_output
+bindsym --to-code $mod+Tab workspace back_and_forth
+
+# ==============================================================================
+#              --- КЛАВИШИ: РАСКЛАДКИ, ПОЛНОЭКРАННЫЙ, СКРЕТЧПАД ---
+# ==============================================================================
+# «Тайловый» режим: переключение horizontal/vertical.
+bindsym --to-code $mod+t layout toggle split
+
+# Вкладки.
+bindsym --to-code $mod+Shift+t layout tabbed
+
+# Стопка (ближайший аналог monocle из bspwm).
+bindsym --to-code $mod+m layout stacking
+
+# Плавающее окно.
+bindsym --to-code $mod+s floating toggle
+
+# Переключить фокус между плавающим и тайловым слоем (туда-обратно)
+bindsym --to-code $mod+c focus mode_toggle
+
+# На весь экран.
+bindsym --to-code $mod+f fullscreen toggle
+
+# Скретчпад: спрятать / показать.
+bindsym --to-code $mod+Shift+minus move scratchpad
+bindsym --to-code $mod+minus scratchpad show
+
+# ==============================================================================
+#                        --- РЕЖИМ ИЗМЕНЕНИЯ РАЗМЕРА ---
+# ==============================================================================
+mode "resize" {
+    bindsym --to-code $left resize shrink width 10px
+    bindsym --to-code $down resize grow height 10px
+    bindsym --to-code $up resize shrink height 10px
+    bindsym --to-code $right resize grow width 10px
+
+    bindsym --to-code Left resize shrink width 10px
+    bindsym --to-code Down resize grow height 10px
+    bindsym --to-code Up resize shrink height 10px
+    bindsym --to-code Right resize grow width 10px
+
+    bindsym --to-code Return mode "default"
+    bindsym --to-code Escape mode "default"
+}
+bindsym --to-code $mod+r mode "resize"
+
+# ==============================================================================
+#                  --- ОСТАЛЬНОЕ — ИЗ СИСТЕМНЫХ DROP-IN'ОВ ---
+# ==============================================================================
+# /etc/sway/config.d/50-systemd-user.conf прокидывает WAYLAND_DISPLAY и
+# SWAYSOCK в systemd/dbus — без него порталы не видят сессию.
+# Стокового bar { ... } (swaybar) нет: его роль играет waybar (exec выше).
+include /etc/sway/config.d/*

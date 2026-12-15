@@ -1,0 +1,185 @@
+#!/bin/bash
+# =====================================================================
+# bspwmrc — Автозапуск и настройка BSPWM-machineslego
+# =====================================================================
+
+# =====================================================================
+#                       --- АВТОЗАПУСК ---
+#                 pgrep защищает от запуска дублей 
+#               при перезагрузке BSPWM (Super+Alt+R).
+# =====================================================================
+
+# Демон горячих клавиш (SXHKD).
+pgrep -x sxhkd > /dev/null || sxhkd &
+
+# Уведомления (Dunst).
+pgrep -x dunst > /dev/null || dunst &
+
+# Уведомление-подсказка при старте.
+# Задержка 3 секунды нужна, чтобы Dunst успел загрузиться и принять уведомление.
+(sleep 3 && notify-send -u low -t 8000 "Подсказка" "Нажмите Super + /, чтобы открыть меню горячих клавиш") &
+
+# Композитор (тени, скругления, анимации) — с учётом профиля питания.
+
+if ! pgrep -x picom > /dev/null; then
+    (
+        sleep 1
+        PROFILE=$(powerprofilesctl get 2>/dev/null)
+        if [ "$PROFILE" = "power-saver" ]; then
+            picom --config "$HOME/.config/picom/picom-eco.conf" &
+        else
+            picom --config "$HOME/.config/picom/picom.conf" &
+        fi
+    ) &
+fi
+
+# Апплет Bluetooth: индикатор в трее, настройка и подключение устройств.
+if command -v blueman-applet >/dev/null 2>&1; then
+    pgrep -x blueman-applet > /dev/null || blueman-applet &
+fi
+
+# Запуск панели Polybar
+"$HOME/.config/polybar/launch.sh" &
+
+# Запуск профиля подсветки OpenRGB default (только для ПК lamer-deb)
+if [ "$(hostname)" = "lamer-deb" ] && command -v openrgb &>/dev/null; then
+    (sleep 3 && openrgb --profile default) &
+fi
+
+# Менеджер истории буфера обмена (CopyQ).
+# --start-server запускает только фоновый сервер + иконку в трее, без окна.
+(sleep 3 && pgrep -x copyq > /dev/null || copyq --start-server) &
+
+# Агент аутентификации Polkit (для GParted, Synaptic, обновлений).
+# Убиваем старые зависшие экземпляры и запускаем один новый.
+# (Используем pkill, так как D-Bus может принудительно плодить эти процессы)
+pkill -x lxpolkit 2>/dev/null
+lxpolkit &
+
+# Запуск EasyEffects в фоновом режиме (если установлен)
+if command -v easyeffects >/dev/null 2>&1; then
+    easyeffects --gapplication-service &
+fi
+
+# =====================================================================
+#               --- АВТОБЛОКИРОВКА (xss-lock) ---
+#                 pgrep защищает от запуска дублей 
+#               при перезагрузке BSPWM (Super+Alt+R).
+# =====================================================================
+
+# 1. Настройка таймаутов X11 (в секундах).
+#    - "s 600 600"       : скринсейвер сработает через 600 сек (10 мин) бездействия.
+#                          Второе число (cycle) оставляем равным, чтобы xss-lock
+#                          вызывал блокировщик сразу после первого срабатывания.
+#    - "+dpms 600 600 600": через 600 сек гасим монитор (standby, suspend, off).
+#                          Можно настроить отдельно, если нужно, чтобы экран гас
+#                          раньше или позже блокировки.
+xset s 600 600 &
+xset +dpms dpms 600 600 600 &
+
+# 2. Запуск xss-lock с указанием блокировщика.
+#    --transfer-sleep-lock : корректная блокировка перед уходом в сон (logind).
+#    i3lock-fancy -p       : ваш стандартный блокировщик. Флаг -p означает
+#                            запикселить картинку на фоне
+pgrep -x xss-lock > /dev/null || xss-lock --transfer-sleep-lock -- i3lock-fancy -p &
+
+# =====================================================================
+#                         --- ФИКСЫ ---
+# =====================================================================
+
+# Установка стандартного курсора (стрелка) вместо "крестика" на пустом рабочем столе.
+xsetroot -cursor_name left_ptr &
+
+# Ускоряем автоповтор клавиш для быстрого перемещения окон при удержании
+# Задержка 250 мс, частота 30 повторов в секунду (по умолчанию ~660/25)
+xset r rate 250 30
+
+# Отключение IBUS (если он установлен и мешает работе раскладки в BSPWM).
+# Задержка, чтобы дать ему время запуститься, если он стартует из автозагрузки системы.
+(sleep 3 && pkill -x ibus-x11) &
+
+# Убиваем демоны GNOME (gsd-*), которые перехватывают мультимедийные клавиши.
+pkill -x gsd-media-keys &
+
+# Принудительная установка раскладки (US, RU) с переключением по Caps Lock.
+# Задержка нужна, чтобы GDM или другие системные сервисы не перебили настройку.
+(sleep 3 && setxkbmap -layout "us,ru" -option "grp:caps_toggle") &
+
+# =====================================================================
+#               --- КАСТОМНЫЕ СКРИПТЫ И УТИЛИТЫ ---
+# =====================================================================
+
+# Проверка доступных обновлений системы (APT).
+# Запускается в фоне с задержкой 5 сек, чтобы Dunst успел загрузиться.
+# Использует 'apt-get -s' (симуляция), поэтому не требует прав root.
+(
+    sleep 5
+    UPDATES=$(apt-get -s upgrade 2>/dev/null | grep -c "^Inst ")
+    if [ "$UPDATES" -gt 0 ]; then
+        notify-send -u normal -t 16000 \
+            "Доступны обновления" "Для вашей системы доступно $UPDATES обновлений. Запустите 'sudo apt upgrade'."
+    fi
+) &
+
+# =====================================================================
+#                      --- КОНФИГУРАЦИЯ ---
+# =====================================================================
+
+# Фокус окна следует за указателем мыши.
+bspc config focus_follows_pointer false
+
+# Указатель мыши следует за фокусом окна
+bspc config pointer_follows_focus false
+
+# Отступы под панель Polybar (сверху).
+bspc config top_padding    34
+bspc config bottom_padding 0
+
+# =====================================================================
+#           --- НАСТРОЙКА МОНИТОРОВ, ОБОЕВ И ПРОЧЕГО ---
+# =====================================================================
+# ПК: DP-1 (основной, столы I-IX), HDMI (слева, стол X).
+# Ноутбуки: фолбэк — все 10 столов на одном экране.
+if [ "$(hostname)" = "lamer-deb" ]; then
+    xrandr --fb 3000x1920 \
+           --output HDMI-A-3 --auto --rotate right --pos 0x0 \
+           --output DisplayPort-1 --primary --mode 1920x1080 --rate 144.00 --pos 1080x250
+    sleep 0.5
+    bspc wm -O HDMI-A-3 DisplayPort-1
+    bspc monitor DisplayPort-1 -d I II III IV V VI VII VIII IX
+    bspc monitor HDMI-A-3 -d X
+    bspc config -m HDMI-A-3 top_padding 0
+    # На ПК: горизонтальные обои на основной монитор, вертикальные — на второй
+    feh --output DisplayPort-1 --bg-fill "$HOME/.local/share/dotfiles/wallpapers/tokyo-night-girl-landscape.jpg" \
+        --output HDMI-A-3 --bg-fill "$HOME/.local/share/dotfiles/wallpapers/tokyo-night-girl-portrait.jpg" &
+
+else
+    bspc monitor -d I II III IV V VI VII VIII IX X
+    # На ноутбуках: только горизонтальные на весь экран
+    feh --bg-fill "$HOME/.local/share/dotfiles/wallpapers/tokyo-night-girl-landscape.jpg" &
+fi
+
+# Автоматическое удаление отключенных мониторов и столов на них.
+bspc config remove_disabled_monitors true
+bspc config remove_unplugged_monitors true
+
+# --- Геометрия и отступы окон ---
+bspc config border_width         2
+bspc config window_gap           4
+
+# --- Поведение при тайлинге ---
+bspc config split_ratio          0.52
+bspc config borderless_monocle   true
+bspc config gapless_monocle      true
+
+# --- Правила для приложений (примеры) ---
+# bspc rule -a Gimp desktop='^8' state=floating follow=on
+# bspc rule -a Chromium desktop='^2'
+# bspc rule -a mplayer2 state=floating
+# bspc rule -a Kupfer.py focus=on
+# bspc rule -a Screenkey manage=off
+
+# --- Цвета рамок окон (Tokyo Night) ---
+bspc config normal_border_color "#24283b"
+bspc config focused_border_color "#6b8dd6"
+bspc config presel_feedback_color "#bb9af7"

@@ -16,9 +16,9 @@
 
 - **Две сессии:** Sway — основная, BSPWM — рабочая запасная.
 - **Общие дотфайлы:** bash, fish, nvim (AstroNvim), foot, alacritty, yazi, GTK, btop, cava, fastfetch.
-- **Команды по требованию:** `local/bin` — `wifi`, `battery`, `powermenu`, `clipboard`, `zapret`, `sway-*`, `wpctl-volume` и другие.
+- **Команды по требованию:** `local/bin` — `wifi`, `battery`, `powermenu`, `theme`, `clipboard`, `zapret`, `sway-*`, `wpctl-volume` и другие.
 - **Установщики:** `scripts/install-*.sh` для Wine, Yazi, zram, Cockpit, принтера, npm и сессий в дисплей-менеджере.
-- **Тема одна:** Tokyo Night; GTK и Qt — стоковые `Adwaita-dark`, без своих CSS и палитр.
+- **Две темы:** Tokyo Night и Tokyo Night Day через `theme`; GTK и Qt — стоковые (`Adwaita` / `Adwaita-dark`), переключение штатными настройками, без своих CSS и палитр.
 
 ## Требования
 

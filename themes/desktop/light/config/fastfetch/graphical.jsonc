@@ -1,0 +1,71 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "small",
+    "width": 15,
+    "padding": {
+      "top": 2,
+      "left": 2,
+      "right": 6
+    }
+  },
+  "display": {
+    "separator": " ",
+    "color": {
+      "keys": "38;2;43;111;212",
+      "title": "38;2;120;71;189",
+      "output": "38;2;55;96;191"
+    },
+    "key": {
+      "type": "both",
+      "width": 22
+    },
+    "bar": {
+      "width": 10,
+      "char": {
+        "elapsed": "█",
+        "total": "░"
+      },
+      "color": {
+        "elapsed": "38;2;43;111;212",
+        "total": "38;2;132;140;181"
+      }
+    },
+    "percent": {
+      "color": {
+        "green": "38;2;76;101;47",
+        "yellow": "38;2;140;108;62",
+        "red": "38;2;187;41;71"
+      }
+    }
+  },
+  "modules": [
+    "title",
+    "break",
+    { "type": "custom", "format": "\u001b[38;2;132;140;181m───────────────\u001b[0m \u001b[38;2;120;71;189m󰒓 SYSTEM\u001b[0m \u001b[38;2;132;140;181m───────────────\u001b[0m" },
+    "os",
+    "kernel",
+    "packages",
+    "break",
+    { "type": "custom", "format": "\u001b[38;2;132;140;181m──────────────\u001b[0m \u001b[38;2;120;71;189m󰕮 DESKTOP\u001b[0m \u001b[38;2;132;140;181m───────────────\u001b[0m" },
+    "wm",
+    "shell",
+    "terminal",
+    "display",
+    "break",
+    { "type": "custom", "format": "\u001b[38;2;132;140;181m──────────────\u001b[0m \u001b[38;2;120;71;189m󰍛 HARDWARE\u001b[0m \u001b[38;2;132;140;181m──────────────\u001b[0m" },
+    "cpu",
+    "gpu",
+    "memory",
+    "disk",
+    "break",
+    { "type": "custom", "format": "\u001b[38;2;132;140;181m───────────────\u001b[0m \u001b[38;2;120;71;189m󰏘 PALETTE\u001b[0m \u001b[38;2;132;140;181m──────────────\u001b[0m" },
+    { 
+      "type": "colors", 
+      "symbol": "circle", 
+      "paddingLeft": 1,
+      "paddingRight": 1,
+      "blockRange": ["0-7", "8-15"] 
+    }
+  ]
+}

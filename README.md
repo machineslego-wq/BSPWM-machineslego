@@ -16,9 +16,9 @@ Dotfiles for Debian 13 (Trixie): BSPWM/X11 and Sway/Wayland in the Tokyo Night p
 
 - **Two sessions:** Sway is the main one, BSPWM is the working fallback.
 - **Shared dotfiles:** bash, fish, nvim (AstroNvim), foot, alacritty, yazi, GTK, btop, cava, fastfetch.
-- **On-demand commands:** `local/bin` — `wifi`, `battery`, `powermenu`, `clipboard`, `zapret`, `sway-*`, `wpctl-volume` and others.
+- **On-demand commands:** `local/bin` — `wifi`, `battery`, `powermenu`, `theme`, `clipboard`, `zapret`, `sway-*`, `wpctl-volume` and others.
 - **Installers:** `scripts/install-*.sh` for Wine, Yazi, zram, Cockpit, the printer, npm and the display-manager sessions.
-- **One theme:** Tokyo Night; GTK and Qt stay stock `Adwaita-dark`, with no custom CSS or palettes.
+- **Two themes:** Tokyo Night and Tokyo Night Day via `theme`; GTK and Qt stay stock (`Adwaita` / `Adwaita-dark`) and switch through native settings, with no custom CSS or palettes.
 
 ## Requirements
 

@@ -124,10 +124,30 @@ link "$DOTFILES" "$HOME/.local/share/dotfiles"
 
 chmod +x "$DOTFILES"/local/bin/* 2>/dev/null || true
 
-# Тёмная тема и курсор: libadwaita (GTK4) понимает только color-scheme.
+# Тема по умолчанию — тёмная; themes/current не в git и его можно
+# потерять после git clean -fdx. Переключатель — local/bin/theme.
+if [ ! -e "$DOTFILES/themes/current" ]; then
+    [ -L "$DOTFILES/themes/current" ] && rm -f "$DOTFILES/themes/current"
+    ln -s desktop/dark "$DOTFILES/themes/current"
+fi
+THEME=$(readlink "$DOTFILES/themes/current" 2>/dev/null || true)
+case "$THEME" in
+    *light) THEME=light ;;
+    *)      THEME=dark ;;
+esac
+
+# Тема и курсор: libadwaita (GTK4) понимает только color-scheme.
+# Qt следует за GTK через QT_QPA_PLATFORMTHEME=gtk3 (см. сессии).
 if command -v gsettings >/dev/null 2>&1; then
-    gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'
-    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+    if [ "$THEME" = light ]; then
+        gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita'
+        gsettings set org.gnome.desktop.interface color-scheme 'default'
+        gsettings set org.gnome.desktop.interface icon-theme 'Papirus'
+    else
+        gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'
+        gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+        gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark'
+    fi
     gsettings set org.gnome.desktop.interface cursor-theme 'Bibata-Modern-Ice'
     gsettings set org.gnome.desktop.interface cursor-size 24
 fi
