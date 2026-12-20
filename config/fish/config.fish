@@ -57,61 +57,9 @@ alias ....='cd ../../..'
 # `rm='sudo apt remove'` — опасный футган.
 # При необходимости добавляйте точечно здесь.
 
-# --- Сеть, Bluetooth и питание без лаунчера ---
-# Фолбэк, когда rofi/wofi недоступны: те же действия из терминала.
-# Под капотом — nmtui / nmcli / bluetoothctl / powerprofilesctl.
-
-# nmtui и другие TUI на libnewt: палитра Tokyo Night
+# --- nmtui и другие TUI на libnewt: палитра Tokyo Night ---
 set -gx NEWT_COLORS_FILE "$HOME/.config/newt/colors"
 set -gx NMT_NEWT_COLORS_FILE "$HOME/.config/newt/colors"
-
-# Wi-Fi
-alias net='nmtui'
-alias wifi-list='nmcli device wifi list'
-alias wifi-on='nmcli radio wifi on'
-alias wifi-off='nmcli radio wifi off'
-function wifi-connect
-    nmcli device wifi connect $argv[1]
-end
-function wifi-connect-ask
-    nmcli device wifi connect $argv[1] --ask
-end
-
-# Bluetooth
-alias bt='bluetoothctl'
-alias bt-on='bluetoothctl power on'
-alias bt-off='bluetoothctl power off'
-
-# Профиль питания
-function pp
-    switch (powerprofilesctl get 2>/dev/null)
-        case performance
-            echo perf
-        case balanced
-            echo bal
-        case power-saver
-            echo eco
-        case '*'
-            powerprofilesctl get
-    end
-end
-
-function pp-set
-    switch "$argv[1]"
-        case bal balanced
-            powerprofilesctl set balanced
-        case eco power-saver
-            powerprofilesctl set power-saver
-        case perf performance
-            powerprofilesctl set performance
-        case '*'
-            echo "usage: pp-set {bal|eco|perf}" >&2
-            return 2
-    end
-end
-
-# Справка: команды репозитория и этот список алиасов
-alias rh='rice-help'
 
 # --- Цвета Fish (Tokyo Night) ---
 set -g fish_color_normal c0caf5

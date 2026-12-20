@@ -55,7 +55,7 @@ fi
 # --- Prompt ---
 # Пресеты промпта: ~/.config/bash/themes/<имя>.bash
 # Сменить: поправить BASH_PROMPT ниже или запустить `BASH_PROMPT=<имя> bash`.
-BASH_PROMPT="${BASH_PROMPT:-tokyo-night-minimal}"
+BASH_PROMPT="${BASH_PROMPT:-tokyo-night}"
 if [ -r "$HOME/.config/bash/themes/$BASH_PROMPT.bash" ]; then
     . "$HOME/.config/bash/themes/$BASH_PROMPT.bash"
 else
@@ -98,47 +98,9 @@ else
     alias fastfetch='fastfetch --config ~/.config/fastfetch/graphical.jsonc'
 fi
 
-# --- Сеть, Bluetooth и питание без лаунчера ---
-# Фолбэк, когда rofi/wofi недоступны: те же действия из терминала.
-# Под капотом — nmtui / nmcli / bluetoothctl / powerprofilesctl.
-
 # nmtui и другие TUI на libnewt: палитра Tokyo Night
 export NEWT_COLORS_FILE="$HOME/.config/newt/colors"
 export NMT_NEWT_COLORS_FILE="$HOME/.config/newt/colors"
-
-# Wi-Fi
-alias net='nmtui'                                    # Полный TUI: сканирование и пароль
-alias wifi-list='nmcli device wifi list'             # Список сетей
-alias wifi-on='nmcli radio wifi on'                  # Включить Wi-Fi
-alias wifi-off='nmcli radio wifi off'                # Выключить Wi-Fi
-wifi-connect() { nmcli device wifi connect "$1"; }           # Сохранённый пароль
-wifi-connect-ask() { nmcli device wifi connect "$1" --ask; } # Спросить пароль
-
-# Bluetooth
-alias bt='bluetoothctl'                              # Интерактивная оболочка
-alias bt-on='bluetoothctl power on'                  # Включить Bluetooth
-alias bt-off='bluetoothctl power off'                # Выключить Bluetooth
-
-# Профиль питания
-pp() {                                               # Текущий: bal | eco | perf
-    case "$(powerprofilesctl get 2>/dev/null)" in
-        performance) echo perf ;;
-        balanced)    echo bal ;;
-        power-saver) echo eco ;;
-        *)           powerprofilesctl get ;;
-    esac
-}
-pp-set() {                                           # Профиль: bal | eco | perf
-    case "${1:-}" in
-        bal|balanced)     powerprofilesctl set balanced ;;
-        eco|power-saver)  powerprofilesctl set power-saver ;;
-        perf|performance) powerprofilesctl set performance ;;
-        *) echo "usage: pp-set {bal|eco|perf}" >&2; return 2 ;;
-    esac
-}
-
-# Справка: команды репозитория и этот список алиасов
-alias rh='rice-help'                                 # То же: rice-help <слово>
 
 # Alias definitions
 if [ -f ~/.bash_aliases ]; then
