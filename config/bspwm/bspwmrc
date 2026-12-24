@@ -53,6 +53,11 @@ if command -v blueman-applet >/dev/null 2>&1; then
     pgrep -x blueman-applet > /dev/null || blueman-applet &
 fi
 
+# Апплет NetworkManager: значок в трее, выбор и подключение Wi-Fi.
+if command -v nm-applet >/dev/null 2>&1; then
+    pgrep -x nm-applet > /dev/null || nm-applet &
+fi
+
 # Запуск панели Polybar
 "$HOME/.config/polybar/launch.sh" &
 

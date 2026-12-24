@@ -5,8 +5,8 @@
 
 pkill -USR1 -x sxhkd
 
-# blueman-applet перезапустит bspwmrc после bspc wm -r.
-for app in polybar picom dunst xss-lock lxpolkit copyq blueman-applet; do
+# blueman-applet и nm-applet перезапустит bspwmrc после bspc wm -r.
+for app in polybar picom dunst xss-lock lxpolkit copyq blueman-applet nm-applet; do
     pkill -x "$app" || true
 done
 
