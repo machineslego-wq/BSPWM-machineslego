@@ -3,7 +3,7 @@
 # wpctl-volume — громкость PipeWire + цветное OSD (Dunst/mako)
 # ==========================================================
 # up | down | mute: меняет громкость и показывает уведомление.
-# Иконки — те же, что ramp-volume в Polybar; цвет — по уровню.
+# Цвет уведомления зависит от уровня громкости.
 # ==========================================================
 
 case "$1" in
@@ -20,16 +20,8 @@ VOL=$(LC_ALL=C awk '{print int($2 * 100)}' <<<"$OUT")
 if grep -q MUTED <<<"$OUT"; then
     CATEGORY="volume-mute"
     COLOR="#565f89"
-    ICON="󰝟"
     MSG="Звук выключен"
 else
-    if [ "$VOL" -lt 20 ]; then
-        ICON="󰕿"
-    elif [ "$VOL" -lt 40 ]; then
-        ICON="󰖀"
-    else
-        ICON="󰕾"
-    fi
     if [ "$VOL" -gt 85 ]; then
         CATEGORY="volume-high"
         COLOR="#f7768e"
@@ -49,4 +41,4 @@ notify-send -h string:x-canonical-private-synchronous:volume \
     -h string:hlcolor:"${COLOR}" \
     -c "${CATEGORY}" \
     -a "Volume" -t 1500 \
-    "${ICON}  ${MSG}"
+    "${MSG}"
