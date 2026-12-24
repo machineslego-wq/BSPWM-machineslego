@@ -6,12 +6,12 @@
 
 ## Где палитра живёт
 
-С 2.0 цвета и оформление остались только у статических конфигов
-приложений: kitty, foot, alacritty, bash, fish, bspwm, sway, swaylock, wofi,
-rofi, waybar, polybar, mako, dunst, nvim, cava. Плюс сопутствующие темы,
-которые не про Sway-UI: btop, Midnight Commander, CopyQ, Telegram, newt.
-GTK и Qt не перекрашиваются — там стоковая `Adwaita-dark` и тёмный
-`color-scheme`, у Qt платформенная тема `gtk3` (см. `AGENTS.md`).
+Палитра живёт в статических конфигах приложений: kitty, foot, alacritty,
+bash, fish, bspwm, sway, swaylock, wofi, rofi, waybar, polybar, mako, dunst,
+nvim, cava. Плюс сопутствующие темы: btop, Midnight Commander, CopyQ, GIMP,
+Telegram, newt, а также GTK3/GTK4 (`config/gtk-3.0/gtk.css`,
+`config/gtk-4.0/gtk.css`) и Qt5/Qt6 (`config/qt5ct`, `config/qt6ct`).
+Подробнее о подключении — в `AGENTS.md`.
 
 ## Из чего собрано
 
@@ -66,9 +66,10 @@ GTK и Qt не перекрашиваются — там стоковая `Adwai
 `corner-radius = 15`, `round-borders = 15`, `shadow = true`, `fading`
 и правила `animations` для Dunst, Telegram и Firefox. Поэтому окна
 скругляются по-настоящему, а панель остаётся прямоугольной
-(`corner-radius = 0` для Polybar). В `picom-eco.conf` (профиль
-`power-saver`) тени, `fading` и анимации выключены — остаётся только
-радиус 15, это дешёвая часть.
+(`corner-radius = 0` для Polybar). В `picom-eco.conf` (режим без
+анимаций, переключается `bspwm-animations` по `Super + Alt + P`) тени,
+`fading` и анимации выключены — остаётся только радиус 15, это дешёвая
+часть.
 
 **Sway/Wayland.** Sway и wlroots не умеют ни скруглений, ни анимаций,
 ни blur: апстрим такие патчи не принимает (для этого есть отдельные
@@ -96,9 +97,9 @@ GTK и Qt не перекрашиваются — там стоковая `Adwai
 
 Светлых вариантов нет: все конфиги с палитрой — тёмные, светлый
 Tokyo Night Day остался только в темах Telegram
-(`tokyo-night-light.*`). GTK и Qt держатся на стоковой `Adwaita-dark`
-и `color-scheme=prefer-dark`; светлыми их можно сделать только через
-настройки GNOME, конфиги проекта этого не касаются.
+(`tokyo-night-light.*`). GTK3/GTK4 и Qt5/Qt6 тоже тёмные (Tokyo Night
+поверх `Adwaita-dark` и палитры `qt5ct`/`qt6ct`); светлыми их можно
+сделать только вручную, конфиги проекта этого не касаются.
 
 ## Важно
 

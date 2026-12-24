@@ -2,7 +2,7 @@
 
 [English](./README.md) | **Русский**
 
-Дотфайлы для Debian 13 (Trixie): BSPWM/X11 и Sway/Wayland в палитре Tokyo Night.
+Дотфайлы для Debian 13 (Trixie): BSPWM/X11 (основная сессия) и Sway/Wayland в палитре Tokyo Night.
 
 > Это личный сетап, а не универсальный конфиг. Имена мониторов, hostname, пути к обоям и часть пакетов заточены под мои машины. Форкать можно, но адаптация под себя — на форкающем.
 
@@ -14,11 +14,11 @@
 
 ## Что внутри
 
-- **Две сессии:** Sway — основная, BSPWM — рабочая запасная.
+- **Сессии:** основа — BSPWM/X11. Sway/Wayland хорош, но костылей слишком много, поэтому он запасной и его стоит вынести в отдельные дотфайлы.
 - **Общие дотфайлы:** bash, fish, nvim (AstroNvim), foot, alacritty, yazi, GTK, btop, cava, fastfetch.
-- **Команды по требованию:** `local/bin` — `wifi`, `battery`, `powermenu`, `clipboard`, `zapret`, `sway-*`, `wpctl-volume` и другие.
+- **Команды по требованию:** `local/bin` — `powermenu`, `sway-clipboard`, `zapret`, `sway-*` и другие.
 - **Установщики:** `scripts/install-*.sh` для Wine, Yazi, zram, Cockpit, принтера, npm и сессий в дисплей-менеджере.
-- **Тема одна:** Tokyo Night; GTK и Qt — стоковые `Adwaita-dark`, без своих CSS и палитр.
+- **Тема одна:** Tokyo Night для GTK3/GTK4 (`gtk-3.0/gtk.css`, `gtk-4.0/gtk.css`), плюс темы Qt5ct/Qt6ct, GIMP и CopyQ.
 
 ## Требования
 
@@ -58,14 +58,13 @@ cd ~/BSPWM-machineslego
 | `Super + F1` | скриншот всего экрана |
 | `Super + Shift + S` | скриншот области |
 | `Super + Shift + V` | история буфера (Sway) |
-| `Super + Shift + R` | запись экрана (Sway) |
 | `Super + Escape` | перечитать конфиг (Sway/SXHKD) |
 
 Полные списки — `Super + /`, `cheatsheet-bspwm`, `sway-cheatsheet`.
 
 ## Команды и документация
 
-Все команды лежат в `local/bin` и запускаются по требованию. Список — `rice-help`, справка по имени — `rice-doc <имя>`; описания и детали — в `docs/`.
+Все команды лежат в `local/bin` и запускаются по требованию; описания и детали — в `docs/`.
 
 ## Обои
 
@@ -79,7 +78,7 @@ cd ~/BSPWM-machineslego
 - Dunst показывает уведомления только на мониторе `0`.
 - Celeron N4120: профиль `performance` в PPD недоступен.
 - Vim без плагинов; LSP, дерево и автодополнение — в Neovim.
-- cliphist может разрезать UTF-8; `clipboard` чинит это через `iconv`.
+- cliphist может разрезать UTF-8; `sway-clipboard` чинит это через `iconv`.
 
 ## Лицензия
 

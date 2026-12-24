@@ -2,7 +2,7 @@
 
 **English** | [Русский](./README.ru.md)
 
-Dotfiles for Debian 13 (Trixie): BSPWM/X11 and Sway/Wayland in the Tokyo Night palette.
+Dotfiles for Debian 13 (Trixie): BSPWM/X11 (the base session) and Sway/Wayland in the Tokyo Night palette.
 
 > This is my personal setup, not a universal config. Monitor names, hostnames, wallpaper paths and some packages are tailored to my machines. You can fork it, but adapting it to your setup is on you.
 
@@ -14,11 +14,11 @@ Dotfiles for Debian 13 (Trixie): BSPWM/X11 and Sway/Wayland in the Tokyo Night p
 
 ## What's inside
 
-- **Two sessions:** Sway is the main one, BSPWM is the working fallback.
+- **Sessions:** BSPWM/X11 is the base one. Sway/Wayland is good, but it takes too many workarounds, so it stays secondary and should move to its own dotfiles.
 - **Shared dotfiles:** bash, fish, nvim (AstroNvim), foot, alacritty, yazi, GTK, btop, cava, fastfetch.
-- **On-demand commands:** `local/bin` — `wifi`, `battery`, `powermenu`, `clipboard`, `zapret`, `sway-*`, `wpctl-volume` and others.
+- **On-demand commands:** `local/bin` — `powermenu`, `sway-clipboard`, `zapret`, `sway-*` and others.
 - **Installers:** `scripts/install-*.sh` for Wine, Yazi, zram, Cockpit, the printer, npm and the display-manager sessions.
-- **One theme:** Tokyo Night; GTK and Qt stay stock `Adwaita-dark`, with no custom CSS or palettes.
+- **One theme:** Tokyo Night for GTK3/GTK4 (`gtk-3.0/gtk.css`, `gtk-4.0/gtk.css`), plus Qt5ct/Qt6ct, GIMP and CopyQ themes.
 
 ## Requirements
 
@@ -58,14 +58,13 @@ cd ~/BSPWM-machineslego
 | `Super + F1` | full-screen screenshot |
 | `Super + Shift + S` | region screenshot |
 | `Super + Shift + V` | clipboard history (Sway) |
-| `Super + Shift + R` | screen recording (Sway) |
 | `Super + Escape` | reload config (Sway/SXHKD) |
 
 Full lists: `Super + /`, `cheatsheet-bspwm`, `sway-cheatsheet`.
 
 ## Commands and docs
 
-Every command lives in `local/bin` and runs on demand. List them with `rice-help`, read about one with `rice-doc <name>`; details are in `docs/`.
+Every command lives in `local/bin` and runs on demand; details are in `docs/`.
 
 ## Wallpapers
 
@@ -79,7 +78,7 @@ Static, no picker: `~/.local/share/dotfiles/wallpapers/` — landscape and portr
 - Dunst shows notifications only on monitor `0`.
 - Celeron N4120: the `performance` PPD profile is unavailable.
 - Vim has no plugins; LSP, file tree and completion live in Neovim.
-- cliphist can cut UTF-8; `clipboard` fixes it with `iconv`.
+- cliphist can cut UTF-8; `sway-clipboard` fixes it with `iconv`.
 
 ## License
 

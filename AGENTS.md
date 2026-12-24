@@ -1,6 +1,6 @@
 # AGENTS.md
 
-**Что это.** Личные дотфайлы для Debian 13: **Sway/Wayland** — основная сессия, **BSPWM/X11** — рабочая запасная. Тема одна — Tokyo Night. Проект не универсальный: hostname, мониторы, Wi-Fi и пути заточены под мои машины.
+**Что это.** Личные дотфайлы для Debian 13: **BSPWM/X11** — основная сессия, **Sway/Wayland** — запасная. Sway хорош, но требует слишком много костылей, поэтому его стоит вынести в отдельные дотфайлы. Тема одна — Tokyo Night. Проект не универсальный: hostname, мониторы, Wi-Fi и пути заточены под мои машины.
 
 **Агенту.** `~/.config/*`, `~/.local/bin/*` и домашние файлы — симлинки в репозиторий, правка сразу меняет систему. `install.sh`, `unlink.sh`, `system.sh` без явной просьбы не запускать. Ветка одна — `main`; тег и `git push` — только по просьбе.
 
@@ -14,7 +14,7 @@
 | `.bashrc`, `.vimrc`, `.xinitrc`, `.xprofile`, `.Xresources` | домашние файлы |
 | `dotfiles-manager.sh` | интерактивное меню: линковка, установка, миграция |
 | `scripts/` | `install.sh`, `link.sh`, `unlink.sh`, `migrate.sh`, `system.sh`, `software.sh`, `install-*` |
-| `docs/` | инструкции (`rice-doc <имя>`) |
+| `docs/` | инструкции |
 | `wallpapers/`, `screenshots/`, `themes/` | обои, превью README, темы Telegram |
 | `TODO.md` | блокнот: планы, «Отвергнуто», ограничения |
 | `RELEASE.md` | заметки к текущему релизу |
@@ -29,7 +29,7 @@
 - `scripts/unlink.sh` проходит по `$HOME` и снимает только ссылки внутрь репозитория; реальные файлы не трогает.
 - `scripts/migrate.sh` — переход со старых раскладок (`config/`+`home/`+`local/` и `.config/`+`.local/`): переносит игнорируемые файлы из `.config/` в `config/` (включая `fish_variables`/Tide, `functions`, `completions`, GIMP, cava), снимает старые ссылки, возвращает локальные `GIMP`/`qt6ct` в `~/.config`, затем зовёт `unlink.sh` и `link.sh all`. Если в новом `fish_variables` нет `tide_*`, старый файл восстанавливается.
 - `scripts/install.sh --common|--bspwm|--sway`: сначала `link.sh <группа>`, потом одна команда `sudo apt install`, для `--bspwm`/`--sway` — `system.sh`. `--sway` дополнительно добавляет группу `input`; сессии ставятся через `install-session.sh --sway|--bspwm|--both`.
-- `link.sh all` линкует только группы `common`+`bspwm`+`sway`, а не всё, что лежит в `config`: локальные `GIMP`, `copyq`, `qt6ct` остаются в покое. Битые ссылки на удалённые команды в `~/.local/bin` чистятся.
+- `link.sh all` линкует только группы `common`+`bspwm`+`sway`, а не всё, что лежит в `config`: у локальных профилей `GIMP` и `copyq` линкуются только файлы тем. Битые ссылки на удалённые команды в `~/.local/bin` чистятся.
 
 ## Правила
 
@@ -37,7 +37,7 @@
 - **Цена фичи:** меньше 2 часов и в руки каждый день — делать сразу; больше 5 часов и не экономит клики каждый день — не делать.
 - **Персонализацию не обобщать молча:** hostname, имена мониторов, Wi-Fi интерфейсы, пути к обоям.
 - **Палитра фиксирована:** Tokyo Night, системный акцент — синий `#7aa2f7`; оранжевый `#ff9e64` в Obsidian — осознанный контраст. Не заменять на сток без просьбы.
-- Новая команда — `local/bin/<имя>` без расширения, с шебангом и `chmod +x`; **третья строка** — описание для `rice-help`. Документация — `docs/*.md`, `*.md` в `local/bin` не держим.
+- Новая команда — `local/bin/<имя>` без расширения, с шебангом и `chmod +x`; документация — `docs/*.md`, `*.md` в `local/bin` не держим.
 - `README.md` и `README.ru.md` обновляются одновременно. Документация на русском, `RELEASE.md` — только текущий релиз.
 - Не трогать: чужие `~/.local/bin` (`nvim`, `tree-sitter`, `zed`), сгенерированное Fish/Tide, `~/.dotfiles-backup-*`, истории и логи.
 - **`start-llm` и `start-comfy` не трогать** без явного вопроса и разрешения владельца (включая `docs/start-llm.md`).
@@ -45,31 +45,32 @@
 
 ## Заморожено
 
-- GTK/Qt: только `settings.ini` с `Adwaita-dark`; своего CSS и палитр нет.
+- GTK: `gtk-3.0/gtk.css` и `gtk-4.0/gtk.css` (Tokyo Night поверх `Adwaita-dark`); Qt5ct/Qt6ct, GIMP и CopyQ — только темы/конфиги в `config/`.
 - Polybar не наращивать модулями; Picom — только база (radius 15, тени, fading), без пер-апп анимаций.
-- Статические конфиги `rofi`, `wofi`, `dunst`, `mako`, `kitty`, `foot`, `alacritty`, `newt`, `swappy`, `swaylock` — не трогать без причины.
-- `cava`, `btop`, `copyq` (локально), `local/share/mc`, `themes/telegram` — дешёвые данные, не код.
+- Статические конфиги `rofi`, `wofi`, `dunst`, `mako`, `kitty`, `foot`, `alacritty`, `newt`, `swaylock` — не трогать без причины.
+- `cava`, `btop`, `copyq` (профиль локальный, тема в git), `local/share/mc`, `themes/telegram` — дешёвые данные, не код.
 - Палитра дублируется в 16 компонентах осознанно: генератор отвергнут.
 
 ## BSPWM / X11
 
 - `sxhkdrc`: команда под хоткеем — 4 пробела (не табы), комментарии отдельной строкой, brace-раскладка работает.
 - Picom: унарный минус не парсится — писать `"0 - window-height"`. `corner-radius 15`; в `picom-eco.conf` тени, fading и анимации выключены.
-- Polybar: `internal/*` где есть. Bluetooth в BSPWM — `blueman-applet` (трей, настройка устройств); своего модуля и скрипта нет. В Sway — стоковый модуль waybar. `launch.sh` экспортирует `POLYBAR_BAT`, `POLYBAR_AC`, `POLYBAR_BACKLIGHT`.
+- Polybar: `internal/*` где есть. В BSPWM в трее — `blueman-applet` (Bluetooth) и `nm-applet` (Wi-Fi/NetworkManager); своих модулей и скриптов для них нет. В Sway — стоковые модули waybar. `launch.sh` экспортирует `POLYBAR_BAT`, `POLYBAR_AC`, `POLYBAR_BACKLIGHT`.
 - Rofi: размеры в `em`, `fixed-height: true`; число строк передаётся по числу пунктов.
-- Хоткей-хелперы — `config/sxhkd/scripts/`; команды в конфигах — по короткому имени (PATH даёт `bspwm-session`).
+- Команды в `sxhkdrc` — прямо в конфиге, без папки со скриптами; по короткому имени (PATH даёт `bspwm-session`).
 - `bspwm-session` — единая обёртка запуска для startx и LightDM/GDM3/SDDM: PATH, XDG-переменные, Qt/GTK, курсор, меню KDE, `xrdb`, импорт в systemd/dbus. `~/.xinitrc` только вызывает её, `~/.xprofile` — пустая заглушка.
-- `session-restart` перезапускает sxhkd, polybar, picom, dunst, xss-lock, lxpolkit, copyq, blueman-applet и делает `bspc wm -r`.
+- `session-restart` перезапускает sxhkd, polybar, picom, dunst, xss-lock, lxpolkit, copyq, blueman-applet, nm-applet и делает `bspc wm -r`.
 
 ## Sway
 
+- **Запасная сессия:** хорош, но костылей слишком много (композитор без скруглений/анимаций, порталы, отдельные обходы для Wayland) — цель вынести Sway в отдельные дотфайлы, в этом репозитории основа BSPWM.
 - **Все `bindsym` — с `--to-code`.** Раскладка `us,ru` + `grp:caps_toggle`; тачпад — `tap`, `dwt`, `natural_scroll`.
 - `sway-session` — обёртка запуска: PATH, окружение, курсор Bibata 24, Qt/GTK, карта столов в `~/.cache/sway/workspaces.conf`; `sway-display` — мониторы и обои; `swaylock` — цвета без `#`.
 - Автозапуск с `pgrep`-стражем; `swayidle` 10 минут и `before-sleep` → `swaylock -f`; `cliphist` под таким же стражем.
 - **Порталы:** `portals.conf` — `default=gtk`, `ScreenCast`/`Screenshot` → `wlr`; `gnome-portals.conf` и `kde-portals.conf` нужны для своих сессий, **не удалять**.
 - Waybar: палитра через `@define-color`, один плейсхолдер в формате, `keyboard-state` требует группу `input`.
 - Wofi: видимый фон — `#outer-box`; `dynamic_lines=false`; markup выключен, кроме шпаргалки.
-- Mako: `on-button-left=dismiss`; OSD громкости — через `category`/`progress-color`; foot — терминал Sway, alacritty — X11; kitty — второй терминал (`Super+Alt+Return`, `--single-instance`) для nvim/yazi с картинками (на Celeron N4120 старт ~1,6 с, поэтому не дефолт).
+- Mako: `on-button-left=dismiss`; foot — терминал Sway, alacritty — X11; kitty — второй терминал (`Super+Alt+Return`, `--single-instance`) для nvim/yazi с картинками (на Celeron N4120 старт ~1,6 с, поэтому не дефолт).
 
 ## Терминалы
 
@@ -90,14 +91,15 @@ ghostty — community-.deb для trixie. Ghostty из AppImage: 1785 мс / 123
 
 ## GTK, Qt, Flatpak
 
-- `link.sh` выставляет `gtk-theme=Adwaita-dark`, `color-scheme=prefer-dark`, курсор Bibata 24.
-- Qt следует за GTK через `QT_QPA_PLATFORMTHEME=gtk3`; Flatpak получает read-only доступ к `gtk-3.0`/`gtk-4.0` и тот же `QT_QPA_PLATFORMTHEME`.
+- `config/gtk-3.0/gtk.css` — Tokyo Night поверх `Adwaita-dark`; `config/gtk-4.0/gtk.css` — переменные libadwaita. `link.sh` выставляет `gtk-theme=Adwaita-dark`, `color-scheme=prefer-dark`, курсор Bibata 24.
+- Конфиги `qt5ct`/`qt6ct` с палитрой `colors/tokyo-night.conf` лежат в репозитории; сессии BSPWM/Sway ставят `QT_QPA_PLATFORMTHEME=kde` при установленной Plasma, иначе `qt6ct`. Flatpak получает read-only доступ к `gtk-3.0`/`gtk-4.0`/`qt5ct`/`qt6ct` и `QT_QPA_PLATFORMTHEME=qt5ct`.
+- GIMP и CopyQ: в git только темы (`config/GIMP/3.0/themes/TokyoNight/`, `config/copyq/themes/tokyo-night.ini`), профили и история локальные. `link.sh` линкует темы поштучно, `gimprc` — `(theme "TokyoNight")`.
 
 ## Система и приложения
 
 - `system.sh`: тачпад, drop-in NetworkManager `managed=true`, сон по крышке; `/etc/network/interfaces` не трогает.
-- Аудио — PipeWire + WirePlumber, громкость — `wpctl`.
-- CopyQ — локальный, в репозиторий не входит; `cava`, `btop`, `easyeffects` — конфиги в репозитории.
+- Аудио — PipeWire + WirePlumber, громкость — `wpctl` напрямую в хоткеях.
+- CopyQ — локальный профиль, в git только тема; `cava`, `btop`, `easyeffects` — конфиги в репозитории.
 - Отдельные установщики, не часть `install.sh`: `install-lamp`, `install-laravel`, `install-node`, `install-npm`, `install-wine`, `install-yazi`, `install-zram`, `install-cockpit`, `install-printer`.
 - `a2host` заменяет старые `vhost-add`/`vhost-remove`; `bspwm-session`/`sway-session` ставятся `install-session.sh`.
 - DPI-bypass — `local/bin/zapret`: обёртка над Sergeydigl3/zapret-discord-youtube-linux (install/update/start/stop/restart/status/tune/logs), каталог `~/.local/share/zapret-linux`, документация `docs/zapret.md`.
