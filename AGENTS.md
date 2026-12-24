@@ -55,7 +55,7 @@
 
 - `sxhkdrc`: команда под хоткеем — 4 пробела (не табы), комментарии отдельной строкой, brace-раскладка работает.
 - Picom: унарный минус не парсится — писать `"0 - window-height"`. `corner-radius 15`; в `picom-eco.conf` тени, fading и анимации выключены.
-- Polybar: `internal/*` где есть. В BSPWM в трее — `blueman-applet` (Bluetooth) и `nm-applet` (Wi-Fi/NetworkManager); своих модулей и скриптов для них нет. В Sway — стоковые модули waybar. `launch.sh` экспортирует `POLYBAR_BAT`, `POLYBAR_AC`, `POLYBAR_BACKLIGHT`.
+- Polybar: `internal/*` где есть. В BSPWM в трее — `blueman-applet` (Bluetooth) и `nm-applet` (Wi-Fi/NetworkManager); своих модулей и скриптов для них нет. В Sway — стоковые модули waybar. `launch.sh` экспортирует `POLYBAR_BAT`, `POLYBAR_AC`, `POLYBAR_BACKLIGHT` и выбирает бар по hostname: `main` и `lamer-deb` — наследует `bar/main`, там место под модули ПК.
 - Rofi: размеры в `em`, `fixed-height: true`; число строк передаётся по числу пунктов.
 - Команды в `sxhkdrc` — прямо в конфиге, без папки со скриптами; по короткому имени (PATH даёт `bspwm-session`).
 - `bspwm-session` — единая обёртка запуска для startx и LightDM/GDM3/SDDM: PATH, XDG-переменные, Qt/GTK, курсор, меню KDE, `xrdb`, импорт в systemd/dbus. `~/.xinitrc` только вызывает её, `~/.xprofile` — пустая заглушка.
