@@ -55,7 +55,7 @@
 
 - `sxhkdrc`: команда под хоткеем — 4 пробела (не табы), комментарии отдельной строкой, brace-раскладка работает.
 - Picom: унарный минус не парсится — писать `"0 - window-height"`. `corner-radius 15`; в `picom-eco.conf` тени, fading и анимации выключены.
-- Polybar: `internal/*` где есть. В BSPWM в трее — `blueman-applet` (Bluetooth) и `nm-applet` (Wi-Fi/NetworkManager); своих модулей и скриптов для них нет. В Sway — стоковые модули waybar. `launch.sh` экспортирует `POLYBAR_BAT`, `POLYBAR_AC`, `POLYBAR_BACKLIGHT` и выбирает бар по hostname: `main` и `lamer-deb` — наследует `bar/main`, там место под модули ПК.
+- Polybar: `internal/*` где есть. В BSPWM в трее — `blueman-applet` (Bluetooth) и `nm-applet` (Wi-Fi/NetworkManager); своих модулей и скриптов для них нет. В Sway — стоковые модули waybar. `launch.sh` экспортирует `POLYBAR_BAT`, `POLYBAR_AC`, `POLYBAR_BACKLIGHT`. Яркость — стоковый `internal/backlight` (`use-actual-brightness = false`, `poll-interval = 1` из-за `scale=non-linear` на backports-ядре 7.3.x).
 - Rofi: размеры в `em`, `fixed-height: true`; число строк передаётся по числу пунктов.
 - Команды в `sxhkdrc` — прямо в конфиге, без папки со скриптами; по короткому имени (PATH даёт `bspwm-session`).
 - `bspwm-session` — единая обёртка запуска для startx и LightDM/GDM3/SDDM: PATH, XDG-переменные, Qt/GTK, курсор, меню KDE, `xrdb`, импорт в systemd/dbus. `~/.xinitrc` только вызывает её, `~/.xprofile` — пустая заглушка.
@@ -98,7 +98,7 @@ ghostty — community-.deb для trixie. Ghostty из AppImage: 1785 мс / 123
 ## Система и приложения
 
 - `system.sh`: тачпад, мышь (`AccelProfile flat`, `AccelSpeed 0` — как в GNOME), drop-in NetworkManager `managed=true`, сон по крышке; `/etc/network/interfaces` не трогает.
-- Аудио — PipeWire + WirePlumber, громкость — `wpctl` напрямую в хоткеях.
+- Аудио — PipeWire + WirePlumber, громкость — `wpctl-volume` (OSD Dunst/mako, цвет по уровню, Nerd Font значки).
 - CopyQ — локальный профиль, в git только тема; `cava`, `btop`, `easyeffects` — конфиги в репозитории.
 - Отдельные установщики, не часть `install.sh`: `scripts/additional/install-*` (lamp, laravel, node, npm, wine, yazi, zram, cockpit, printer).
 - `a2host` заменяет старые `vhost-add`/`vhost-remove`; `bspwm-session`/`sway-session` ставятся `additional/install-session.sh`.

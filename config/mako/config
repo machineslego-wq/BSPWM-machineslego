@@ -83,3 +83,21 @@ background-color=#1a1b26
 text-color=#f7768e
 border-color=#f7768e
 default-timeout=0
+
+# --- OSD громкости (local/bin/wpctl-volume) ---
+# mako не понимает frcolor/hlcolor, поэтому цвет берётся по category.
+[category=volume-mute]
+border-color=#565f89
+progress-color=over #565f8926
+
+[category=volume-low]
+border-color=#7aa2f7
+progress-color=over #7aa2f726
+
+[category=volume-mid]
+border-color=#e0af68
+progress-color=over #e0af6826
+
+[category=volume-high]
+border-color=#f7768e
+progress-color=over #f7768e26

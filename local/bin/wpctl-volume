@@ -1,0 +1,52 @@
+#!/bin/bash
+# ==========================================================
+# wpctl-volume — громкость PipeWire + цветное OSD (Dunst/mako)
+# ==========================================================
+# up | down | mute: меняет громкость и показывает уведомление.
+# Иконки — те же, что ramp-volume в Polybar; цвет — по уровню.
+# ==========================================================
+
+case "$1" in
+    up)   wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ ;;
+    down) wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%- ;;
+    mute) wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+    *)    echo "usage: $0 {up|down|mute}" >&2; exit 1 ;;
+esac
+
+OUT=$(wpctl get-volume @DEFAULT_AUDIO_SINK@)
+VOL=$(LC_ALL=C awk '{print int($2 * 100)}' <<<"$OUT")
+[ -z "$VOL" ] && VOL=0
+
+if grep -q MUTED <<<"$OUT"; then
+    CATEGORY="volume-mute"
+    COLOR="#565f89"
+    ICON="󰝟"
+    MSG="Звук выключен"
+else
+    if [ "$VOL" -lt 20 ]; then
+        ICON="󰕿"
+    elif [ "$VOL" -lt 40 ]; then
+        ICON="󰖀"
+    else
+        ICON="󰕾"
+    fi
+    if [ "$VOL" -gt 85 ]; then
+        CATEGORY="volume-high"
+        COLOR="#f7768e"
+    elif [ "$VOL" -gt 55 ]; then
+        CATEGORY="volume-mid"
+        COLOR="#e0af68"
+    else
+        CATEGORY="volume-low"
+        COLOR="#7aa2f7"
+    fi
+    MSG="Громкость: ${VOL}%"
+fi
+
+notify-send -h string:x-canonical-private-synchronous:volume \
+    -h int:value:"${VOL}" \
+    -h string:frcolor:"${COLOR}" \
+    -h string:hlcolor:"${COLOR}" \
+    -c "${CATEGORY}" \
+    -a "Volume" -t 1500 \
+    "${ICON}  ${MSG}"

@@ -222,10 +222,10 @@ bindsym --to-code --locked Print exec sh -c 'f="$HOME/Изображения/Scr
 # ==============================================================================
 #                        --- КЛАВИШИ: ЗВУК И ЯРКОСТЬ ---
 # ==============================================================================
-# Звук — напрямую через wpctl (PipeWire), уведомление заменяется на месте.
-bindsym --to-code --locked XF86AudioRaiseVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ && v=$(LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2*100)}') && notify-send -h string:x-canonical-private-synchronous:volume -h int:value:$v -t 1500 "Громкость: $v%"
-bindsym --to-code --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%- && v=$(LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2*100)}') && notify-send -h string:x-canonical-private-synchronous:volume -h int:value:$v -t 1500 "Громкость: $v%"
-bindsym --to-code --locked XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && v=$(LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2*100)}') && notify-send -h string:x-canonical-private-synchronous:volume -h int:value:$v -t 1500 "$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo 'Звук выключен' || echo "Звук включён: $v%")"
+# Звук — через wpctl-volume (PipeWire), OSD в Dunst/mako.
+bindsym --to-code --locked XF86AudioRaiseVolume exec wpctl-volume up
+bindsym --to-code --locked XF86AudioLowerVolume exec wpctl-volume down
+bindsym --to-code --locked XF86AudioMute exec wpctl-volume mute
 bindsym --to-code --locked XF86MonBrightnessUp exec brightnessctl set 5%+
 bindsym --to-code --locked XF86MonBrightnessDown exec brightnessctl set 5%-
 

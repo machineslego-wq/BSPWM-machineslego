@@ -117,15 +117,15 @@ XF86MonBrightnessDown
 
 # Громкость: +2% (Fn + Vol Up)
 XF86AudioRaiseVolume
-    wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ && v=$(LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '\{print int($2*100)\}') && notify-send -h string:x-canonical-private-synchronous:volume -h int:value:$v -t 1500 "Громкость: $v%"
+    wpctl-volume up
 
 # Громкость: -2% (Fn + Vol Down)
 XF86AudioLowerVolume
-    wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%- && v=$(LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '\{print int($2*100)\}') && notify-send -h string:x-canonical-private-synchronous:volume -h int:value:$v -t 1500 "Громкость: $v%"
+    wpctl-volume down
 
 # Громкость: Mute (Fn + Vol Mute)
 XF86AudioMute
-    wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && v=$(LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '\{print int($2*100)\}') && notify-send -h string:x-canonical-private-synchronous:volume -h int:value:$v -t 1500 "$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo 'Звук выключен' || echo "Звук включён: $v%")"
+    wpctl-volume mute
 
 
 # ==============================================================================

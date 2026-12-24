@@ -41,17 +41,7 @@ for bl in /sys/class/backlight/*; do
 done
 
 # ---------------------------------------------------------
-# --- 4. Профиль панели по hostname ---
-# ---------------------------------------------------------
-# lx15pro-deb и остальные — main.
-# lamer-deb — заготовка [bar/lamer-deb] в config.ini под модули ПК.
-case "$(hostname)" in
-    lamer-deb) POLYBAR_BAR=lamer-deb ;;
-    *)         POLYBAR_BAR=main ;;
-esac
-
-# ---------------------------------------------------------
-# --- 5. Перезапуск Polybar ---
+# --- 4. Перезапуск Polybar ---
 # ---------------------------------------------------------
 
 # Убиваем все существующие процессы Polybar
@@ -63,4 +53,4 @@ while pgrep -u "$(id -u)" -x polybar > /dev/null; do
 done
 
 # Запускаем главную панель в фоне
-polybar "$POLYBAR_BAR" &
+polybar main &
