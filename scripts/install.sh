@@ -29,10 +29,10 @@ usage() {
 EOF
 }
 
-COMMON="libfuse2t64 qt5-gtk-platformtheme qt6-gtk-platformtheme
+COMMON="libfuse2t64 qt5ct qt6ct
     fonts-jetbrains-mono fonts-font-awesome fonts-noto-color-emoji
     papirus-icon-theme bibata-cursor-theme fontconfig
-    network-manager nm-connection-editor rfkill
+    network-manager network-manager-applet nm-connection-editor rfkill
     bluez blueman pavucontrol
     pipewire pipewire-audio pipewire-pulse wireplumber libspa-0.2-bluetooth
     thunar gvfs gvfs-backends gvfs-fuse brightnessctl lm-sensors upower pciutils
@@ -47,11 +47,24 @@ BSPWM="xorg xinit xserver-xorg-input-libinput x11-xserver-utils x11-xkb-utils
 
 SWAY="sway swaybg swayidle swaylock waybar wofi foot
     qt6-wayland qtwayland5 mako-notifier
-    grim slurp wl-clipboard swappy wf-recorder cliphist
+    grim slurp wl-clipboard wf-recorder cliphist
     xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk
     xwayland lxpolkit"
 
-SYSTEM="power-profiles-daemon flatpak"
+# Питание: на ноутбуках (есть BAT*) — TLP + tlp-pd, на ПК — PPD для GNOME.
+# tlp-pd есть только в trixie-backports, поэтому бэкпорты включаем
+# только на ноутбуках; на ПК их не трогаем.
+if compgen -G '/sys/class/power_supply/BAT*' >/dev/null; then
+    POWER="tlp tlp-pd tlp-rdw"
+    POWER_PURGE="power-profiles-daemon"
+    NEED_BACKPORTS=1
+else
+    POWER="power-profiles-daemon"
+    POWER_PURGE="tlp tlp-rdw tlp-pd"
+    NEED_BACKPORTS=0
+fi
+
+SYSTEM="flatpak"
 
 case "${1:-}" in
     --common) PKGS="$COMMON $SYSTEM"; LINK=common ;;
@@ -101,8 +114,26 @@ fi
 # 3. Пакеты — одной командой.
 echo "[3/6] Installing packages..."
 sudo -v || { echo "sudo required" >&2; exit 1; }
+
+# На ноутбуке нужен tlp-pd из trixie-backports (если ещё не подключён).
+if [ "$NEED_BACKPORTS" = 1 ] && ! grep -rqsE '^(deb .*trixie-backports|Suites:.*trixie-backports)' \
+    /etc/apt/sources.list /etc/apt/sources.list.d/; then
+    echo "  repo:   trixie-backports (tlp-pd)"
+    echo 'deb http://deb.debian.org/debian trixie-backports main contrib non-free-firmware' \
+        | sudo tee /etc/apt/sources.list.d/trixie-backports.list >/dev/null
+fi
+
 sudo apt update
+
+# Удаляем конфликтующий демон питания до установки.
+sudo apt purge -y $POWER_PURGE 2>/dev/null || true
+
 sudo apt install -y $PKGS
+if [ "$NEED_BACKPORTS" = 1 ]; then
+    sudo apt install -y -t trixie-backports $POWER
+else
+    sudo apt install -y $POWER
+fi
 
 # Sway: группа input для индикаторов Caps/Num Lock.
 if [ "$1" = --sway ]; then
@@ -114,12 +145,15 @@ if [ "$1" = --sway ] || [ "$1" = --bspwm ]; then
     bash "$DOTFILES/scripts/install-session.sh" "$1"
 fi
 
-# TLP конфликтует с PPD; Flathub и PPD — из $SYSTEM.
-sudo apt purge -y tlp tlp-rdw 2>/dev/null || true
-sudo rm -f /etc/sudoers.d/tlp
+# Flathub и запуск выбранного демона питания.
 sudo flatpak remote-add --if-not-exists flathub \
     https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
-sudo systemctl enable --now power-profiles-daemon 2>/dev/null || true
+if [ "$NEED_BACKPORTS" = 1 ]; then
+    sudo systemctl enable --now tlp tlp-pd 2>/dev/null || true
+else
+    sudo rm -f /etc/sudoers.d/tlp
+    sudo systemctl enable --now power-profiles-daemon 2>/dev/null || true
+fi
 
 # 4. Yazi — официальный apt-репозиторий и зависимости.
 echo "[4/6] Yazi..."
