@@ -97,7 +97,7 @@ ghostty — community-.deb для trixie. Ghostty из AppImage: 1785 мс / 123
 
 ## Система и приложения
 
-- `system.sh`: тачпад, drop-in NetworkManager `managed=true`, сон по крышке; `/etc/network/interfaces` не трогает.
+- `system.sh`: тачпад, мышь (`AccelProfile flat`, `AccelSpeed 0` — как в GNOME), drop-in NetworkManager `managed=true`, сон по крышке; `/etc/network/interfaces` не трогает.
 - Аудио — PipeWire + WirePlumber, громкость — `wpctl` напрямую в хоткеях.
 - CopyQ — локальный профиль, в git только тема; `cava`, `btop`, `easyeffects` — конфиги в репозитории.
 - Отдельные установщики, не часть `install.sh`: `scripts/additional/install-*` (lamp, laravel, node, npm, wine, yazi, zram, cockpit, printer).
