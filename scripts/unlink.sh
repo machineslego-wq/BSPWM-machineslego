@@ -10,6 +10,7 @@ DOTFILES=$(cd "$(dirname "$0")/.." && pwd)
 removed=0
 
 for dst in "$HOME"/.[!.]* "$HOME"/.config/* "$HOME"/.local/bin/* \
+           "$HOME"/.config/GIMP/3.0/themes/* "$HOME"/.config/copyq/themes/* \
            "$HOME"/.local/share/* "$HOME"/.local/share/mc/skins/* \
            "$HOME"/.local/share/applications/* \
            "$HOME"/.local/share/icons/hicolor/*/apps/*; do

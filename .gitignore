@@ -68,13 +68,21 @@
 !/config/easyeffects/input/
 !/config/easyeffects/output/
 
-# CopyQ не управляется дотфайлами: конфиг, история и тема локальные
-/config/copyq/
+# CopyQ: локальные конфиг и история не в git, тема — в git
+/config/copyq/*
+!/config/copyq/themes/
+/config/copyq/themes/*
+!/config/copyq/themes/tokyo-night.ini
 
 # Cava: шейдеры не подключены в конфиге, в git не держим
 /config/cava/shaders/
 
-# GIMP, Qt: локальные профили, в git не держим
-/config/GIMP/
-/config/qt5ct/
-/config/qt6ct/
+# GIMP: локальный профиль не в git, тема — в git
+/config/GIMP/*
+!/config/GIMP/3.0/
+/config/GIMP/3.0/*
+!/config/GIMP/3.0/themes/
+/config/GIMP/3.0/themes/*
+!/config/GIMP/3.0/themes/TokyoNight/
+/config/GIMP/3.0/themes/TokyoNight/*
+!/config/GIMP/3.0/themes/TokyoNight/gimp-dark.css

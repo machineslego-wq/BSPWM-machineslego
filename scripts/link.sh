@@ -7,7 +7,7 @@
 #   ./scripts/link.sh bspwm      common + X11-конфиги
 #   ./scripts/link.sh sway       common + Wayland-конфиги
 #
-# Команды local/bin и скины MC линкуются всегда. Старые файлы
+# Команды local/bin, скины MC и темы GIMP/CopyQ линкуются всегда. Старые файлы
 # уходят в ~/.dotfiles-backup-YYYYMMDD-HHMMSS.
 # =========================================================
 
@@ -15,9 +15,9 @@ DOTFILES=$(cd "$(dirname "$0")/.." && pwd)
 BACKUP="$HOME/.dotfiles-backup-$(date +%Y%m%d-%H%M%S)"
 
 COMMON_CONFIG="bash fish nvim yazi btop cava easyeffects fastfetch
-    newt mimeapps.list kitty alacritty gtk-3.0 gtk-4.0"
+    newt mimeapps.list kitty alacritty gtk-3.0 gtk-4.0 qt5ct qt6ct"
 BSPWM_CONFIG="bspwm sxhkd polybar picom rofi dunst xdg-desktop-portal"
-SWAY_CONFIG="sway waybar wofi mako foot swaylock swappy xdg-desktop-portal"
+SWAY_CONFIG="sway waybar wofi mako foot swaylock xdg-desktop-portal"
 COMMON_HOME=".bashrc .vimrc"
 BSPWM_HOME=".xinitrc .xprofile .Xresources"
 ALL_CONFIG="$COMMON_CONFIG $BSPWM_CONFIG $SWAY_CONFIG"
@@ -61,8 +61,7 @@ link() {
 }
 
 # ~/.config/<pkg> — по выбранной группе.
-# Если каталога нет в репозитории (локальный конфиг вроде copyq),
-# не создаём битый симлинк.
+# Если каталога нет в репозитории, не создаём битый симлинк.
 for name in $configs; do
     if [ ! -e "$DOTFILES/config/$name" ]; then
         echo "  skip:   config/$name (нет в репозитории)" >&2
@@ -70,6 +69,11 @@ for name in $configs; do
     fi
     link "$DOTFILES/config/$name" "$HOME/.config/$name"
 done
+
+# GIMP и CopyQ: их ~/.config — локальные профили с историей и настройками,
+# поэтому линкуем только файлы темы, а не каталоги целиком.
+link "$DOTFILES/config/GIMP/3.0/themes/TokyoNight" "$HOME/.config/GIMP/3.0/themes/TokyoNight"
+link "$DOTFILES/config/copyq/themes/tokyo-night.ini" "$HOME/.config/copyq/themes/tokyo-night.ini"
 
 # Домашние файлы
 for f in $home_files; do
@@ -124,7 +128,8 @@ link "$DOTFILES" "$HOME/.local/share/dotfiles"
 
 chmod +x "$DOTFILES"/local/bin/* 2>/dev/null || true
 
-# Тёмная тема и курсор: libadwaita (GTK4) понимает только color-scheme.
+# GTK: GTK3 — Adwaita-dark + Tokyo Night из gtk-3.0/gtk.css,
+# libadwaita (GTK4) — color-scheme и свой gtk.css.
 if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'
     gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
@@ -132,15 +137,15 @@ if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface cursor-size 24
 fi
 
-# Flatpak: песочнице нужны settings.ini и QT_QPA_PLATFORMTHEME=gtk3.
+# Flatpak: песочнице нужны settings.ini, gtk.css и конфиги Qt.
 if command -v flatpak >/dev/null 2>&1; then
     flatpak override --user --filesystem=xdg-config/gtk-3.0:ro
     flatpak override --user --filesystem=xdg-config/gtk-4.0:ro
-    flatpak override --user --nofilesystem=xdg-config/qt5ct 2>/dev/null || true
-    flatpak override --user --nofilesystem=xdg-config/qt6ct 2>/dev/null || true
+    flatpak override --user --filesystem=xdg-config/qt5ct:ro
+    flatpak override --user --filesystem=xdg-config/qt6ct:ro
     flatpak override --user --nofilesystem=xdg-data/themes 2>/dev/null || true
     flatpak override --user --unset-env=QT_QPA_PLATFORMTHEME 2>/dev/null || true
-    flatpak override --user --env=QT_QPA_PLATFORMTHEME=gtk3
+    flatpak override --user --env=QT_QPA_PLATFORMTHEME=qt5ct
 fi
 
 echo "Done."

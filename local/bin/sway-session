@@ -55,17 +55,20 @@ export XCURSOR_THEME=Bibata-Modern-Ice
 export XCURSOR_SIZE=24
 
 # --- Qt ---
-# Платформенная тема gtk3: Qt читает GTK-настройки (Adwaita-dark из
-# config/gtk-3.0/settings.ini, Papirus-Dark, шрифт) и красится так же, как
-# GTK. Своих палитр нет — источник один, GTK.
+# Платформенная тема Qt: kde, если установлена Plasma (KF6-приложения
+# читают палитру из kdeglobals), иначе qt6ct с палитрой из config/qt6ct.
 # wayland;xcb — сначала нативный Wayland, иначе XWayland (старые Qt-приложения).
-export QT_QPA_PLATFORMTHEME=gtk3
+if ls /usr/lib/*/qt6/plugins/platformthemes/KDEPlasmaPlatformTheme6.so >/dev/null 2>&1; then
+    export QT_QPA_PLATFORMTHEME=kde
+else
+    export QT_QPA_PLATFORMTHEME=qt6ct
+fi
 export QT_QPA_PLATFORM="wayland;xcb"
 
 # --- GTK ---
-# Из config/gtk-3.0 и config/gtk-4.0 читается только settings.ini (шрифт,
-# иконки, курсор, Adwaita-dark); CSS-кастомизации нет, тёмный вид у
-# libadwaita задаёт color-scheme из gsettings.
+# settings.ini (шрифт, иконки, курсор) и Tokyo Night CSS из config/gtk-3.0
+# и config/gtk-4.0; тёмный вид libadwaita дополнительно задаёт color-scheme
+# из gsettings.
 # x11 в списке — для GTK-приложений, у которых нет Wayland-бэкенда.
 export GDK_BACKEND="wayland,x11"
 
