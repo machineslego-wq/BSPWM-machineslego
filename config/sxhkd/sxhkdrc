@@ -44,13 +44,9 @@ super + Escape
 super + x
     alacritty -e watch -n 1 sensors
 
-# Выбор режима питания (Super + Alt + P)
+# Анимации Picom (Super + Alt + P)
 super + alt + p
-    power-profile rofi &
-
-# Управление Wi-Fi (Super + Alt + N)
-super + alt + n
-    wifi rofi
+    bspwm-animations &
 
 # История буфера обмена (CopyQ) — всплывающее меню у курсора (Super + Ctrl + V)
 super + ctrl + v
@@ -98,22 +94,18 @@ super + d
 super + alt + t
     tg-ws-proxy & sleep 1 && /opt/Telegram/Telegram &
 
-# Батарея: подробности в Rofi (Super + Alt + B)
-super + alt + b
-    battery rofi
-
 
 # ==============================================================================
 # МУЛЬТИМЕДИА И СКРИНШОТЫ
 # ==============================================================================
 
-# Скриншоты: весь экран / окно / задержка / монитор (Super + F1..F4)
-super + F{1,2,3,4}
-    screenshot {full,window,delayed,monitor}
+# Скриншот: весь экран (Super + F1)
+super + F1
+    sh -c 'f="$HOME/Изображения/Screenshots/$(date +%F_%T).png"; maim "$f" && copyq write image/png - < "$f" && copyq select 0 || xclip -selection clipboard -t image/png -i "$f"; notify-send -a Screenshot -u low -t 2000 "Скриншот" "Весь экран → буфер"'
 
 # Скриншот: выделенная область (Super + Shift + S)
 super + shift + s
-    screenshot region
+    sh -c 'f="$HOME/Изображения/Screenshots/$(date +%F_%T).png"; maim -s "$f"; if [ ! -s "$f" ]; then rm -f "$f"; exit 1; fi; copyq write image/png - < "$f" && copyq select 0 || xclip -selection clipboard -t image/png -i "$f"; notify-send -a Screenshot -u low -t 2000 "Скриншот" "Область → буфер"'
 
 # Яркость: +5% (Fn + Brightness Up)
 XF86MonBrightnessUp
@@ -125,15 +117,15 @@ XF86MonBrightnessDown
 
 # Громкость: +2% (Fn + Vol Up)
 XF86AudioRaiseVolume
-    wpctl-volume up
+    wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ && v=$(LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '\{print int($2*100)\}') && notify-send -h string:x-canonical-private-synchronous:volume -h int:value:$v -t 1500 "Громкость: $v%"
 
 # Громкость: -2% (Fn + Vol Down)
 XF86AudioLowerVolume
-    wpctl-volume down
+    wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%- && v=$(LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '\{print int($2*100)\}') && notify-send -h string:x-canonical-private-synchronous:volume -h int:value:$v -t 1500 "Громкость: $v%"
 
 # Громкость: Mute (Fn + Vol Mute)
 XF86AudioMute
-    wpctl-volume mute
+    wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && v=$(LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '\{print int($2*100)\}') && notify-send -h string:x-canonical-private-synchronous:volume -h int:value:$v -t 1500 "$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo 'Звук выключен' || echo "Звук включён: $v%")"
 
 
 # ==============================================================================
@@ -203,7 +195,7 @@ super + m
 
 # Отправить помеченное в Preselect (Super + Y)
 super + y
-    ~/.config/sxhkd/scripts/to-preselect.sh
+    bspc node newest.marked.local -n newest.!automatic.local
 
 # Поменять с самым большим окном (Super + G)
 super + g
@@ -211,7 +203,7 @@ super + g
 
 # Флаги: Marked/Locked/Sticky/Private (Super + Ctrl + M/X/Y/Z)
 super + ctrl + {m,x,y,z}
-    ~/.config/sxhkd/scripts/flag.sh {marked,locked,sticky,private}
+    bspc node -g {marked,locked,sticky,private}
 
 # ⚠ ОСТОРОЖНО: выход / перезапуск BSPWM (Super + Alt + Q / R)
 super + alt + {q,r}
@@ -236,7 +228,7 @@ super + ctrl + space
 
 # Preselect: отменить для стола (Super + Ctrl + Shift + Space)
 super + ctrl + shift + space
-    ~/.config/sxhkd/scripts/preselect-cancel-all.sh
+    bspc query -N -d | xargs -I id -n 1 bspc node id -p cancel
 
 # Изменить размер: растянуть (Super + Alt + Стрелки)
 super + alt + {Left,Down,Up,Right}

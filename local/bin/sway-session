@@ -32,7 +32,7 @@ if [ "${XDG_SESSION_TYPE:-}" = "x11" ]; then
     exit 1
 fi
 
-# --- PATH: команды из ~/.local/bin (wpctl-volume, screenshot, sway-session) ---
+# --- PATH: команды из ~/.local/bin (sway-clipboard, sway-session) ---
 export PATH="$HOME/.local/bin:$HOME/.npm-global/bin:$PATH"
 
 # --- Идентификация сессии ---

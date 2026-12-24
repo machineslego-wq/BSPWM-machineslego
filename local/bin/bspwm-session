@@ -36,7 +36,7 @@ if [ "${XDG_SESSION_TYPE:-}" = "wayland" ]; then
     exit 1
 fi
 
-# --- PATH: команды из ~/.local/bin (powermenu, power-profile, wifi) ---
+# --- PATH: команды из ~/.local/bin (powermenu, bspwm-animations) ---
 export PATH="$HOME/.local/bin:$HOME/.npm-global/bin:$PATH"
 
 # --- Идентификация X11-сессии ---

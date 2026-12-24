@@ -1,0 +1,21 @@
+#!/bin/bash
+# ==========================================================
+# sway-clipboard — история буфера обмена (cliphist) в wofi
+# ==========================================================
+# Только Wayland/Sway; в BSPWM история живёт в CopyQ.
+# Очистка истории: cliphist wipe.
+# ==========================================================
+
+set -u
+
+# cliphist обрезает превью по байтам и может разрезать UTF-8;
+# iconv выбрасывает неполные последовательности.
+LIST=$(cliphist list 2>/dev/null | iconv -f UTF-8 -t UTF-8 -c)
+[ -n "$LIST" ] || exit 0
+
+CHOICE=$(printf '%s\n' "$LIST" | wofi --dmenu --cache-file /dev/null \
+    --prompt "󰅇 Буфер" --width 788)
+[ -n "$CHOICE" ] || exit 0
+
+# Строка cliphist: <id><TAB><превью до 100 символов>.
+cliphist decode "${CHOICE%%$'\t'*}" | wl-copy

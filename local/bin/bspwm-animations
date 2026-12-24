@@ -1,0 +1,28 @@
+#!/bin/bash
+# ==========================================================
+# bspwm-animations — переключение анимаций Picom
+# ==========================================================
+# Без аргументов: обычный режим ↔ eco (без анимаций и теней).
+# Состояние хранится в ~/.cache/bspwm-animations-eco и переживает
+# перезапуск BSPWM. Super + Alt + P (sxhkd).
+# ==========================================================
+
+set -u
+
+STATE="$HOME/.cache/bspwm-animations-eco"
+
+if [ -e "$STATE" ]; then
+    rm -f "$STATE"
+    conf=picom.conf
+    msg="Анимации включены"
+else
+    mkdir -p "$(dirname "$STATE")"
+    : > "$STATE"
+    conf=picom-eco.conf
+    msg="Анимации выключены"
+fi
+
+pkill -x picom 2>/dev/null || true
+sleep 0.2
+picom --config "$HOME/.config/picom/$conf" >/dev/null 2>&1 &
+notify-send -u low -a "Picom" "$msg"

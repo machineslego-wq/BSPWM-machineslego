@@ -8,8 +8,7 @@
 // style.css подхватывается на лету (reload_style_on_change).
 //
 // Меню — на wofi (rofi остаётся в BSPWM). Профиль питания показывает
-// родной модуль power-profiles-daemon, меню — wifi wofi, battery wofi,
-// powermenu wofi (кнопка питания справа).
+// родной модуль power-profiles-daemon, меню — powermenu wofi (кнопка справа).
 // ==========================================================
 
 {
@@ -158,8 +157,7 @@
         "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ifname} · {ipaddr}",
         "tooltip-format-ethernet": "{ifname} · {ipaddr}/{cidr}",
         "tooltip-format-disconnected": "Нет подключения",
-        "on-click": "nm-connection-editor",
-        "on-click-right": "wifi wofi"
+        "on-click": "nm-connection-editor"
     },
 
     // --- Звук (PipeWire через wpctl) ---
@@ -195,11 +193,10 @@
         "format-icons": [
             "󰂃", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾",
             "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"
-        ],
+        ]
         // "format-icons": [
         //     "", "", "", "", ""
-        // ],
-        "on-click" : "battery wofi"
+        // ]
     },
 
     // --- Часы ---

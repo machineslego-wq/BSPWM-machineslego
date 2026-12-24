@@ -187,20 +187,11 @@ bindsym --to-code $mod+x exec foot -e watch -n 1 sensors
 # Шпаргалка по хоткеям Sway.
 bindsym --to-code $mod+slash exec sway-cheatsheet wofi
 
-# Wi-Fi (nmcli + wofi; пароль спрашивается в alacritty).
-bindsym --to-code $mod+Alt+n exec wifi wofi
-
-# Батарея: заряд, статус, здоровье (wofi).
-bindsym --to-code $mod+Alt+b exec battery wofi
-
-# Профиль питания (power-profiles-daemon + wofi).
-bindsym --to-code $mod+Alt+p exec power-profile wofi
-
 # Telegram (native) через WS-прокси.
 bindsym --to-code $mod+Alt+t exec sh -c 'tg-ws-proxy & sleep 1 && /opt/Telegram/Telegram'
 
 # История буфера обмена (cliphist; в BSPWM — CopyQ).
-bindsym --to-code $mod+Shift+v exec clipboard wofi
+bindsym --to-code $mod+Shift+v exec sway-clipboard
 
 # ==============================================================================
 #                   --- КЛАВИШИ: КОНФИГ, БЛОКИРОВКА, ВЫХОД ---
@@ -223,34 +214,18 @@ bindsym --to-code $mod+Shift+e exec swaynag -t warning \
 # ==============================================================================
 #                           --- КЛАВИШИ: СКРИНШОТЫ ---
 # ==============================================================================
-# Super+F1..F4 как в bspwm: экран / окно / задержка / монитор.
-bindsym --to-code $mod+F1 exec sway-screenshot full
-bindsym --to-code $mod+F3 exec sway-screenshot delayed
-bindsym --to-code $mod+F4 exec sway-screenshot monitor
-
-# Выделенная область.
-bindsym --to-code $mod+Shift+s exec sway-screenshot region
-
-# Редактор: правит в swappy картинку из буфера (после любого скриншота).
-bindsym --to-code $mod+Shift+a exec sway-screenshot annotate
-
-# Print — весь экран.
-bindsym --to-code --locked Print exec sway-screenshot full
-
-# ==============================================================================
-#                         --- КЛАВИШИ: ЗАПИСЬ ЭКРАНА ---
-# ==============================================================================
-# wf-recorder: повторное нажатие останавливает запись.
-bindsym --to-code $mod+Shift+r exec sway-record full
-bindsym --to-code $mod+Shift+Alt+r exec sway-record region
+# Скриншоты: весь экран (Super + F1 / Print) и область (Super + Shift + S).
+bindsym --to-code $mod+F1 exec sh -c 'f="$HOME/Изображения/Screenshots/$(date +%F_%T).png"; grim "$f" && wl-copy < "$f" && notify-send -a Screenshot -u low -t 2000 "Скриншот" "Весь экран → буфер"'
+bindsym --to-code $mod+Shift+s exec sh -c 'f="$HOME/Изображения/Screenshots/$(date +%F_%T).png"; g="$(slurp)" && grim -g "$g" "$f" && wl-copy < "$f" && notify-send -a Screenshot -u low -t 2000 "Скриншот" "Область → буфер"'
+bindsym --to-code --locked Print exec sh -c 'f="$HOME/Изображения/Screenshots/$(date +%F_%T).png"; grim "$f" && wl-copy < "$f" && notify-send -a Screenshot -u low -t 2000 "Скриншот" "Весь экран → буфер"'
 
 # ==============================================================================
 #                        --- КЛАВИШИ: ЗВУК И ЯРКОСТЬ ---
 # ==============================================================================
-# Звук — local/bin/wpctl-volume (wpctl, OSD через mako).
-bindsym --to-code --locked XF86AudioRaiseVolume exec wpctl-volume up
-bindsym --to-code --locked XF86AudioLowerVolume exec wpctl-volume down
-bindsym --to-code --locked XF86AudioMute exec wpctl-volume mute
+# Звук — напрямую через wpctl (PipeWire), уведомление заменяется на месте.
+bindsym --to-code --locked XF86AudioRaiseVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ && v=$(LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2*100)}') && notify-send -h string:x-canonical-private-synchronous:volume -h int:value:$v -t 1500 "Громкость: $v%"
+bindsym --to-code --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%- && v=$(LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2*100)}') && notify-send -h string:x-canonical-private-synchronous:volume -h int:value:$v -t 1500 "Громкость: $v%"
+bindsym --to-code --locked XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && v=$(LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2*100)}') && notify-send -h string:x-canonical-private-synchronous:volume -h int:value:$v -t 1500 "$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo 'Звук выключен' || echo "Звук включён: $v%")"
 bindsym --to-code --locked XF86MonBrightnessUp exec brightnessctl set 5%+
 bindsym --to-code --locked XF86MonBrightnessDown exec brightnessctl set 5%-
 

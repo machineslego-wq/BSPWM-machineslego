@@ -1,6 +1,6 @@
 -- Obsidian в Neovim: тот же vault, что у приложения на телефоне.
 -- Vault: ~/Syncthing/pentegrammez_vault (синхронизация — Syncthing).
--- Справка: docs/obsidian.md, в терминале — rice-doc obsidian.
+-- Справка: docs/obsidian.md.
 -- Плагины: obsidian.nvim (ссылки, backlinks, теги, ежедневки, шаблоны)
 -- и render-markdown.nvim (заголовки, чекбоксы, таблицы, формулы в буфере).
 

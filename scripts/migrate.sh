@@ -28,7 +28,7 @@ YES=0
 MANAGED="bash fish nvim yazi btop cava easyeffects fastfetch newt
     mimeapps.list kitty alacritty gtk-3.0 gtk-4.0
     bspwm sxhkd polybar picom rofi dunst xdg-desktop-portal
-    sway waybar wofi mako foot swaylock swappy"
+    sway waybar wofi mako foot swaylock"
 
 usage() {
     sed -n '2,18p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'

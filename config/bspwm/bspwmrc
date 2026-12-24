@@ -19,18 +19,33 @@ pgrep -x dunst > /dev/null || dunst &
 # Задержка 3 секунды нужна, чтобы Dunst успел загрузиться и принять уведомление.
 (sleep 3 && notify-send -u low -t 8000 "Подсказка" "Нажмите Super + /, чтобы открыть меню горячих клавиш") &
 
-# Композитор (тени, скругления, анимации) — с учётом профиля питания.
+# =====================================================================
+#                         --- КОМПОЗИТОР (PICOM) ---
+# =====================================================================
+# Запускаем Picom, если он ещё не запущен: тени, скругления, анимации.
+#
+# Профиля два:
+#   picom.conf      — обычный (анимации, тени, fading);
+#   picom-eco.conf  — эко (без анимаций и теней).
+#
+# Выбор хранится в маркере ~/.cache/bspwm-animations-eco:
+#   файла нет  — picom.conf;
+#   файл есть  — picom-eco.conf.
+# Переключает bspwm-animations (Super + Alt + P); состояние
+# переживает перезапуск BSPWM и системы.
+# Сброс вручную: rm ~/.cache/bspwm-animations-eco
+#
+# pgrep не даёт запустить второй Picom, sleep 1 ждёт появления
+# столов/обоев. conf выбирается до subshell и передаётся в фоне.
+# =====================================================================
 
 if ! pgrep -x picom > /dev/null; then
-    (
-        sleep 1
-        PROFILE=$(powerprofilesctl get 2>/dev/null)
-        if [ "$PROFILE" = "power-saver" ]; then
-            picom --config "$HOME/.config/picom/picom-eco.conf" &
-        else
-            picom --config "$HOME/.config/picom/picom.conf" &
-        fi
-    ) &
+    if [ -e "$HOME/.cache/bspwm-animations-eco" ]; then
+        conf=picom-eco.conf
+    else
+        conf=picom.conf
+    fi
+    (sleep 1 && exec picom --config "$HOME/.config/picom/$conf") &
 fi
 
 # Апплет Bluetooth: индикатор в трее, настройка и подключение устройств.

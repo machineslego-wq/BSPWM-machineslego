@@ -42,8 +42,6 @@ cat <<EOF | menu
 󰨞 Super + V                        Редактор (VS Code)             <span foreground="#1a1b26">[код, редактор, vscode, ide]</span>
 󰉋 Super + E                        Файлы (Thunar)                 <span foreground="#1a1b26">[файлы, проводник, папки, explorer]</span>
 󰕾 Super + A                        Микшер звука                   <span foreground="#1a1b26">[звук, громкость, audio, наушники]</span>
-󰖩 Super + Alt + N                  Wi-Fi (wofi)                   <span foreground="#1a1b26">[сеть, wifi, интернет, хотспот, nmcli]</span>
-󰁹 Super + Alt + B                  Батарея: заряд и здоровье      <span foreground="#1a1b26">[батарея, заряд, battery, здоровье, энергия]</span>
  Super + Alt + T                  Telegram (native) + Proxy      <span foreground="#1a1b26">[телеграм, чат, messenger, прокси, proxy]</span>
 󰔏 Super + X                        Датчики (alacritty)            <span foreground="#1a1b26">[датчики, сенсоры, нагрев, sensors, watch]</span>
 󰑓 Super + Escape                   Перечитать конфиг Sway         <span foreground="#1a1b26">[рестарт, конфиг, reload, reload]</span>
@@ -52,24 +50,16 @@ cat <<EOF | menu
 <b>󰐥 ПИТАНИЕ И БЛОКИРОВКА</b>
 󰌾 Super + Alt + L                  Заблокировать экран            <span foreground="#1a1b26">[lock, блокировка, пароль, swaylock]</span>
 󰤆 Super + Shift + Q                Меню питания (wofi)            <span foreground="#1a1b26">[выключить, перезагрузка, выход, powermenu]</span>
-󰓅 Super + Alt + P                  Профиль питания (wofi)         <span foreground="#1a1b26">[питание, ppd, энергосбережение, батарея, power]</span>
 󰜉 Super + Shift + E                Выход из Sway                  <span foreground="#1a1b26">[выход, quit, exit, logout, swaynag]</span>
 󰒲 Бездействие 10 мин               Автоблокировка (swayidle)      <span foreground="#1a1b26">[idle, таймаут, блокировка, swayidle]</span>
 
 <b>󰄄 СКРИНШОТЫ (В БУФЕР)</b>
 󰹑 Super + F1                       Весь экран                     <span foreground="#1a1b26">[скриншот, screenshot, снять, экран, capture]</span>
-󰔛 Super + F3                       Экран (задержка 3с)            <span foreground="#1a1b26">[скриншот, screenshot, таймер, delay]</span>
-󰍹 Super + F4                       Активный монитор               <span foreground="#1a1b26">[скриншот, screenshot, монитор, экран, monitor]</span>
 󰩭 Super + Shift + S                Выделенная область             <span foreground="#1a1b26">[скриншот, screenshot, регион, зона, slurp]</span>
-󰏫 Super + Shift + A                Редактор скриншота (swappy)    <span foreground="#1a1b26">[скриншот, screenshot, пометки, annotate]</span>
 󰹑 Print                            Весь экран                     <span foreground="#1a1b26">[скриншот, screenshot, print, снять]</span>
 
-<b>󰑊 ЗАПИСЬ ЭКРАНА</b>
-󰑊 Super + Shift + R                Запись: весь экран вкл/выкл    <span foreground="#1a1b26">[record, видео, wf-recorder]</span>
-󰑊 Super + Shift + Alt + R          Запись: область вкл/выкл       <span foreground="#1a1b26">[запись, область, регион, record, видео]</span>
-
 <b>󰅇 БУФЕР ОБМЕНА</b>
-󰅇 Super + Shift + V                История буфера (cliphist)      <span foreground="#1a1b26">[буфер, clipboard, история, вставка, cliphist]</span>
+󰅇 Super + Shift + V                История буфера (cliphist)      <span foreground="#1a1b26">[буфер, clipboard, sway-clipboard, история, вставка, cliphist]</span>
 
 <b>󰃠 ЯРКОСТЬ И ЗВУК</b>
 󰃠 Fn + Яркость +/-                 Яркость +5% / -5%              <span foreground="#1a1b26">[яркость, brightness, экран]</span>
