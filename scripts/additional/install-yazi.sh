@@ -8,7 +8,7 @@
 
 set -euo pipefail
 
-DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 if [ -n "${SUDO_USER:-}" ]; then
     REAL_HOME=$(getent passwd "$SUDO_USER" | cut -d: -f6)

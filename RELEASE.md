@@ -100,7 +100,7 @@ Tokyo Night palette themselves stay.
   `GIMP`/`qt6ct` data to `~/.config` and relinks the current structure.
   `--dry-run` shows the plan first.
 - `./scripts/install-sway.sh` was replaced by
-  `./scripts/install-session.sh --sway`. `./scripts/install.sh --sway`
+  `./scripts/additional/install-session.sh --sway`. `./scripts/install.sh --sway`
   still does the full install.
 - Removed commands: `theme`, `rice-check`, `migrate`, `kde-migrate`,
   `vhost-add`, `vhost-remove`, `bluetooth`, `unblock-bt`,
@@ -225,7 +225,7 @@ Night остаются.
   локальные `GIMP`/`qt6ct` в `~/.config` и линкует текущую структуру.
   `--dry-run` покажет план.
 - `./scripts/install-sway.sh` заменён на
-  `./scripts/install-session.sh --sway`. Полную установку по-прежнему
+  `./scripts/additional/install-session.sh --sway`. Полную установку по-прежнему
   делает `./scripts/install.sh --sway`.
 - Удалены команды: `theme`, `rice-check`, `migrate`, `kde-migrate`,
   `vhost-add`, `vhost-remove`, `bluetooth`, `unblock-bt`,

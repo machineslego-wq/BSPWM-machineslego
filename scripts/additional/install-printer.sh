@@ -14,11 +14,11 @@
 # и одновременно работать не могут.
 #
 # Использование (обычный пользователь, sudo внутри):
-#   ./scripts/install-printer.sh            пакеты + сервисы + очередь
-#   ./scripts/install-printer.sh --add      только очередь (принтер включён)
-#   ./scripts/install-printer.sh --status   CUPS, ipp-usb, сканер
-#   ./scripts/install-printer.sh --scan-test тестовый скан в /tmp
-#   ./scripts/install-printer.sh --remove   удалить очередь M28
+#   ./scripts/additional/install-printer.sh            пакеты + сервисы + очередь
+#   ./scripts/additional/install-printer.sh --add      только очередь (принтер включён)
+#   ./scripts/additional/install-printer.sh --status   CUPS, ipp-usb, сканер
+#   ./scripts/additional/install-printer.sh --scan-test тестовый скан в /tmp
+#   ./scripts/additional/install-printer.sh --remove   удалить очередь M28
 #
 # Скрипт идемпотентен: повторный запуск обновляет очередь, не плодит дубли.
 # ==========================================================
@@ -47,7 +47,7 @@ as_root() {
 
 usage() {
     cat <<'EOF'
-Использование: ./scripts/install-printer.sh [флаги]
+Использование: ./scripts/additional/install-printer.sh [флаги]
 
   (без флагов)   поставить пакеты, включить сервисы, создать очередь
   --add          только добавить/обновить очередь печати

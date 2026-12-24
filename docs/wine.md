@@ -7,10 +7,10 @@
 ## Установка
 
 ```bash
-./scripts/install-wine.sh          # Wine + winetricks (рекомендуется)
-./scripts/install-wine.sh --steam  # Steam; Proton включается в нём
-./scripts/install-wine.sh --dry-run
-./scripts/install-wine.sh --yes
+./scripts/additional/install-wine.sh          # Wine + winetricks (рекомендуется)
+./scripts/additional/install-wine.sh --steam  # Steam; Proton включается в нём
+./scripts/additional/install-wine.sh --dry-run
+./scripts/additional/install-wine.sh --yes
 ```
 
 Скрипт рассчитан на Debian 13. Он включает архитектуру `i386`:
@@ -43,7 +43,7 @@ sudo apt install --allow-downgrades \
 apt-cache policy libxkbcommon0 libxkbcommon0:i386
 ```
 
-Потом снова `./scripts/install-wine.sh`. Включать `trixie-backports`
+Потом снова `./scripts/additional/install-wine.sh`. Включать `trixie-backports`
 ради i386-версии 1.13 не нужно — это менее стабильный путь.
 
 ## Wine

@@ -10,10 +10,10 @@
 # от Steam Proton не ставится; для одиночных .exe бери Wine.
 #
 # Использование (обычный пользователь, sudo внутри):
-#   ./scripts/install-wine.sh
-#   ./scripts/install-wine.sh --steam
-#   ./scripts/install-wine.sh --dry-run
-#   ./scripts/install-wine.sh --yes
+#   ./scripts/additional/install-wine.sh
+#   ./scripts/additional/install-wine.sh --steam
+#   ./scripts/additional/install-wine.sh --dry-run
+#   ./scripts/additional/install-wine.sh --yes
 # ==========================================================
 
 set -euo pipefail

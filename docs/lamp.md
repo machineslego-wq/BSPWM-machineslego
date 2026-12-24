@@ -1,15 +1,15 @@
 # install-lamp.sh — локальный веб-стек
 
 Apache + PHP (`mod_php`) + MariaDB + phpMyAdmin для локальной разработки.
-Список пакетов — в `scripts/install-lamp.sh`.
+Список пакетов — в `scripts/additional/install-lamp.sh`.
 
 ## Запуск
 
 ```bash
-./scripts/install-lamp.sh
-./scripts/install-lamp.sh --password 'dev'     # свои пароли на обе учётки
-./scripts/install-lamp.sh --reset-passwords    # сгенерировать новые
-./scripts/install-lamp.sh --show-passwords     # показать сохранённые
+./scripts/additional/install-lamp.sh
+./scripts/additional/install-lamp.sh --password 'dev'     # свои пароли на обе учётки
+./scripts/additional/install-lamp.sh --reset-passwords    # сгенерировать новые
+./scripts/additional/install-lamp.sh --show-passwords     # показать сохранённые
 ```
 
 Запускать от обычного пользователя: `sudo` скрипт вызывает сам.
@@ -27,7 +27,7 @@ Apache + PHP (`mod_php`) + MariaDB + phpMyAdmin для локальной раз
 - Генерируются `openssl rand` при первом запуске и **печатаются в конце**.
 - Хранятся в `~/.config/webstack/credentials` (`chmod 600`, в git не попадают).
 - Свои: `--password '...'` — только `A-Z a-z 0-9 . _ -`.
-- Посмотреть позже: `./scripts/install-lamp.sh --show-passwords`.
+- Посмотреть позже: `./scripts/additional/install-lamp.sh --show-passwords`.
 
 ## Что настраивается
 

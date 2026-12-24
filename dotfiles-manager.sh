@@ -19,23 +19,31 @@ if [ -t 1 ]; then
     G=$'\033[38;2;158;206;106m'   # green
     Y=$'\033[38;2;224;175;104m'   # yellow
     D=$'\033[38;2;86;95;137m'     # dim
+    F=$'\033[38;2;192;202;245m'   # foreground
     R=$'\033[0m'
 else
-    B= C= G= Y= D= R=
+    B= C= G= Y= D= F= R=
 fi
 
 banner() {
     [ -t 1 ] && clear 2>/dev/null
     cat <<EOF
-${B}
-██████╗  ██████╗ ████████╗███████╗██╗██╗     ███████╗███████╗
-██╔══██╗██╔═══██╗╚══██╔══╝██╔════╝██║██║     ██╔════╝██╔════╝
-██║  ██║██║   ██║   ██║   █████╗  ██║██║     █████╗  ███████╗
-██║  ██║██║   ██║   ██║   ██╔══╝  ██║██║     ██╔══╝  ╚════██║
-██████╔╝╚██████╔╝   ██║   ██║     ██║███████╗███████╗███████║
-╚═════╝  ╚═════╝    ╚═╝   ╚═╝     ╚═╝╚══════╝╚══════╝╚══════╝
-${R}${C}        Debian 13 · Sway + BSPWM · Tokyo Night${R}
-${D}        $DOTFILES${R}
+
+  ${B}██████╗ ███████╗██████╗ ██╗    ██╗███╗   ███╗
+  ██╔══██╗██╔════╝██╔══██╗██║    ██║████╗ ████║
+  ██████╔╝███████╗██████╔╝██║ █╗ ██║██╔████╔██║
+  ██╔══██╗╚════██║██╔═══╝ ██║███╗██║██║╚██╔╝██║
+  ██████╔╝███████║██║     ╚███╔███╔╝██║ ╚═╝ ██║
+  ╚═════╝ ╚══════╝╚═╝      ╚══╝╚══╝ ╚═╝     ╚═╝${R}
+
+  ${F}███╗   ███╗ █████╗  ██████╗██╗  ██╗██╗███╗   ██╗███████╗███████╗██╗     ███████╗ ██████╗  ██████╗
+  ████╗ ████║██╔══██╗██╔════╝██║  ██║██║████╗  ██║██╔════╝██╔════╝██║     ██╔════╝██╔════╝ ██╔═══██╗
+  ██╔████╔██║███████║██║     ███████║██║██╔██╗ ██║█████╗  ███████╗██║     █████╗  ██║  ███╗██║   ██║
+  ██║╚██╔╝██║██╔══██║██║     ██╔══██║██║██║╚██╗██║██╔══╝  ╚════██║██║     ██╔══╝  ██║   ██║██║   ██║
+  ██║ ╚═╝ ██║██║  ██║╚██████╗██║  ██║██║██║ ╚████║███████╗███████║███████╗███████╗╚██████╔╝╚██████╔╝
+  ╚═╝     ╚═╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝╚══════╝╚══════╝╚══════╝╚══════╝ ╚═════╝  ╚═════╝${R}
+
+  ${D}$DOTFILES${R}
 EOF
 }
 
@@ -56,38 +64,6 @@ pause() {
     read -r _ || exit 0
 }
 
-main_menu() {
-    banner
-    printf '\n%sЧто сделать?%s\n\n' "$Y" "$R"
-    printf '  %s1%s) Только дотфайлы      %s— link.sh all: config/ и local/ в $HOME%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s2%s) Установить Sway      %s— install.sh --sway: дотфайлы, Wayland, сессия%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s3%s) Установить BSPWM     %s— install.sh --bspwm: дотфайлы, X11, сессия%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s4%s) Установить общее     %s— install.sh --common: без оконного менеджера%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s5%s) Сессии в DM         %s— install-session.sh --both: Sway и BSPWM%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s6%s) Дополнительный софт %s— software.sh: медиа, редакторы, архивы%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s7%s) Ещё установщики     %s— Yazi, Wine, zram, Cockpit, принтер, npm, LAMP%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s8%s) Системные правки    %s— system.sh: тачпад, NetworkManager, сон по крышке%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s9%s) Миграция           %s— migrate.sh: старые ссылки на config/ и local/%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s10%s) Снять ссылки       %s— unlink.sh: убрать симлинки из $HOME%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s0%s) Выход\n' "$G" "$R"
-}
-
-extra_menu() {
-    banner
-    printf '\n%sДополнительные установщики%s\n\n' "$Y" "$R"
-    printf '  %s1%s) Yazi         %s— файловый менеджер, превью, поиск%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s2%s) Wine         %s— 32/64-бит и winetricks%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s3%s) Steam/Proton %s— Steam и драйверы OpenGL/Vulkan%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s4%s) zram         %s— сжатый swap под выбранную машину%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s5%s) Cockpit      %s— веб-панель управления%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s6%s) Принтер      %s— HP LaserJet MFP M28a: печать и сканер%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s7%s) npm          %s— Prettier и OpenCode%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s8%s) LAMP         %s— Apache, MariaDB, PHP, phpMyAdmin%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s9%s) Node.js      %s— NodeSource и npm в ~/.npm-global%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s10%s) Laravel     %s— PHP, Composer и Laravel%s\n' "$G" "$R" "$D" "$R"
-    printf '  %s0%s) Назад\n' "$G" "$R"
-}
-
 confirm() {
     local answer
     printf '%s%s [y/N]%s ' "$Y" "$1" "$R"
@@ -98,53 +74,81 @@ confirm() {
     esac
 }
 
+main_menu() {
+    banner
+    printf '\n%sЧто сделать?%s\n\n' "$Y" "$R"
+    printf '  %s1%s) Установить всё  %s— BSPWM: конфиги, пакеты, сессия%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s2%s) Линковать      %s— только конфиги в $HOME%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s3%s) Разлинковать   %s— убрать симлинки из $HOME%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s4%s) Допы           %s— установщики и обслуживание%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s0%s) Выход\n' "$G" "$R"
+}
+
+extra_menu() {
+    banner
+    printf '\n%sДопы%s\n\n' "$Y" "$R"
+    printf '  %s1%s) Доп. софт      %s— медиа, редакторы, архивы%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s2%s) Yazi           %s— файловый менеджер, превью, поиск%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s3%s) Wine           %s— 32/64-бит и winetricks%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s4%s) Steam/Proton   %s— Steam и драйверы OpenGL/Vulkan%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s5%s) zram           %s— сжатый swap под выбранную машину%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s6%s) Cockpit        %s— веб-панель управления%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s7%s) Принтер        %s— HP LaserJet MFP M28a: печать и сканер%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s8%s) npm            %s— Prettier и OpenCode%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s9%s) LAMP           %s— Apache, MariaDB, PHP, phpMyAdmin%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s10%s) Node.js       %s— NodeSource и npm в ~/.npm-global%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s11%s) Laravel       %s— PHP, Composer и Laravel%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s12%s) Системные правки %s— тачпад, NetworkManager, сон по крышке%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s13%s) Миграция      %s— старые ссылки на config/ и local/%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s14%s) Сессии в DM   %s— Sway и BSPWM%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s0%s) Назад\n' "$G" "$R"
+}
+
+extra_loop() {
+    while :; do
+        extra_menu
+        printf '\n%sВыбор:%s ' "$C" "$R"
+        read -r extra || return 0
+        case "$extra" in
+            1) run ./scripts/software.sh ;;
+            2) run ./scripts/additional/install-yazi.sh ;;
+            3) run ./scripts/additional/install-wine.sh ;;
+            4) run ./scripts/additional/install-wine.sh --steam ;;
+            5) run ./scripts/additional/install-zram.sh ;;
+            6) run ./scripts/additional/install-cockpit.sh ;;
+            7) run ./scripts/additional/install-printer.sh ;;
+            8) run ./scripts/additional/install-npm.sh ;;
+            9) run ./scripts/additional/install-lamp.sh ;;
+            10) run ./scripts/additional/install-node.sh ;;
+            11) run ./scripts/additional/install-laravel.sh ;;
+            12)
+                if confirm "Записать системные правки в /etc?"; then
+                    run sudo ./scripts/system.sh
+                fi
+                ;;
+            13) run ./scripts/migrate.sh ;;
+            14) run ./scripts/additional/install-session.sh --both ;;
+            0|q|Q) return 0 ;;
+            *) printf '%sНет такого пункта%s\n' "$Y" "$R"; sleep 1 ;;
+        esac
+        pause
+    done
+}
+
 while :; do
     main_menu
     printf '\n%sВыбор:%s ' "$C" "$R"
     read -r choice || exit 0
 
     case "$choice" in
-        1) run ./scripts/link.sh all ;;
-        2) run ./scripts/install.sh --sway ;;
-        3) run ./scripts/install.sh --bspwm ;;
-        4) run ./scripts/install.sh --common ;;
-        5) run ./scripts/install-session.sh --both ;;
-        6) run ./scripts/software.sh ;;
-        7)
-            while :; do
-                extra_menu
-                printf '\n%sВыбор:%s ' "$C" "$R"
-                read -r extra || exit 0
-                case "$extra" in
-                    1) run ./scripts/install-yazi.sh ;;
-                    2) run ./scripts/install-wine.sh ;;
-                    3) run ./scripts/install-wine.sh --steam ;;
-                    4) run ./scripts/install-zram.sh ;;
-                    5) run ./scripts/install-cockpit.sh ;;
-                    6) run ./scripts/install-printer.sh ;;
-                    7) run ./scripts/install-npm.sh ;;
-                    8) run ./scripts/install-lamp.sh ;;
-                    9) run ./scripts/install-node.sh ;;
-                    10) run ./scripts/install-laravel.sh ;;
-                    0|q|Q) break ;;
-                    *) printf '%sНет такого пункта%s\n' "$Y" "$R"; sleep 1 ;;
-                esac
-                pause
-            done
-            ;;
-        8)
-            if confirm "Записать системные правки в /etc?"; then
-                run sudo ./scripts/system.sh
-            fi
-            ;;
-        9)
-            run ./scripts/migrate.sh
-            ;;
-        10)
+        1) run ./scripts/install.sh --bspwm ;;
+        2) run ./scripts/link.sh ;;
+        3)
             if confirm "Снять симлинки дотфайлов из \$HOME?"; then
                 run ./scripts/unlink.sh
             fi
             ;;
+        4) extra_loop ;;
         0|q|Q) exit 0 ;;
         *) printf '%sНет такого пункта%s\n' "$Y" "$R"; sleep 1 ;;
     esac

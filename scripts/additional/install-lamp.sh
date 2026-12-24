@@ -12,14 +12,14 @@
 #
 # Пароли генерируются случайно и лежат в ~/.config/webstack/credentials
 # (chmod 600, в git не попадает). Посмотреть их можно в любой момент:
-#   scripts/install-lamp.sh --show-passwords
+#   scripts/additional/install-lamp.sh --show-passwords
 # Свой пароль на обе учётки: --password 'мойпароль'
 #
 # Использование (обычный пользователь, sudo внутри):
-#   ./scripts/install-lamp.sh
-#   ./scripts/install-lamp.sh --reset-passwords
-#   ./scripts/install-lamp.sh --password 'dev'
-#   ./scripts/install-lamp.sh --show-passwords
+#   ./scripts/additional/install-lamp.sh
+#   ./scripts/additional/install-lamp.sh --reset-passwords
+#   ./scripts/additional/install-lamp.sh --password 'dev'
+#   ./scripts/additional/install-lamp.sh --show-passwords
 #
 # Скрипт идемпотентен: повторный запуск не ломает существующие базы,
 # пароли по умолчанию переиспользуются из файла.
@@ -58,7 +58,7 @@ done
 # --- Показать пароли без sudo ---
 if ((SHOW)); then
     if [[ ! -f $CRED_FILE ]]; then
-        echo "Нет $CRED_FILE — сначала запусти scripts/install-lamp.sh" >&2
+        echo "Нет $CRED_FILE — сначала запусти scripts/additional/install-lamp.sh" >&2
         exit 1
     fi
     cat "$CRED_FILE"
@@ -170,8 +170,8 @@ install -d -m 700 "$CRED_DIR"
 (
     umask 077
     cat > "$CRED_FILE" <<EOF
-# Локальный веб-стек (scripts/install-lamp.sh)
-# Пароли можно посмотреть: scripts/install-lamp.sh --show-passwords
+# Локальный веб-стек (scripts/additional/install-lamp.sh)
+# Пароли можно посмотреть: scripts/additional/install-lamp.sh --show-passwords
 DB_HOST=127.0.0.1
 DB_DEV_USER=devadmin
 DB_DEV_PASSWORD=$DEV_PASS
@@ -199,6 +199,6 @@ log "  devadmin / $DEV_PASS   — полные права (локальная р
 log "  project  / $PROJ_PASS  — только базы project_*"
 log ""
 log "  Пароли сохранены: $CRED_FILE"
-log "  Посмотреть позже: scripts/install-lamp.sh --show-passwords"
-log "  Свои пароли:      scripts/install-lamp.sh --password '...'"
-log "  Перегенерировать: scripts/install-lamp.sh --reset-passwords"
+log "  Посмотреть позже: scripts/additional/install-lamp.sh --show-passwords"
+log "  Свои пароли:      scripts/additional/install-lamp.sh --password '...'"
+log "  Перегенерировать: scripts/additional/install-lamp.sh --reset-passwords"

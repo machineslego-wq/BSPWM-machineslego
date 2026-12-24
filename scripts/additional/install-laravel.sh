@@ -11,8 +11,8 @@
 # и прописывает bin-каталог Composer в PATH для bash и fish.
 #
 # Использование (запускать от обычного пользователя, sudo — внутри):
-#   ./scripts/install-laravel.sh
-#   UPDATE_COMPOSER=1 ./scripts/install-laravel.sh   # переустановить Composer
+#   ./scripts/additional/install-laravel.sh
+#   UPDATE_COMPOSER=1 ./scripts/additional/install-laravel.sh   # переустановить Composer
 #
 # Скрипт идемпотентен: повторный запуск ничего не ломает.
 # ==========================================================

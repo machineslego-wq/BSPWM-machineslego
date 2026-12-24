@@ -7,12 +7,12 @@
 # эти каталоги, отдельная настройка не нужна.
 #
 # Использование:
-#   ./scripts/install-session.sh --sway
-#   ./scripts/install-session.sh --bspwm
-#   ./scripts/install-session.sh --both
-#   ./scripts/install-session.sh --dry-run --both
-#   ./scripts/install-session.sh --remove --sway
-#   ./scripts/install-session.sh --remove --both
+#   ./scripts/additional/install-session.sh --sway
+#   ./scripts/additional/install-session.sh --bspwm
+#   ./scripts/additional/install-session.sh --both
+#   ./scripts/additional/install-session.sh --dry-run --both
+#   ./scripts/additional/install-session.sh --remove --sway
+#   ./scripts/additional/install-session.sh --remove --both
 # ==========================================================
 
 set -euo pipefail
@@ -118,7 +118,7 @@ for target in "${TARGETS[@]}"; do
     fi
 
     if (( ! DRY )); then
-        [ -x "$EXEC" ] || die "нет $EXEC — сначала ./scripts/link.sh $target"
+        [ -x "$EXEC" ] || die "нет $EXEC — сначала ./scripts/link.sh"
     fi
 
     if (( DRY )); then

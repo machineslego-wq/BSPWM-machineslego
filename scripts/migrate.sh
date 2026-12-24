@@ -8,8 +8,8 @@
 #
 # Скрипт не удаляет реальные файлы: снимает только симлинки,
 # ведущие в репозиторий, и возвращает локальные каталоги вроде
-# GIMP и qt6ct обратно в ~/.config. Затем зовёт unlink.sh и
-# link.sh all.
+# GIMP и copyq обратно в ~/.config. Затем зовёт unlink.sh и
+# link.sh.
 #
 # Использование:
 #   ./scripts/migrate.sh
@@ -23,12 +23,8 @@ DOTFILES=$(cd "$(dirname "$0")/.." && pwd)
 DRY=0
 YES=0
 
-# Конфиги, которые link.sh линкует сам. Всё остальное, что смотрит
-# в репозиторий из ~/.config, считается локальным и возвращается домой.
-MANAGED="bash fish nvim yazi btop cava easyeffects fastfetch newt
-    mimeapps.list kitty alacritty gtk-3.0 gtk-4.0
-    bspwm sxhkd polybar picom rofi dunst xdg-desktop-portal
-    sway waybar wofi mako foot swaylock"
+# Конфиги, которые link.sh линкует сам (всё из config/, кроме
+# локальных профилей GIMP/copyq). Остальное возвращается домой.
 
 usage() {
     sed -n '2,18p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
@@ -52,11 +48,11 @@ cd "$DOTFILES" || die "нет каталога $DOTFILES"
 [ -x scripts/unlink.sh ] && [ -x scripts/link.sh ] || die "нет scripts/unlink.sh или scripts/link.sh"
 
 is_managed() {
-    local name=$1 item
-    for item in $MANAGED; do
-        [ "$item" = "$name" ] && return 0
-    done
-    return 1
+    local name=$1
+    case "$name" in
+        GIMP|copyq) return 1 ;;
+    esac
+    [ -e "$DOTFILES/config/$name" ]
 }
 
 is_repo_link() {
@@ -183,7 +179,7 @@ done
 # 4. Снять оставшиеся симлинки в репозиторий и собрать заново.
 if (( DRY )); then
     echo "+ ./scripts/unlink.sh"
-    echo "+ ./scripts/link.sh all"
+    echo "+ ./scripts/link.sh"
     echo
     echo "DRY-RUN: ничего не изменено."
     exit 0
@@ -194,8 +190,8 @@ echo "→ ./scripts/unlink.sh"
 ./scripts/unlink.sh || die "unlink.sh завершился с ошибкой"
 
 echo
-echo "→ ./scripts/link.sh all"
-./scripts/link.sh all || die "link.sh завершился с ошибкой"
+echo "→ ./scripts/link.sh"
+./scripts/link.sh || die "link.sh завершился с ошибкой"
 
 echo
 echo "Проверка битых ссылок:"

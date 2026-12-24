@@ -101,7 +101,7 @@ Markdown в превью показывается **готовым видом**:
   ищут ресурсы рядом с exe).
 - Глобально это тоже настроено: `wine-exe.desktop` и ассоциации для
   PE-файлов в `config/mimeapps.list`.
-- Wine ставится отдельно: `./scripts/install-wine.sh`. Для 32-битных
+- Wine ставится отдельно: `./scripts/additional/install-wine.sh`. Для 32-битных
   игр нужен `wine32:i386` — скрипт включает i386 и ставит его.
 - Проверить, что Yazi видит opener: `O` на `.exe` → в меню «Wine».
 
@@ -124,7 +124,7 @@ Markdown в превью показывается **готовым видом**:
 репозиторий проекта:
 
 ```bash
-./scripts/install-yazi.sh
+./scripts/additional/install-yazi.sh
 ```
 
 Скрипт добавляет ключ и apt-репозиторий Yazi, ставит сам yazi и

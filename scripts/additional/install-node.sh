@@ -11,10 +11,10 @@
 #     бинарники                  ->   ~/.npm-global/bin
 #
 # Использование (запускать от обычного пользователя, sudo — внутри):
-#   ./scripts/install-node.sh                    # последняя LTS
-#   NODE_CHANNEL=24 ./scripts/install-node.sh    # зафиксировать major
-#   NODE_CHANNEL=current ./scripts/install-node.sh
-#   UPDATE_NPM=1 ./scripts/install-node.sh       # ещё и npm@latest
+#   ./scripts/additional/install-node.sh                    # последняя LTS
+#   NODE_CHANNEL=24 ./scripts/additional/install-node.sh    # зафиксировать major
+#   NODE_CHANNEL=current ./scripts/additional/install-node.sh
+#   UPDATE_NPM=1 ./scripts/additional/install-node.sh       # ещё и npm@latest
 #
 # Скрипт идемпотентен: повторный запуск ничего не ломает.
 # ==========================================================

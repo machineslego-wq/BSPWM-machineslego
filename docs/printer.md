@@ -3,7 +3,7 @@
 МФУ с USB-подключением: печать, копирование, сканирование. Сети и
 Wi-Fi у модели `a` нет, поэтому всё идёт через один USB-кабель.
 
-Установка и настройка — `scripts/install-printer.sh` (вне `install.sh`,
+Установка и настройка — `scripts/additional/install-printer.sh` (вне `install.sh`,
 как LAMP и zram).
 
 ## Как устроено
@@ -23,7 +23,7 @@ Wi-Fi у модели `a` нет, поэтому всё идёт через од
 ## Установка
 
 ```bash
-./scripts/install-printer.sh
+./scripts/additional/install-printer.sh
 ```
 
 Скрипт ставит `cups`, `cups-filters`, `cups-pk-helper`,
@@ -37,7 +37,7 @@ Wi-Fi у модели `a` нет, поэтому всё идёт через од
   (печать вручную с двух сторон: автодуплекса у M28a нет).
 
 Принтер лучше включить и подключить заранее. Если его не было,
-после подключения — `./scripts/install-printer.sh --add`.
+после подключения — `./scripts/additional/install-printer.sh --add`.
 
 ## Каждый день
 
@@ -48,8 +48,8 @@ Wi-Fi у модели `a` нет, поэтому всё идёт через од
 | Настройки в GTK | `system-config-printer` |
 | Сканирование | `simple-scan` |
 | Скан из консоли | `scanimage -L`, затем `scanimage -d airscan:… -o out.png` |
-| Состояние | `./scripts/install-printer.sh --status` |
-| Тестовый скан | `./scripts/install-printer.sh --scan-test` |
+| Состояние | `./scripts/additional/install-printer.sh --status` |
+| Тестовый скан | `./scripts/additional/install-printer.sh --scan-test` |
 
 ## Если не работает
 
@@ -75,7 +75,7 @@ sudo hp-setup -i      # USB, PPD «HP LaserJet MFP M28-M31»
 
 ```bash
 sudo systemctl unmask ipp-usb && sudo systemctl start ipp-usb
-./scripts/install-printer.sh --add
+./scripts/additional/install-printer.sh --add
 ```
 
 Проприетарный плагин HP (`hp-plugin`) для M28a не нужен.

@@ -11,7 +11,7 @@ systemd, журналам, сети, дискам, пользователям, �
 
 ```bash
 cd ~/BSPWM-machineslego
-./scripts/install-cockpit.sh
+./scripts/additional/install-cockpit.sh
 ```
 
 Скрипт ставит `cockpit`, `cockpit-storaged`, `cockpit-networkmanager` и
@@ -21,13 +21,13 @@ cd ~/BSPWM-machineslego
 Проверить без изменений:
 
 ```bash
-./scripts/install-cockpit.sh --dry-run
+./scripts/additional/install-cockpit.sh --dry-run
 ```
 
 Удалить:
 
 ```bash
-./scripts/install-cockpit.sh --remove
+./scripts/additional/install-cockpit.sh --remove
 ```
 
 ## Вход

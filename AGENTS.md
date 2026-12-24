@@ -13,7 +13,7 @@
 | `local/share/mc/skins/*.ini` | скин Midnight Commander |
 | `.bashrc`, `.vimrc`, `.xinitrc`, `.xprofile`, `.Xresources` | домашние файлы |
 | `dotfiles-manager.sh` | интерактивное меню: линковка, установка, миграция |
-| `scripts/` | `install.sh`, `link.sh`, `unlink.sh`, `migrate.sh`, `system.sh`, `software.sh`, `install-*` |
+| `scripts/` | `install.sh`, `link.sh`, `unlink.sh`, `migrate.sh`, `system.sh`, `software.sh`; `additional/install-*` |
 | `docs/` | инструкции |
 | `wallpapers/`, `screenshots/`, `themes/` | обои, превью README, темы Telegram |
 | `TODO.md` | блокнот: планы, «Отвергнуто», ограничения |
@@ -24,12 +24,12 @@
 ## Линковка и группы
 
 - Каталоги в репозитории — без точки: `config/`, `local/`. Так nvim и yazi видят их без скрытых путей, а `link.sh` раскладывает в `~/.config` и `~/.local`.
-- `scripts/link.sh [common|bspwm|sway|all]`: `common` — шелл, редакторы, приложения, GTK; `bspwm`/`sway` добавляют конфиги своей сессии. Команды `local/bin` и скины MC линкуются всегда.
+- `scripts/link.sh`: без аргументов линкует всё из `config/`, `local/` и домашние файлы; у `GIMP`/`copyq` — только темы, профили остаются локальными.
 - `~/.local/share/dotfiles` — стабильный симлинк на корень репозитория; обои не зависят от имени каталога.
 - `scripts/unlink.sh` проходит по `$HOME` и снимает только ссылки внутрь репозитория; реальные файлы не трогает.
-- `scripts/migrate.sh` — переход со старых раскладок (`config/`+`home/`+`local/` и `.config/`+`.local/`): переносит игнорируемые файлы из `.config/` в `config/` (включая `fish_variables`/Tide, `functions`, `completions`, GIMP, cava), снимает старые ссылки, возвращает локальные `GIMP`/`qt6ct` в `~/.config`, затем зовёт `unlink.sh` и `link.sh all`. Если в новом `fish_variables` нет `tide_*`, старый файл восстанавливается.
-- `scripts/install.sh --common|--bspwm|--sway`: сначала `link.sh <группа>`, потом одна команда `sudo apt install`, для `--bspwm`/`--sway` — `system.sh`. `--sway` дополнительно добавляет группу `input`; сессии ставятся через `install-session.sh --sway|--bspwm|--both`.
-- `link.sh all` линкует только группы `common`+`bspwm`+`sway`, а не всё, что лежит в `config`: у локальных профилей `GIMP` и `copyq` линкуются только файлы тем. Битые ссылки на удалённые команды в `~/.local/bin` чистятся.
+- `scripts/migrate.sh` — переход со старых раскладок (`config/`+`home/`+`local/` и `.config/`+`.local/`): переносит игнорируемые файлы из `.config/` в `config/` (включая `fish_variables`/Tide, `functions`, `completions`, GIMP, cava), снимает старые ссылки, возвращает локальные `GIMP`/`copyq` в `~/.config`, затем зовёт `unlink.sh` и `link.sh`. Если в новом `fish_variables` нет `tide_*`, старый файл восстанавливается.
+- `scripts/install.sh --common|--bspwm|--sway`: сначала `link.sh` (все конфиги), потом одна команда `sudo apt install`; флаг выбирает набор пакетов. Для `--bspwm`/`--sway` — `system.sh` и сессия через `additional/install-session.sh`; `--sway` добавляет группу `input`.
+- `link.sh` линкует все `config/*`, `local/bin/*`, `local/share/*` и домашние файлы; битые ссылки на удалённое из `~/.config`/`~/.local/bin` чистятся. У `GIMP`/`copyq` линкуются только темы, чтобы не заменить локальные профили.
 
 ## Правила
 
@@ -100,8 +100,8 @@ ghostty — community-.deb для trixie. Ghostty из AppImage: 1785 мс / 123
 - `system.sh`: тачпад, drop-in NetworkManager `managed=true`, сон по крышке; `/etc/network/interfaces` не трогает.
 - Аудио — PipeWire + WirePlumber, громкость — `wpctl` напрямую в хоткеях.
 - CopyQ — локальный профиль, в git только тема; `cava`, `btop`, `easyeffects` — конфиги в репозитории.
-- Отдельные установщики, не часть `install.sh`: `install-lamp`, `install-laravel`, `install-node`, `install-npm`, `install-wine`, `install-yazi`, `install-zram`, `install-cockpit`, `install-printer`.
-- `a2host` заменяет старые `vhost-add`/`vhost-remove`; `bspwm-session`/`sway-session` ставятся `install-session.sh`.
+- Отдельные установщики, не часть `install.sh`: `scripts/additional/install-*` (lamp, laravel, node, npm, wine, yazi, zram, cockpit, printer).
+- `a2host` заменяет старые `vhost-add`/`vhost-remove`; `bspwm-session`/`sway-session` ставятся `additional/install-session.sh`.
 - DPI-bypass — `local/bin/zapret`: обёртка над Sergeydigl3/zapret-discord-youtube-linux (install/update/start/stop/restart/status/tune/logs), каталог `~/.local/share/zapret-linux`, документация `docs/zapret.md`.
 
 ## Проверка

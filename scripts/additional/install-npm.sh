@@ -14,7 +14,7 @@ NPM_PACKAGES=(
 )
 
 command -v npm >/dev/null 2>&1 || {
-    echo "npm не найден. Сначала ./scripts/install-node.sh" >&2
+    echo "npm не найден. Сначала ./scripts/additional/install-node.sh" >&2
     exit 1
 }
 

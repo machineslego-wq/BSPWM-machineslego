@@ -24,11 +24,11 @@
 # не трогает (на нетбуке /dev/sda2, на ПК /dev/nvme0n1p3 и т.д.).
 #
 # Использование:
-#   ./scripts/install-zram.sh
-#   ./scripts/install-zram.sh --preset pc
-#   ./scripts/install-zram.sh --dry-run
-#   ./scripts/install-zram.sh --remove
-#   ./scripts/install-zram.sh --remove --dry-run
+#   ./scripts/additional/install-zram.sh
+#   ./scripts/additional/install-zram.sh --preset pc
+#   ./scripts/additional/install-zram.sh --dry-run
+#   ./scripts/additional/install-zram.sh --remove
+#   ./scripts/additional/install-zram.sh --remove --dry-run
 # ==========================================================
 
 set -euo pipefail
@@ -39,7 +39,7 @@ PRESET=""
 
 usage() {
     cat <<'EOF'
-Использование: ./scripts/install-zram.sh [флаги]
+Использование: ./scripts/additional/install-zram.sh [флаги]
 
   -p, --preset NAME  пресет: laptop | pc | netbook
                      (без флага — меню выбора)

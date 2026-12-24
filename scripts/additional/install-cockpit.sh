@@ -7,10 +7,10 @@
 # hostname и печатает все LAN-адреса для входа.
 #
 # Использование:
-#   ./scripts/install-cockpit.sh
-#   ./scripts/install-cockpit.sh --dry-run
-#   ./scripts/install-cockpit.sh --remove
-#   ./scripts/install-cockpit.sh --remove --dry-run
+#   ./scripts/additional/install-cockpit.sh
+#   ./scripts/additional/install-cockpit.sh --dry-run
+#   ./scripts/additional/install-cockpit.sh --remove
+#   ./scripts/additional/install-cockpit.sh --remove --dry-run
 # ==========================================================
 
 set -euo pipefail

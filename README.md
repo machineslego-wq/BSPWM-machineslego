@@ -29,16 +29,16 @@ Debian 13, `git`, `sudo`, internet access for the first install.
 ```bash
 git clone https://github.com/machineslego-wq/BSPWM-machineslego ~/BSPWM-machineslego
 cd ~/BSPWM-machineslego
-./scripts/install.sh --sway     # or --bspwm, or --common
+./scripts/install.sh --bspwm    # base; or --sway, --common
 ```
 
-- `--common` — shell, editors, apps, GTK, no window manager.
-- `--bspwm` / `--sway` — common + the configs for that session.
+- `--common` — shared packages (shell, editors, apps, GTK), no window manager.
+- `--bspwm` / `--sway` — common + packages for that session; configs are always linked in full.
 - Interactive menu: `./dotfiles-manager.sh` — pick a link or install action from one screen.
-- `install.sh` links configs first, then installs packages with one `sudo apt` command.
-- Configs only: `./scripts/link.sh [common|bspwm|sway|all]`.
-- Sway/BSPWM sessions: `./scripts/install-session.sh --sway|--bspwm|--both` adds an entry to the display manager (LightDM, GDM3, SDDM); pick the `(…-session)` item. `startx` uses the same wrapper.
-- Update: `git pull && ./scripts/link.sh all`.
+- `install.sh` runs `link.sh` first (all configs), then installs packages with one `sudo apt` command.
+- Configs only: `./scripts/link.sh` — links everything from `config/`, `local/` and home files.
+- Sway/BSPWM sessions: `./scripts/additional/install-session.sh --sway|--bspwm|--both` adds an entry to the display manager (LightDM, GDM3, SDDM); pick the `(…-session)` item. `startx` uses the same wrapper.
+- Update: `git pull && ./scripts/link.sh`.
 - Migrate an old layout: `./scripts/migrate.sh` (or `--dry-run` first); it keeps Fish/Tide state and local GIMP/qt6ct data.
 - Rollback: `./scripts/unlink.sh`; old files go to `~/.dotfiles-backup-*`.
 
