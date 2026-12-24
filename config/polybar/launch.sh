@@ -47,9 +47,6 @@ done
 # Убиваем все существующие процессы Polybar
 pkill -x polybar
 
-# Убить старые экземпляры модуля power-profile (он не убивается при pkill -x polybar)
-pkill -f "local/bin/power-profile" 2>/dev/null
-
 # Ждём, пока они полностью завершатся (чтобы избежать конфликтов)
 while pgrep -u "$(id -u)" -x polybar > /dev/null; do 
     sleep 1
