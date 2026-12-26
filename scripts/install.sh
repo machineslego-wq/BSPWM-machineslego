@@ -2,16 +2,17 @@
 # ==========================================================
 # install.sh — линковка дотфайлов, пакеты и правки /etc
 # ==========================================================
+#   ./scripts/install.sh            всё: common + BSPWM + Sway
 #   ./scripts/install.sh --common   общие пакеты
 #   ./scripts/install.sh --bspwm    common + BSPWM/X11
 #   ./scripts/install.sh --sway     common + Sway
 #
 # Конфиги линкуются все (scripts/link.sh), флаг выбирает набор
-# пакетов и сессию. Порядок: сначала link.sh, потом sudo apt install.
+# пакетов и сессий. Без флага ставится всё. Порядок: link.sh → apt.
 # ==========================================================
 
 if [ "$(id -u)" -eq 0 ]; then
-    echo "Запускай без sudo: ./scripts/install.sh --bspwm" >&2
+    echo "Запускай без sudo: ./scripts/install.sh" >&2
     exit 1
 fi
 
@@ -19,15 +20,16 @@ DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 usage() {
     cat <<'USAGE'
-Использование: ./scripts/install.sh --common|--bspwm|--sway
+Использование: ./scripts/install.sh [--common|--bspwm|--sway]
 
+  без флага  всё: common + BSPWM + Sway, обе сессии
   --common   общие пакеты (шелл, редакторы, приложения, GTK)
   --bspwm    common + BSPWM/X11
   --sway     common + Sway
 USAGE
 }
 
-COMMON="libfuse2t64 qt5ct qt6ct flatpak
+COMMON="libfuse2t64 qt5-gtk-platformtheme qt6-gtk-platformtheme flatpak
     fonts-jetbrains-mono fonts-font-awesome fonts-noto-color-emoji
     papirus-icon-theme bibata-cursor-theme fontconfig
     network-manager network-manager-applet nm-connection-editor rfkill
@@ -61,15 +63,39 @@ else
     BACKPORTS=0
 fi
 
+SESSIONS=""
+SYSTEM_CFG=0
+ADD_INPUT=0
 case "${1:-}" in
-    --common) PKGS="$COMMON" ;;
-    --bspwm)  PKGS="$COMMON $BSPWM" ;;
-    --sway)   PKGS="$COMMON $SWAY" ;;
+    "")
+        MODE=all
+        PKGS="$COMMON $BSPWM $SWAY"
+        SESSIONS=--both
+        SYSTEM_CFG=1
+        ADD_INPUT=1
+        ;;
+    --common)
+        MODE=common
+        PKGS="$COMMON"
+        ;;
+    --bspwm)
+        MODE=bspwm
+        PKGS="$COMMON $BSPWM"
+        SESSIONS=--bspwm
+        SYSTEM_CFG=1
+        ;;
+    --sway)
+        MODE=sway
+        PKGS="$COMMON $SWAY"
+        SESSIONS=--sway
+        SYSTEM_CFG=1
+        ADD_INPUT=1
+        ;;
     -h|--help) usage; exit 0 ;;
     *) usage >&2; exit 1 ;;
 esac
 
-echo "=== dotfiles: ${1#--} ==="
+echo "=== dotfiles: $MODE ==="
 echo "Repository: $DOTFILES"
 echo "User: $USER"
 echo ""
@@ -128,13 +154,13 @@ else
 fi
 
 # Sway: группа input для индикаторов Caps/Num Lock.
-if [ "$1" = --sway ]; then
+if [ "$ADD_INPUT" = 1 ]; then
     sudo usermod -aG input "$USER"
 fi
 
-# Сессия Sway/BSPWM в дисплей-менеджере.
-if [ "$1" = --sway ] || [ "$1" = --bspwm ]; then
-    bash "$DOTFILES/scripts/additional/install-session.sh" "$1"
+# Сессии Sway/BSPWM в дисплей-менеджере.
+if [ -n "$SESSIONS" ]; then
+    bash "$DOTFILES/scripts/additional/install-session.sh" "$SESSIONS"
 fi
 
 # Flathub и запуск выбранного демона питания.
@@ -153,7 +179,7 @@ bash "$DOTFILES/scripts/additional/install-yazi.sh"
 
 # 5. Системные правки.
 echo "[5/6] System configs..."
-if [ "$1" != --common ]; then
+if [ "$SYSTEM_CFG" = 1 ]; then
     sudo "$DOTFILES/scripts/system.sh"
 fi
 

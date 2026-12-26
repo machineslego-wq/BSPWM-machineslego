@@ -77,7 +77,7 @@ confirm() {
 main_menu() {
     banner
     printf '\n%sЧто сделать?%s\n\n' "$Y" "$R"
-    printf '  %s1%s) Установить всё  %s— BSPWM: конфиги, пакеты, сессия%s\n' "$G" "$R" "$D" "$R"
+    printf '  %s1%s) Установить всё  %s— BSPWM + Sway: пакеты и сессии%s\n' "$G" "$R" "$D" "$R"
     printf '  %s2%s) Линковать      %s— только конфиги в $HOME%s\n' "$G" "$R" "$D" "$R"
     printf '  %s3%s) Разлинковать   %s— убрать симлинки из $HOME%s\n' "$G" "$R" "$D" "$R"
     printf '  %s4%s) Допы           %s— установщики и обслуживание%s\n' "$G" "$R" "$D" "$R"
@@ -141,7 +141,7 @@ while :; do
     read -r choice || exit 0
 
     case "$choice" in
-        1) run ./scripts/install.sh --bspwm ;;
+        1) run ./scripts/install.sh ;;
         2) run ./scripts/link.sh ;;
         3)
             if confirm "Снять симлинки дотфайлов из \$HOME?"; then

@@ -76,24 +76,22 @@ link "$DOTFILES" "$HOME/.local/share/dotfiles"
 
 chmod +x "$DOTFILES"/local/bin/* 2>/dev/null || true
 
-# GTK: GTK3 — Adwaita-dark + Tokyo Night из gtk-3.0/gtk.css,
-# libadwaita (GTK4) — color-scheme и свой gtk.css.
+# GTK: тему не навязываем — в GNOME/KDE её выбирает система;
+# для тайлинга хватает settings.ini и курсора Bibata.
 if command -v gsettings >/dev/null 2>&1; then
-    gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'
-    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
     gsettings set org.gnome.desktop.interface cursor-theme 'Bibata-Modern-Ice'
     gsettings set org.gnome.desktop.interface cursor-size 24
 fi
 
-# Flatpak: песочнице нужны settings.ini, gtk.css и конфиги Qt.
+# Flatpak: settings.ini + Qt следует за GTK; старые Qt-темы отключаем.
 if command -v flatpak >/dev/null 2>&1; then
     flatpak override --user --filesystem=xdg-config/gtk-3.0:ro
     flatpak override --user --filesystem=xdg-config/gtk-4.0:ro
-    flatpak override --user --filesystem=xdg-config/qt5ct:ro
-    flatpak override --user --filesystem=xdg-config/qt6ct:ro
+    flatpak override --user --nofilesystem=xdg-config/qt5ct 2>/dev/null || true
+    flatpak override --user --nofilesystem=xdg-config/qt6ct 2>/dev/null || true
     flatpak override --user --nofilesystem=xdg-data/themes 2>/dev/null || true
     flatpak override --user --unset-env=QT_QPA_PLATFORMTHEME 2>/dev/null || true
-    flatpak override --user --env=QT_QPA_PLATFORMTHEME=qt5ct
+    flatpak override --user --env=QT_QPA_PLATFORMTHEME=gtk3
 fi
 
 echo "Done."

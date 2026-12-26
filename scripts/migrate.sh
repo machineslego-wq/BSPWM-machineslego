@@ -122,7 +122,7 @@ migrate_generated_state() {
 
 if (( ! DRY && ! YES )); then
     echo "Будут сняты старые симлинки и созданы ссылки на config/ и local/."
-    echo "Реальные файлы не удаляются; GIMP, qt6ct и подобные вернутся в ~/.config."
+    echo "Реальные файлы не удаляются; GIMP, CopyQ и подобные вернутся в ~/.config."
     printf 'Продолжить? [y/N] '
     read -r answer || exit 1
     case "$answer" in
@@ -136,7 +136,7 @@ fi
 migrate_generated_state
 
 # 2. Локальные конфиги, которые старый link.sh линковал целиком:
-#    GIMP, qt6ct, copyq и т.п. Возвращаем данные в ~/.config, чтобы
+#    GIMP, copyq и т.п. Возвращаем данные в ~/.config, чтобы
 #    приложение продолжало их видеть, а в репозитории не было мусора.
 for dst in "$HOME"/.config/*; do
     is_repo_link "$dst" || continue

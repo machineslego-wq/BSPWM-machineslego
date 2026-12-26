@@ -18,7 +18,7 @@ Dotfiles for Debian 13 (Trixie): BSPWM/X11 (the base session) and Sway/Wayland i
 - **Shared dotfiles:** bash, fish, nvim (AstroNvim), foot, alacritty, yazi, GTK, btop, cava, fastfetch.
 - **On-demand commands:** `local/bin` — `powermenu`, `sway-clipboard`, `zapret`, `sway-*` and others.
 - **Installers:** `scripts/install-*.sh` for Wine, Yazi, zram, Cockpit, the printer, npm and the display-manager sessions.
-- **One theme:** Tokyo Night for GTK3/GTK4 (`gtk-3.0/gtk.css`, `gtk-4.0/gtk.css`), plus Qt5ct/Qt6ct, GIMP and CopyQ themes.
+- **One theme:** Tokyo Night for the tiling configs, plus GIMP and CopyQ themes; GTK/Qt use system themes.
 
 ## Requirements
 
@@ -29,17 +29,18 @@ Debian 13, `git`, `sudo`, internet access for the first install.
 ```bash
 git clone https://github.com/machineslego-wq/BSPWM-machineslego ~/BSPWM-machineslego
 cd ~/BSPWM-machineslego
-./scripts/install.sh --bspwm    # base; or --sway, --common
+./scripts/install.sh            # всё; или --bspwm, --sway, --common
 ```
 
+- No flags — installs everything: BSPWM + Sway packages, both sessions, system configs.
 - `--common` — shared packages (shell, editors, apps, GTK), no window manager.
-- `--bspwm` / `--sway` — common + packages for that session; configs are always linked in full.
+- `--bspwm` / `--sway` — common + packages/session for one WM; configs are always linked in full.
 - Interactive menu: `./dotfiles-manager.sh` — pick a link or install action from one screen.
 - `install.sh` runs `link.sh` first (all configs), then installs packages with one `sudo apt` command.
 - Configs only: `./scripts/link.sh` — links everything from `config/`, `local/` and home files.
 - Sway/BSPWM sessions: `./scripts/additional/install-session.sh --sway|--bspwm|--both` adds an entry to the display manager (LightDM, GDM3, SDDM); pick the `(…-session)` item. `startx` uses the same wrapper.
 - Update: `git pull && ./scripts/link.sh`.
-- Migrate an old layout: `./scripts/migrate.sh` (or `--dry-run` first); it keeps Fish/Tide state and local GIMP/qt6ct data.
+- Migrate an old layout: `./scripts/migrate.sh` (or `--dry-run` first); it keeps Fish/Tide state and local GIMP/CopyQ data.
 - Rollback: `./scripts/unlink.sh`; old files go to `~/.dotfiles-backup-*`.
 
 ## Keybindings

@@ -57,13 +57,8 @@ export XCURSOR_THEME=Bibata-Modern-Ice
 export XCURSOR_SIZE=24
 
 # --- Qt и LibreOffice ---
-# Платформенная тема Qt: kde, если установлена Plasma (KF6-приложения
-# читают палитру из kdeglobals), иначе qt6ct с палитрой из config/qt6ct.
-if ls /usr/lib/*/qt6/plugins/platformthemes/KDEPlasmaPlatformTheme6.so >/dev/null 2>&1; then
-    export QT_QPA_PLATFORMTHEME=kde
-else
-    export QT_QPA_PLATFORMTHEME=qt6ct
-fi
+# Qt следует за GTK: берёт тему из GTK-настроек.
+export QT_QPA_PLATFORMTHEME=gtk3
 export SAL_USE_VCLPLUGIN=gtk3
 
 # --- Ресурсы X11 ---

@@ -18,7 +18,7 @@
 - **Общие дотфайлы:** bash, fish, nvim (AstroNvim), foot, alacritty, yazi, GTK, btop, cava, fastfetch.
 - **Команды по требованию:** `local/bin` — `powermenu`, `sway-clipboard`, `zapret`, `sway-*` и другие.
 - **Установщики:** `scripts/install-*.sh` для Wine, Yazi, zram, Cockpit, принтера, npm и сессий в дисплей-менеджере.
-- **Тема одна:** Tokyo Night для GTK3/GTK4 (`gtk-3.0/gtk.css`, `gtk-4.0/gtk.css`), плюс темы Qt5ct/Qt6ct, GIMP и CopyQ.
+- **Тема одна:** Tokyo Night для конфигов тайлинга, плюс темы GIMP и CopyQ; GTK/Qt используют системные темы.
 
 ## Требования
 
@@ -29,17 +29,18 @@ Debian 13, `git`, `sudo`, интернет для первой установк�
 ```bash
 git clone https://github.com/machineslego-wq/BSPWM-machineslego ~/BSPWM-machineslego
 cd ~/BSPWM-machineslego
-./scripts/install.sh --bspwm    # основа; или --sway, --common
+./scripts/install.sh            # всё; или --bspwm, --sway, --common
 ```
 
+- Без флага — устанавливает всё: пакеты BSPWM + Sway, обе сессии, системные правки.
 - `--common` — общие пакеты (шелл, редакторы, приложения, GTK), без оконника.
-- `--bspwm` / `--sway` — common + пакеты своей сессии; конфиги линкуются всегда все.
+- `--bspwm` / `--sway` — common + пакеты и сессия одного WM; конфиги линкуются всегда все.
 - Интерактивное меню: `./dotfiles-manager.sh` — выбрать действие с одного экрана.
 - `install.sh` сначала запускает `link.sh` (все конфиги), затем одной командой ставит пакеты через `sudo apt`.
 - Только конфиги: `./scripts/link.sh` — линкует всё из `config/`, `local/` и домашние файлы.
 - Сессии Sway/BSPWM: `./scripts/additional/install-session.sh --sway|--bspwm|--both` добавляют пункт в дисплей-менеджер (LightDM, GDM3, SDDM); выбирай пункт `(…-session)`. `startx` использует ту же обёртку.
 - Обновление: `git pull && ./scripts/link.sh`.
-- Миграция старой раскладки: `./scripts/migrate.sh` (сначала можно `--dry-run`); сохраняет состояние Fish/Tide и локальные данные GIMP/qt6ct.
+- Миграция старой раскладки: `./scripts/migrate.sh` (сначала можно `--dry-run`); сохраняет состояние Fish/Tide и локальные данные GIMP/CopyQ.
 - Откат: `./scripts/unlink.sh`; старые файлы — в `~/.dotfiles-backup-*`.
 
 ## Горячие клавиши

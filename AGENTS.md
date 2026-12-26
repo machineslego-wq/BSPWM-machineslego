@@ -28,7 +28,7 @@
 - `~/.local/share/dotfiles` — стабильный симлинк на корень репозитория; обои не зависят от имени каталога.
 - `scripts/unlink.sh` проходит по `$HOME` и снимает только ссылки внутрь репозитория; реальные файлы не трогает.
 - `scripts/migrate.sh` — переход со старых раскладок (`config/`+`home/`+`local/` и `.config/`+`.local/`): переносит игнорируемые файлы из `.config/` в `config/` (включая `fish_variables`/Tide, `functions`, `completions`, GIMP, cava), снимает старые ссылки, возвращает локальные `GIMP`/`copyq` в `~/.config`, затем зовёт `unlink.sh` и `link.sh`. Если в новом `fish_variables` нет `tide_*`, старый файл восстанавливается.
-- `scripts/install.sh --common|--bspwm|--sway`: сначала `link.sh` (все конфиги), потом одна команда `sudo apt install`; флаг выбирает набор пакетов. Для `--bspwm`/`--sway` — `system.sh` и сессия через `additional/install-session.sh`; `--sway` добавляет группу `input`.
+- `scripts/install.sh` без флага ставит всё (common+BSPWM+Sway, обе сессии, `system.sh`, группа `input`); `--common|--bspwm|--sway` — только выбранный набор. Сначала `link.sh`, потом `sudo apt install`.
 - `link.sh` линкует все `config/*`, `local/bin/*`, `local/share/*` и домашние файлы; битые ссылки на удалённое из `~/.config`/`~/.local/bin` чистятся. У `GIMP`/`copyq` линкуются только темы, чтобы не заменить локальные профили.
 
 ## Правила
@@ -45,7 +45,7 @@
 
 ## Заморожено
 
-- GTK: `gtk-3.0/gtk.css` и `gtk-4.0/gtk.css` (Tokyo Night поверх `Adwaita-dark`); Qt5ct/Qt6ct, GIMP и CopyQ — только темы/конфиги в `config/`.
+- GTK/Qt: своих тем и палитр нет — в GNOME/KDE темы системные; в `config/gtk-3.0`/`gtk-4.0` только settings.ini (шрифт, иконки, курсор). GIMP и CopyQ — только темы в `config/`.
 - Polybar не наращивать модулями; Picom — только база (radius 15, тени, fading), без пер-апп анимаций.
 - Статические конфиги `rofi`, `wofi`, `dunst`, `mako`, `kitty`, `foot`, `alacritty`, `newt`, `swaylock` — не трогать без причины.
 - `cava`, `btop`, `copyq` (профиль локальный, тема в git), `local/share/mc`, `themes/telegram` — дешёвые данные, не код.
@@ -91,8 +91,8 @@ ghostty — community-.deb для trixie. Ghostty из AppImage: 1785 мс / 123
 
 ## GTK, Qt, Flatpak
 
-- `config/gtk-3.0/gtk.css` — Tokyo Night поверх `Adwaita-dark`; `config/gtk-4.0/gtk.css` — переменные libadwaita. `link.sh` выставляет `gtk-theme=Adwaita-dark`, `color-scheme=prefer-dark`, курсор Bibata 24.
-- Конфиги `qt5ct`/`qt6ct` с палитрой `colors/tokyo-night.conf` лежат в репозитории; сессии BSPWM/Sway ставят `QT_QPA_PLATFORMTHEME=kde` при установленной Plasma, иначе `qt6ct`. Flatpak получает read-only доступ к `gtk-3.0`/`gtk-4.0`/`qt5ct`/`qt6ct` и `QT_QPA_PLATFORMTHEME=qt5ct`.
+- GTK/Qt-тем и палитр в репозитории нет: в `config/gtk-3.0` и `config/gtk-4.0` только `settings.ini`. `link.sh` не переопределяет `gtk-theme`/`color-scheme`, только курсор Bibata 24.
+- Qt следует за GTK через `QT_QPA_PLATFORMTHEME=gtk3` в сессиях BSPWM/Sway и Flatpak; Flatpak получает read-only доступ к `gtk-3.0`/`gtk-4.0`.
 - GIMP и CopyQ: в git только темы (`config/GIMP/3.0/themes/TokyoNight/`, `config/copyq/themes/tokyo-night.ini`), профили и история локальные. `link.sh` линкует темы поштучно, `gimprc` — `(theme "TokyoNight")`.
 
 ## Система и приложения

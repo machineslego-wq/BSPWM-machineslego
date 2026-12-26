@@ -9,9 +9,9 @@
 Палитра живёт в статических конфигах приложений: kitty, foot, alacritty,
 bash, fish, bspwm, sway, swaylock, wofi, rofi, waybar, polybar, mako, dunst,
 nvim, cava. Плюс сопутствующие темы: btop, Midnight Commander, CopyQ, GIMP,
-Telegram, newt, а также GTK3/GTK4 (`config/gtk-3.0/gtk.css`,
-`config/gtk-4.0/gtk.css`) и Qt5/Qt6 (`config/qt5ct`, `config/qt6ct`).
-Подробнее о подключении — в `AGENTS.md`.
+Telegram, newt. GTK3/GTK4 и Qt своих тем и палитр не имеют — в GNOME и KDE
+используются системные, в тайлинге работают `settings.ini` и
+`QT_QPA_PLATFORMTHEME=gtk3`. Подробнее — в `AGENTS.md`.
 
 ## Из чего собрано
 
@@ -96,10 +96,8 @@ Telegram, newt, а также GTK3/GTK4 (`config/gtk-3.0/gtk.css`,
 ## Светлая тема
 
 Светлых вариантов нет: все конфиги с палитрой — тёмные, светлый
-Tokyo Night Day остался только в темах Telegram
-(`tokyo-night-light.*`). GTK3/GTK4 и Qt5/Qt6 тоже тёмные (Tokyo Night
-поверх `Adwaita-dark` и палитры `qt5ct`/`qt6ct`); светлыми их можно
-сделать только вручную, конфиги проекта этого не касаются.
+Tokyo Night Day остался только в темах Telegram (`tokyo-night-light.*`).
+GTK и Qt в проекте не перекрашиваются — их тему выбирает GNOME/KDE.
 
 ## Важно
 
